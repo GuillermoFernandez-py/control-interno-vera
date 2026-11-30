@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control Interno - Metalurgica Vera S.A.E.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background-color: #334e75;
+    }
+    .mv-top-banner {
+      background: linear-gradient(90deg, #041e78 0%, #06299c 55%, #041e78 100%);
+      border-top: 3px solid #16a34a;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+    }
+    .mv-serif {
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+    /* Fondo temático de Control Interno, Auditoría y Trazabilidad */
+    .control-interno-bg {
+      min-height: calc(100vh - 118px);
+      background-color: #3a5680;
+      background-image:
+        linear-gradient(180deg, rgba(28, 46, 74, 0.45) 0%, rgba(22, 37, 61, 0.62) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900'%3E%3Cdefs%3E%3ClinearGradient id='bgGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23436494'/%3E%3Cstop offset='50%25' stop-color='%23334e75'/%3E%3Cstop offset='100%25' stop-color='%23233754'/%3E%3C/linearGradient%3E%3Cpattern id='grid' width='48' height='48' patternUnits='userSpaceOnUse'%3E%3Cpath d='M 48 0 L 0 0 0 48' fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='1600' height='900' fill='url(%23bgGrad)'/%3E%3Crect width='1600' height='900' fill='url(%23grid)'/%3E%3Cg opacity='0.14' stroke='%23ffffff' fill='none'%3E%3C!-- Plancheta gigante de fondo izquierdo --%3E%3Crect x='90' y='130' width='290' height='390' rx='18' stroke-width='4' transform='rotate(-8 235 325)'/%3E%3Crect x='175' y='105' width='120' height='42' rx='8' stroke-width='4' transform='rotate(-8 235 325)'/%3E%3Cpath d='M145 230 L170 255 L215 205' stroke='%234ade80' stroke-width='6' stroke-linecap='round' transform='rotate(-8 235 325)'/%3E%3Cline x1='235' y1='235' x2='335' y2='235' stroke-width='5' transform='rotate(-8 235 325)'/%3E%3Cpath d='M145 310 L170 335 L215 285' stroke='%234ade80' stroke-width='6' stroke-linecap='round' transform='rotate(-8 235 325)'/%3E%3Cline x1='235' y1='315' x2='335' y2='315' stroke-width='5' transform='rotate(-8 235 325)'/%3E%3Cpath d='M145 390 L170 415 L215 365' stroke='%23facc15' stroke-width='6' stroke-linecap='round' transform='rotate(-8 235 325)'/%3E%3Cline x1='235' y1='395' x2='335' y2='395' stroke-width='5' transform='rotate(-8 235 325)'/%3E%3C!-- Escudo y lupa de auditoría lado derecho --%3E%3Cpath d='M1320 140 L1460 190 L1460 315 C1460 405 1395 470 1320 505 C1245 470 1180 405 1180 315 L1180 190 Z' stroke-width='4'/%3E%3Ccircle cx='1310' cy='305' r='62' stroke-width='5'/%3E%3Cline x1='1355' y1='350' x2='1425' y2='420' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M1282 305 L1302 325 L1342 282' stroke='%234ade80' stroke-width='6' stroke-linecap='round'/%3E%3C!-- Líneas de flujo y trazabilidad --%3E%3Cpolyline points='440,680 620,620 810,655 1040,560 1280,590 1520,510' stroke='%2393c5fd' stroke-width='3'/%3E%3Ccircle cx='620' cy='620' r='7' fill='%2393c5fd'/%3E%3Ccircle cx='810' cy='655' r='7' fill='%2393c5fd'/%3E%3Ccircle cx='1040' cy='560' r='7' fill='%234ade80'/%3E%3Ccircle cx='1280' cy='590' r='7' fill='%23facc15'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center top;
+      background-attachment: fixed;
+    }
+    .cream-input {
+      background-color: #fef9e7;
+      border: 1px solid #d6cfa8;
+    }
+    .cream-input:focus {
+      background-color: #ffffff;
+      border-color: #0275d8;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(2, 117, 216, 0.25);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      .control-interno-bg { background: #ffffff !important; }
+      body { background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- PANTALLA DE LOGIN -->
+  <div id="loginScreen" class="min-h-screen flex flex-col">
+    <div class="mv-top-banner text-white py-5 px-4">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-5">
+        <!-- Logotipo SVG: Plancheta de Control Interno + Bolígrafo + Distintivo MV -->
+        <svg width="108" height="84" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" class="shrink-0 drop-shadow-md">
+          <!-- Tabla de plancheta -->
+          <rect x="28" y="24" width="112" height="134" rx="12" fill="#e2e8f0" stroke="#ffffff" stroke-width="2.5"/>
+          <rect x="38" y="36" width="92" height="112" rx="6" fill="#ffffff"/>
+          <!-- Pinza superior metálica -->
+          <rect x="62" y="14" width="44" height="20" rx="5" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="84" cy="21" r="3.5" fill="#facc15"/>
+          <!-- Tildes de verificación en la hoja -->
+          <path d="M48 58 L55 65 L67 51" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="75" y1="59" x2="118" y2="59" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+          <path d="M48 84 L55 91 L67 77" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="75" y1="85" x2="118" y2="85" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+          <path d="M48 110 L55 117 L67 103" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="75" y1="111" x2="105" y2="111" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <!-- Sello MV en la esquina de la plancheta -->
+          <rect x="86" y="122" width="38" height="20" rx="4" fill="#04218a"/>
+          <text x="105" y="136" text-anchor="middle" fill="#facc15" font-family="Inter, sans-serif" font-weight="800" font-size="12">MV</text>
+          <!-- Bolígrafo inclinado -->
+          <g transform="rotate(28 168 88)">
+            <rect x="160" y="24" width="16" height="106" rx="4" fill="#facc15" stroke="#ffffff" stroke-width="2"/>
+            <rect x="160" y="24" width="16" height="24" rx="3" fill="#04218a"/>
+            <line x1="178" y1="32" x2="178" y2="68" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="160,130 176,130 168,152" fill="#e2e8f0" stroke="#ffffff" stroke-width="1.5"/>
+            <polygon points="165,144 171,144 168,154" fill="#0f172a"/>
+          </g>
+        </svg>
+        <div class="text-center sm:text-left">
+          <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white">Control Interno - Metalurgica Vera S.A.E</h1>
+          <p class="mv-serif text-sm sm:text-base text-amber-200 mt-1.5 tracking-wide">Control que genera confianza.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="control-interno-bg flex-1 flex items-center justify-center p-4">
+      <div class="bg-white/95 backdrop-blur rounded-xl shadow-2xl max-w-sm w-full p-7 space-y-5 border border-slate-200">
+        <div class="text-center">
+          <h2 class="mv-serif text-xl font-bold text-[#04218a]">Control de Inventario</h2>
+          <p class="text-xs text-slate-500 mt-1">Acceso al sistema multiusuario en línea</p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Usuario</label>
+            <input type="text" id="loginUser" placeholder="Ej: Luisd" autocomplete="username" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
+            <input type="password" id="loginPass" placeholder="••••••" autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
+          </div>
+          <p id="loginError" class="text-xs text-red-600 font-medium hidden bg-red-50 p-2 rounded border border-red-200"></p>
+          <button type="button" id="btnLogin" class="w-full bg-[#04218a] hover:bg-blue-800 text-white font-semibold text-sm py-2.5 rounded-lg shadow transition">
+            Ingresar al Sistema
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="appContainer" class="hidden min-h-screen flex flex-col">
+    <!-- CABECERA SUPERIOR -->
+    <header class="mv-top-banner text-white py-4 px-4">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <!-- Logotipo SVG: Plancheta de Control Interno + Bolígrafo + Distintivo MV -->
+          <svg width="102" height="80" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg" class="shrink-0 drop-shadow-md">
+            <rect x="28" y="24" width="112" height="134" rx="12" fill="#e2e8f0" stroke="#ffffff" stroke-width="2.5"/>
+            <rect x="38" y="36" width="92" height="112" rx="6" fill="#ffffff"/>
+            <rect x="62" y="14" width="44" height="20" rx="5" fill="#64748b" stroke="#ffffff" stroke-width="2"/>
+            <circle cx="84" cy="21" r="3.5" fill="#facc15"/>
+            <path d="M48 58 L55 65 L67 51" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="75" y1="59" x2="118" y2="59" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M48 84 L55 91 L67 77" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="75" y1="85" x2="118" y2="85" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M48 110 L55 117 L67 103" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="75" y1="111" x2="105" y2="111" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+            <rect x="86" y="122" width="38" height="20" rx="4" fill="#04218a"/>
+            <text x="105" y="136" text-anchor="middle" fill="#facc15" font-family="Inter, sans-serif" font-weight="800" font-size="12">MV</text>
+            <g transform="rotate(28 168 88)">
+              <rect x="160" y="24" width="16" height="106" rx="4" fill="#facc15" stroke="#ffffff" stroke-width="2"/>
+              <rect x="160" y="24" width="16" height="24" rx="3" fill="#04218a"/>
+              <line x1="178" y1="32" x2="178" y2="68" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+              <polygon points="160,130 176,130 168,152" fill="#e2e8f0" stroke="#ffffff" stroke-width="1.5"/>
+              <polygon points="165,144 171,144 168,154" fill="#0f172a"/>
+            </g>
+          </svg>
+          <div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white">Control Interno - Metalurgica Vera S.A.E</h1>
+            <p class="mv-serif text-sm sm:text-base text-amber-200 mt-1 tracking-wide">Control que genera confianza.</p>
+          </div>
+        </div>
+
+        <div class="no-print flex flex-wrap items-center justify-center gap-2">
+          <span id="syncStatus" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40">
+            ● Conectando...
+          </span>
+          <span id="usuarioActivoBadge" class="text-xs bg-white/15 px-3 py-1.5 rounded-lg border border-white/25 font-medium"></span>
+          <button type="button" onclick="cerrarSesion()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">
+            Salir
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL CON FONDO DE CONTROL INTERNO -->
+    <main class="control-interno-bg flex-1 px-4 py-6">
+      <div class="max-w-7xl mx-auto space-y-4">
+
+        <!-- TÍTULO CENTRADO -->
+        <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-white text-center drop-shadow">
+          Control de Inventario
+        </h2>
+
+        <!-- BOTONERA DE ACCIÓN -->
+        <div class="no-print flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5 bg-white/95 p-1 rounded-lg shadow">
+            <button type="button" onclick="cambiarTab('inventario')" id="tab-inventario" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#0275d8] text-white shadow-sm">
+              Inventario General (<span id="kpiItems">0</span>)
+            </button>
+            <button type="button" onclick="cambiarTab('auditoria')" id="tab-auditoria" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-200">
+              Diferencias (<span id="kpiDiferencias">0</span>)
+            </button>
+            <button type="button" onclick="cambiarTab('kardex')" id="tab-kardex" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-200">
+              Historial de Movimientos
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="descargarPlantilla()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-md shadow transition">
+              Plantilla Excel
+            </button>
+            <button type="button" onclick="imprimirReporte(false)" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
+              Imprimir reporte
+            </button>
+            <button type="button" onclick="imprimirReporte(true)" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
+              Imprimir ordenado
+            </button>
+            <button type="button" onclick="exportarExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
+              Exportar Excel
+            </button>
+            <button type="button" onclick="abrirModalCarga()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
+              Cargar inventario
+            </button>
+          </div>
+        </div>
+
+        <!-- VISTA 1: INVENTARIO GENERAL CON COLUMNA DIFERENCIA -->
+        <div id="view-inventario" class="space-y-3">
+          <div class="no-print flex flex-col sm:flex-row gap-2">
+            <input type="text" id="buscador" oninput="renderTabla()" placeholder="Buscar por código o producto..." class="flex-1 px-4 py-2.5 text-sm bg-white rounded-md shadow border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
+            <select id="filtroEstado" onchange="renderTabla()" class="px-3 py-2.5 text-sm bg-white rounded-md shadow border border-slate-300">
+              <option value="TODOS">Todos los productos</option>
+              <option value="PENDIENTE">No contados (Pendientes)</option>
+              <option value="CONTADO">Ya contados</option>
+              <option value="DIFERENCIA">Con Diferencia (Físico ≠ F9)</option>
+            </select>
+          </div>
+
+          <div class="bg-white rounded-md shadow-xl overflow-hidden border border-slate-300">
+            <div class="overflow-x-auto max-h-[62vh]">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-[#0275d8] text-white text-xs font-bold border-b border-blue-700">
+                    <th class="py-3 px-3 border-r border-blue-400/40">Codigo</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Descripción de Producto</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">UM</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Unidades</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Stock F9</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Diferencia</th>
+                    <th class="py-3 px-3 text-center border-r border-blue-400/40">Cantidad Fisica</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Ubicación</th>
+                    <th class="no-print py-3 px-3 text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaInventario" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- VISTA 2: DIFERENCIAS / AUDITORÍA -->
+        <div id="view-auditoria" class="hidden space-y-3">
+          <div class="no-print flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white/95 p-3.5 rounded-md shadow border border-slate-300">
+            <p class="text-xs text-slate-700">Comparativa automática entre <b>Stock F9</b> y <b>Cantidad Fisica</b> ingresada. Haz clic en el botón verde para igualar el Stock F9 al conteo físico oficial.</p>
+            <button type="button" onclick="aplicarAjustesAuditoria()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow shrink-0">
+              Aplicar Ajustes al Stock F9
+            </button>
+          </div>
+          <div class="bg-white rounded-md shadow-xl overflow-hidden border border-slate-300">
+            <div class="overflow-x-auto max-h-[60vh]">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-[#0275d8] text-white text-xs font-bold">
+                    <th class="py-3 px-3 border-r border-blue-400/40">Codigo</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Descripción de Producto</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">UM</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Stock F9</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Cantidad Fisica</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Diferencia</th>
+                    <th class="py-3 px-3">Ubicación</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaAuditoria" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- VISTA 3: HISTORIAL DE MOVIMIENTOS -->
+        <div id="view-kardex" class="hidden">
+          <div class="bg-white rounded-md shadow-xl overflow-hidden border border-slate-300">
+            <div class="overflow-x-auto max-h-[62vh]">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-[#0275d8] text-white text-xs font-bold">
+                    <th class="py-3 px-3 border-r border-blue-400/40">Fecha / Hora</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Tipo</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Codigo</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Descripción de Producto</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Cantidad</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Saldo Stock F9</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Motivo / Remito</th>
+                    <th class="py-3 px-3">Responsable</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaKardex" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL CARGA ARCHIVO -->
+  <div id="modalCarga" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Cargar inventario desde Excel</h3>
+      <p class="text-xs text-slate-600">Encabezados reconocidos: <b>Codigo, Descripción de Producto, UM, Unidades, Stock F9, Cantidad Fisica, Ubicación</b></p>
+      <input type="file" id="inputArchivo" accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0275d8] hover:file:bg-blue-100">
+      <div class="space-y-2 text-xs">
+        <label class="flex items-center gap-2">
+          <input type="radio" name="modoCarga" value="combinar" checked> Actualizar existentes y agregar nuevos
+        </label>
+        <label class="flex items-center gap-2">
+          <input type="radio" name="modoCarga" value="reemplazar"> Reemplazar todo el inventario actual
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalCarga()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" onclick="procesarArchivo()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Importar Datos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MOVIMIENTO -->
+  <div id="modalMovimiento" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Registrar Movimiento de Stock</h3>
+      <p id="movItemInfo" class="text-xs font-medium text-blue-800 bg-blue-50 p-2.5 rounded border border-blue-200"></p>
+      <input type="hidden" id="movCodigo">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Tipo</label>
+          <select id="movTipo" class="w-full px-3 py-2 text-sm border rounded-md">
+            <option value="ENTRADA">Entrada (+)</option>
+            <option value="SALIDA">Salida (-)</option>
+            <option value="AJUSTE">Fijar Stock F9 Exacto</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Cantidad</label>
+          <input type="number" id="movCantidad" min="0" step="any" class="w-full px-3 py-2 text-sm border rounded-md">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Motivo / N° Remito / OT</label>
+        <input type="text" id="movMotivo" placeholder="Ej: Remito 001-00234 / Conteo Depósito" class="w-full px-3 py-2 text-sm border rounded-md">
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Responsable</label>
+        <input type="text" id="movResponsable" readonly class="w-full px-3 py-2 text-sm border rounded-md bg-slate-100 text-slate-700 font-semibold">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalMov()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" onclick="guardarMovimiento()" class="px-4 py-2 text-xs font-semibold bg-[#0275d8] text-white rounded-md hover:bg-[#025aa5]">Guardar Movimiento</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot, writeBatch, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAwLiuXUNSYdrhnb-zFWNFYukqgpZbMgug",
+      authDomain: "metalurgica-vera-inventario.firebaseapp.com",
+      projectId: "metalurgica-vera-inventario",
+      storageBucket: "metalurgica-vera-inventario.firebasestorage.app",
+      messagingSenderId: "906724498518",
+      appId: "1:906724498518:web:4e297675e711266a8daff7",
+      measurementId: "G-8TPJG2R9NS"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const invCol = collection(db, "inventario");
+    const movCol = collection(db, "movimientos");
+
+    let inventario = [];
+    let movimientos = [];
+    let usuarioActual = "";
+    let ordenarPorUbicacion = false;
+    let unsubInv = null;
+    let unsubMov = null;
+
+    const syncEl = document.getElementById("syncStatus");
+    const btnLogin = document.getElementById("btnLogin");
+    const inputUser = document.getElementById("loginUser");
+    const inputPass = document.getElementById("loginPass");
+
+    async function ejecutarLogin() {
+      const userRaw = inputUser.value.trim().toLowerCase();
+      const pass = inputPass.value;
+      const errEl = document.getElementById("loginError");
+
+      if (!userRaw || !pass) {
+        errEl.textContent = "Completa usuario y contraseña.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const emailFormat = userRaw.includes("@") ? userRaw : `${userRaw}@vera.local`;
+      errEl.classList.add("hidden");
+      btnLogin.textContent = "Verificando...";
+      btnLogin.disabled = true;
+
+      try {
+        await signInWithEmailAndPassword(auth, emailFormat, pass);
+      } catch (err) {
+        errEl.textContent = "Error (" + err.code + "): Usuario o contraseña incorrectos.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btnLogin.textContent = "Ingresar al Sistema";
+        btnLogin.disabled = false;
+      }
+    }
+
+    btnLogin.addEventListener("click", ejecutarLogin);
+    inputPass.addEventListener("keydown", (e) => { if (e.key === "Enter") ejecutarLogin(); });
+    inputUser.addEventListener("keydown", (e) => { if (e.key === "Enter") inputPass.focus(); });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        usuarioActual = user.email.split("@")[0];
+        usuarioActual = usuarioActual.charAt(0).toUpperCase() + usuarioActual.slice(1);
+        document.getElementById("usuarioActivoBadge").textContent = "Usuario: " + usuarioActual;
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appContainer").classList.remove("hidden");
+        iniciarEscuchaDatos();
+      } else {
+        usuarioActual = "";
+        if (unsubInv) unsubInv();
+        if (unsubMov) unsubMov();
+        document.getElementById("appContainer").classList.add("hidden");
+        document.getElementById("loginScreen").classList.remove("hidden");
+      }
+    });
+
+    window.cerrarSesion = () => signOut(auth);
+
+    function iniciarEscuchaDatos() {
+      unsubInv = onSnapshot(invCol, (snapshot) => {
+        inventario = snapshot.docs.map(d => d.data()).sort((a, b) => String(a.codigo).localeCompare(String(b.codigo), undefined, { numeric: true }));
+        syncEl.innerHTML = "● En vivo";
+        syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-emerald-500/25 text-emerald-200 border border-emerald-400/40";
+        actualizarTodo();
+      }, (err) => {
+        syncEl.innerHTML = "● Error: " + err.code;
+        syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
+      });
+
+      unsubMov = onSnapshot(query(movCol, orderBy("timestamp", "desc"), limit(200)), (snapshot) => {
+        movimientos = snapshot.docs.map(d => d.data());
+        renderKardex();
+      });
+    }
+
+    const fmtNum = (n) => Number(n || 0).toLocaleString("es-PY", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+
+    function actualizarTodo() {
+      document.getElementById("kpiItems").textContent = inventario.length;
+      document.getElementById("kpiDiferencias").textContent = inventario.filter(i => {
+        if (i.cantidadFisica === "" || i.cantidadFisica === null || i.cantidadFisica === undefined) return false;
+        return Number(i.cantidadFisica) !== Number(i.stockF9 || 0);
+      }).length;
+      renderTabla();
+      renderAuditoria();
+    }
+
+    window.guardarCampoDirecto = async (codigo, campo, valor) => {
+      const item = inventario.find(i => String(i.codigo) === String(codigo));
+      if (!item) return;
+      const valFinal = campo === "cantidadFisica"
+        ? (valor === "" ? "" : Number(valor))
+        : String(valor).trim();
+      await setDoc(doc(invCol, String(codigo)), { ...item, [campo]: valFinal });
+    };
+
+    window.renderTabla = () => {
+      const q = document.getElementById("buscador").value.toLowerCase();
+      const est = document.getElementById("filtroEstado").value;
+      const tbody = document.getElementById("tablaInventario");
+
+      let filtrados = inventario.filter(i => {
+        const matchTexto = [i.codigo, i.descripcion, i.um, i.ubicacion].some(v => String(v || "").toLowerCase().includes(q));
+        const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
+        const conDiff = tieneFisico && Number(i.cantidadFisica) !== Number(i.stockF9 || 0);
+
+        if (est === "PENDIENTE" && tieneFisico) return false;
+        if (est === "CONTADO" && !tieneFisico) return false;
+        if (est === "DIFERENCIA" && !conDiff) return false;
+        return matchTexto;
+      });
+
+      if (ordenarPorUbicacion) {
+        filtrados = [...filtrados].sort((a, b) => String(a.ubicacion || "ZZZ").localeCompare(String(b.ubicacion || "ZZZ")));
+      }
+
+      tbody.innerHTML = filtrados.map(i => {
+        const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
+        const valFisica = tieneFisico ? i.cantidadFisica : "";
+        const diff = tieneFisico ? (Number(i.cantidadFisica) - Number(i.stockF9 || 0)) : null;
+
+        let diffHtml = `<span class="text-slate-400">-</span>`;
+        let diffClass = "";
+        if (diff !== null) {
+          if (diff !== 0) {
+            diffClass = "bg-[#fef08a] text-slate-900 font-bold";
+            diffHtml = diff > 0 ? `+${fmtNum(diff)}` : fmtNum(diff);
+          } else {
+            diffClass = "bg-emerald-50 text-emerald-700 font-semibold";
+            diffHtml = "0,00";
+          }
+        }
+
+        return `
+          <tr class="hover:bg-blue-50/50">
+            <td class="py-2 px-3 font-mono font-semibold text-xs border-r border-slate-200">${i.codigo}</td>
+            <td class="py-2 px-3 font-medium border-r border-slate-200">${i.descripcion}</td>
+            <td class="py-2 px-3 text-slate-700 border-r border-slate-200">${i.um || "Unid"}</td>
+            <td class="py-2 px-3 text-right border-r border-slate-200">${fmtNum(i.unidades)}</td>
+            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.stockF9)}</td>
+            <td class="py-2 px-3 text-right border-r border-slate-200 ${diffClass}">${diffHtml}</td>
+            <td class="py-1.5 px-3 text-center border-r border-slate-200">
+              <input type="number" step="any" value="${valFisica}" placeholder="0.00"
+                onchange="guardarCampoDirecto('${i.codigo}', 'cantidadFisica', this.value)"
+                class="cream-input w-28 px-2 py-1 text-right rounded text-sm">
+            </td>
+            <td class="py-1.5 px-3 border-r border-slate-200">
+              <input type="text" value="${i.ubicacion || ""}" placeholder=""
+                onchange="guardarCampoDirecto('${i.codigo}', 'ubicacion', this.value)"
+                class="cream-input w-36 px-2 py-1 rounded text-sm">
+            </td>
+            <td class="no-print py-2 px-3 text-center">
+              <button type="button" onclick="abrirModalMov('${i.codigo}')" class="bg-[#0275d8] hover:bg-[#025aa5] text-white font-semibold text-xs px-2.5 py-1 rounded shadow-sm">
+                Mover
+              </button>
+            </td>
+          </tr>`;
+      }).join("");
+    };
+
+    window.renderAuditoria = () => {
+      const tbody = document.getElementById("tablaAuditoria");
+      const contados = inventario.filter(i => i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined);
+
+      tbody.innerHTML = contados.map(i => {
+        const diff = Number(i.cantidadFisica) - Number(i.stockF9 || 0);
+        const diffBg = diff !== 0 ? "bg-[#fef08a] text-slate-900" : "bg-emerald-50 text-emerald-700";
+        return `
+          <tr>
+            <td class="py-2 px-3 font-mono text-xs border-r border-slate-200">${i.codigo}</td>
+            <td class="py-2 px-3 border-r border-slate-200">${i.descripcion}</td>
+            <td class="py-2 px-3 border-r border-slate-200">${i.um || "Unid"}</td>
+            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.stockF9)}</td>
+            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.cantidadFisica)}</td>
+            <td class="py-2 px-3 text-right font-bold border-r border-slate-200 ${diffBg}">
+              ${diff > 0 ? '+' + fmtNum(diff) : fmtNum(diff)}
+            </td>
+            <td class="py-2 px-3 text-slate-600">${i.ubicacion || "-"}</td>
+          </tr>`;
+      }).join("");
+    };
+
+    window.aplicarAjustesAuditoria = async () => {
+      const batch = writeBatch(db);
+      let cambios = 0;
+
+      for (const item of inventario) {
+        const tieneFisico = item.cantidadFisica !== "" && item.cantidadFisica !== null && item.cantidadFisica !== undefined;
+        if (tieneFisico && Number(item.cantidadFisica) !== Number(item.stockF9 || 0)) {
+          const nuevoStock = Number(item.cantidadFisica);
+          const diff = nuevoStock - Number(item.stockF9 || 0);
+          batch.set(doc(invCol, String(item.codigo)), { ...item, unidades: nuevoStock, stockF9: nuevoStock });
+          batch.set(doc(movCol), {
+            timestamp: Date.now(),
+            fecha: new Date().toLocaleString("es-PY"),
+            tipo: "AUDITORIA",
+            codigo: item.codigo,
+            descripcion: item.descripcion,
+            cantidad: diff,
+            saldo: nuevoStock,
+            motivo: "Ajuste por Cantidad Física",
+            responsable: usuarioActual
+          });
+          cambios++;
+        }
+      }
+      if (cambios === 0) return alert("No hay diferencias entre Cantidad Fisica y Stock F9 para ajustar.");
+      await batch.commit();
+      alert(`Se actualizaron ${cambios} ítems registrados a nombre de ${usuarioActual}.`);
+    };
+
+    function renderKardex() {
+      const tbody = document.getElementById("tablaKardex");
+      tbody.innerHTML = movimientos.map(m => `
+        <tr class="hover:bg-slate-50 text-xs">
+          <td class="py-2 px-3 text-slate-500 border-r border-slate-200">${m.fecha}</td>
+          <td class="py-2 px-3 font-semibold border-r border-slate-200">${m.tipo}</td>
+          <td class="py-2 px-3 font-mono border-r border-slate-200">${m.codigo}</td>
+          <td class="py-2 px-3 border-r border-slate-200">${m.descripcion}</td>
+          <td class="py-2 px-3 text-right font-bold border-r border-slate-200">${m.cantidad > 0 ? '+' + fmtNum(m.cantidad) : fmtNum(m.cantidad)}</td>
+          <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(m.saldo)}</td>
+          <td class="py-2 px-3 border-r border-slate-200">${m.motivo || "-"}</td>
+          <td class="py-2 px-3 font-medium text-[#04218a]">${m.responsable || "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    window.cambiarTab = (tab) => {
+      ["inventario", "auditoria", "kardex"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab-" + t);
+        btn.className = t === tab
+          ? "px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#0275d8] text-white shadow-sm"
+          : "px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-200";
+      });
+    };
+
+    window.imprimirReporte = (ordenado) => {
+      ordenarPorUbicacion = ordenado;
+      renderTabla();
+      setTimeout(() => {
+        window.print();
+        ordenarPorUbicacion = false;
+        renderTabla();
+      }, 150);
+    };
+
+    window.abrirModalCarga = () => document.getElementById("modalCarga").classList.replace("hidden", "flex");
+    window.cerrarModalCarga = () => document.getElementById("modalCarga").classList.replace("flex", "hidden");
+
+    function obtenerCol(fila, posiblesNombres) {
+      const keys = Object.keys(fila);
+      for (const nombre of posiblesNombres) {
+        const found = keys.find(k => k.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === nombre);
+        if (found !== undefined) return fila[found];
+      }
+      return undefined;
+    }
+
+    window.procesarArchivo = () => {
+      const file = document.getElementById("inputArchivo").files[0];
+      if (!file) return alert("Selecciona un archivo Excel o CSV.");
+      const modo = document.querySelector('input[name="modoCarga"]:checked').value;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const wb = XLSX.read(e.target.result, { type: "binary" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+        const batch = writeBatch(db);
+
+        if (modo === "reemplazar") {
+          inventario.forEach(item => batch.delete(doc(invCol, String(item.codigo))));
+        }
+
+        let procesados = 0;
+        rows.forEach(r => {
+          const codRaw = obtenerCol(r, ["codigo", "cod"]);
+          const codigo = String(codRaw ?? "").trim();
+          if (!codigo) return;
+
+          const descRaw = obtenerCol(r, ["descripcion de producto", "descripcion", "producto"]);
+          const umRaw = obtenerCol(r, ["um", "unidad", "medida"]);
+          const unidRaw = obtenerCol(r, ["unidades", "unidad_cant"]);
+          const stockF9Raw = obtenerCol(r, ["stock f9", "stockf9", "stock"]);
+          const fisicaRaw = obtenerCol(r, ["cantidad fisica", "cantidadfisica", "fisico"]);
+          const ubicRaw = obtenerCol(r, ["ubicacion", "sector"]);
+
+          const stockF9Num = Number(stockF9Raw !== "" && stockF9Raw !== undefined ? stockF9Raw : (unidRaw || 0));
+          const unidNum = Number(unidRaw !== "" && unidRaw !== undefined ? unidRaw : stockF9Num);
+          const fisicaVal = (fisicaRaw === "" || fisicaRaw === undefined || fisicaRaw === null) ? "" : Number(fisicaRaw);
+
+          const itemObj = {
+            codigo,
+            descripcion: String(descRaw || "Sin descripción").trim(),
+            um: String(umRaw || "Unid").trim(),
+            unidades: unidNum,
+            stockF9: stockF9Num,
+            cantidadFisica: fisicaVal,
+            ubicacion: String(ubicRaw || "").trim()
+          };
+          batch.set(doc(invCol, codigo), itemObj);
+          procesados++;
+        });
+
+        await batch.commit();
+        cerrarModalCarga();
+        alert(`Importación completada (${procesados} productos cargados).`);
+      };
+      reader.readAsBinaryString(file);
+    };
+
+    window.abrirModalMov = (codigo) => {
+      const item = inventario.find(i => String(i.codigo) === String(codigo));
+      if (!item) return;
+      document.getElementById("movCodigo").value = item.codigo;
+      document.getElementById("movItemInfo").textContent = `${item.codigo} - ${item.descripcion} (Stock F9 actual: ${fmtNum(item.stockF9)} ${item.um})`;
+      document.getElementById("movCantidad").value = "";
+      document.getElementById("movResponsable").value = usuarioActual;
+      document.getElementById("modalMovimiento").classList.replace("hidden", "flex");
+    };
+    window.cerrarModalMov = () => document.getElementById("modalMovimiento").classList.replace("flex", "hidden");
+
+    window.guardarMovimiento = async () => {
+      const codigo = document.getElementById("movCodigo").value;
+      const tipo = document.getElementById("movTipo").value;
+      const cant = Number(document.getElementById("movCantidad").value);
+      const motivo = document.getElementById("movMotivo").value.trim();
+
+      if (!cant || cant < 0) return alert("Ingresa una cantidad válida.");
+
+      const item = inventario.find(i => String(i.codigo) === String(codigo));
+      let nuevoStock = Number(item.stockF9 || 0);
+      let delta = cant;
+
+      if (tipo === "ENTRADA") nuevoStock += cant;
+      else if (tipo === "SALIDA") { nuevoStock -= cant; delta = -cant; }
+      else if (tipo === "AJUSTE") { delta = cant - nuevoStock; nuevoStock = cant; }
+
+      const batch = writeBatch(db);
+      batch.set(doc(invCol, String(codigo)), { ...item, unidades: nuevoStock, stockF9: nuevoStock });
+      batch.set(doc(movCol), {
+        timestamp: Date.now(),
+        fecha: new Date().toLocaleString("es-PY"),
+        tipo,
+        codigo: item.codigo,
+        descripcion: item.descripcion,
+        cantidad: delta,
+        saldo: nuevoStock,
+        motivo,
+        responsable: usuarioActual
+      });
+      await batch.commit();
+      cerrarModalMov();
+    };
+
+    window.descargarPlantilla = () => {
+      const ws = XLSX.utils.json_to_sheet([
+        { "Codigo": "3661", "Descripción de Producto": "Candado Yale 50mm", "UM": "Unid", "Unidades": 1, "Stock F9": 1, "Cantidad Fisica": "", "Ubicación": "" },
+        { "Codigo": "12001", "Descripción de Producto": "Piola de Vida triple Trezando 13 mm x ml", "UM": "ml", "Unidades": 222, "Stock F9": 222, "Cantidad Fisica": "", "Ubicación": "" }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Inventario");
+      XLSX.writeFile(wb, "Plantilla_Inventario_MetalurgicaVera.xlsx");
+    };
+
+    window.exportarExcel = () => {
+      const ws = XLSX.utils.json_to_sheet(inventario.map(i => {
+        const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
+        return {
+          "Codigo": i.codigo,
+          "Descripción de Producto": i.descripcion,
+          "UM": i.um,
+          "Unidades": i.unidades,
+          "Stock F9": i.stockF9,
+          "Diferencia": tieneFisico ? (Number(i.cantidadFisica) - Number(i.stockF9 || 0)) : "",
+          "Cantidad Fisica": tieneFisico ? i.cantidadFisica : "",
+          "Ubicación": i.ubicacion || ""
+        };
+      }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Inventario_Actual");
+      XLSX.writeFile(wb, `Inventario_MetalurgicaVera_${new Date().toISOString().slice(0,10)}.xlsx`);
+    };
+  </script>
+</body>
+</html>
