@@ -104,17 +104,17 @@
       <div class="glass-login rounded-2xl shadow-2xl max-w-sm w-full p-7 space-y-5 border border-white/70">
         <div class="text-center">
           <h2 class="mv-serif text-xl font-bold text-[#04218a]">Sistema de Control Interno</h2>
-          <p class="text-xs text-slate-700 font-medium mt-1">Acceso al sistema multiusuario en línea</p>
+          <p class="text-xs text-slate-700 font-medium mt-1">Ingrese con su usuario y contraseña asignada</p>
         </div>
 
         <div class="space-y-4">
           <div>
             <label class="block text-xs font-bold text-slate-800 mb-1">Usuario</label>
-            <input type="text" id="loginUser" placeholder="Ej: Guillermo / Luisd" autocomplete="username" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
+            <input type="text" id="loginUser" placeholder="Ej: Guillermo" autocomplete="username" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-800 mb-1">Contraseña</label>
-            <input type="password" id="loginPass" placeholder="••••••" autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
+            <input type="password" id="loginPass" placeholder="••••" autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
           </div>
           <p id="loginError" class="text-xs text-red-700 font-semibold hidden bg-red-100 p-2 rounded border border-red-300"></p>
           <button type="button" id="btnLogin" class="w-full bg-[#04218a] hover:bg-blue-800 text-white font-semibold text-sm py-2.5 rounded-lg shadow-lg transition">
@@ -162,7 +162,7 @@
             ● Conectando...
           </span>
           <span id="usuarioActivoBadge" class="text-xs bg-white/15 px-3 py-1.5 rounded-lg border border-white/25 font-medium"></span>
-          <button type="button" onclick="descargarBackupCompleto()" title="Descarga un Excel con Inventario, Kardex y los 3 sectores de Remisiones" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">
+          <button type="button" id="btnRespaldoTotal" onclick="descargarBackupCompleto()" title="Descarga un Excel con Inventario, Kardex y los 3 sectores de Remisiones" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">
             💾 Respaldo Total
           </button>
           <button type="button" onclick="cerrarSesion()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">
@@ -171,8 +171,8 @@
         </div>
       </div>
 
-      <!-- SELECTOR DE MÓDULOS PRINCIPALES -->
-      <div class="no-print max-w-7xl mx-auto mt-4 pt-3 border-t border-white/15 flex flex-wrap justify-center sm:justify-start gap-2">
+      <!-- SELECTOR DE MÓDULOS PRINCIPALES (CONTROLADO POR JERARQUÍA) -->
+      <div id="barraModulosPrincipales" class="no-print max-w-7xl mx-auto mt-4 pt-3 border-t border-white/15 flex flex-wrap justify-center sm:justify-start gap-2">
         <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition">
           📦 Control de Inventario
         </button>
@@ -188,7 +188,7 @@
     <main class="control-interno-bg flex-1 px-4 py-6">
 
       <!-- ========================================================= -->
-      <!-- MÓDULO 1: CONTROL DE INVENTARIO                           -->
+      <!-- MÓDULO 1: CONTROL DE INVENTARIO (SOLO ACCESO TOTAL)       -->
       <!-- ========================================================= -->
       <div id="modulo-inventario" class="max-w-7xl mx-auto space-y-4">
         <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-[#04218a] text-center">
@@ -264,7 +264,7 @@
         <!-- VISTA 2: DIFERENCIAS / AUDITORÍA -->
         <div id="view-auditoria" class="hidden space-y-3">
           <div class="no-print flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 glass-panel p-3.5 rounded-md border border-slate-300">
-            <p class="text-xs text-slate-700">Comparativa automática entre <b>Stock F9</b> y <b>Cantidad Fisica</b> ingresada. <span class="text-[#04218a] font-semibold">(Solo Administrador puede aplicar el ajuste masivo al Stock F9).</span></p>
+            <p class="text-xs text-slate-700">Comparativa automática entre <b>Stock F9</b> y <b>Cantidad Fisica</b> ingresada. <span class="text-[#04218a] font-semibold">(Solo el Administrador Guillermo puede aplicar el ajuste masivo al Stock F9).</span></p>
             <button type="button" id="btnAplicarAjustes" onclick="aplicarAjustesAuditoria()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow shrink-0">
               🔒 Aplicar Ajustes al Stock F9
             </button>
@@ -322,8 +322,8 @@
             Control de Remisiones - <span id="tituloSectorRem" class="text-[#0275d8]">Logística</span>
           </h2>
 
-          <!-- PLANILLAS INDEPENDIENTES POR SECTOR -->
-          <div class="no-print flex flex-wrap gap-1.5 glass-panel p-1.5 rounded-lg border border-slate-300">
+          <!-- PLANILLAS POR SECTOR (LOS USUARIOS DE SECTOR SOLO VEN EL SUYO) -->
+          <div id="selectorSectoresRem" class="no-print flex flex-wrap gap-1.5 glass-panel p-1.5 rounded-lg border border-slate-300">
             <button type="button" onclick="cambiarSectorRem('LOGISTICA')" id="sec-LOGISTICA" class="px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow">
               🚚 Logística
             </button>
@@ -499,7 +499,7 @@
       </div>
 
       <!-- ========================================================= -->
-      <!-- MÓDULO 3: RESUMEN GERENCIAL (KPIs EJECUTIVOS)             -->
+      <!-- MÓDULO 3: RESUMEN GERENCIAL (SOLO ACCESO TOTAL)           -->
       <!-- ========================================================= -->
       <div id="modulo-gerencia" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -530,7 +530,7 @@
           <div class="glass-panel rounded-xl p-4 border-t-4 border-indigo-600">
             <p class="text-xs font-bold text-slate-500 uppercase">Remisiones Emitidas (Mes)</p>
             <p id="gerTotalRemMes" class="text-3xl font-extrabold text-indigo-900 mt-1">0</p>
-            <p class="text-[11px] text-slate-600 mt-1">Suma de los 3 sectores</p>
+            <p id="gerTotalRemSub" class="text-[11px] text-slate-600 mt-1">Suma de los 3 sectores</p>
           </div>
           <div class="glass-panel rounded-xl p-4 border-t-4 border-red-600">
             <p class="text-xs font-bold text-slate-500 uppercase">Remisiones Atrasadas (+5d)</p>
@@ -657,14 +657,14 @@
     const SUPABASE_KEY = "sb_publishable_GWJFYyLYMlMElI6zcjLT_g_RiCJ69Ap";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Usuarios y Roles (Guillermo y Admin tienen privilegios de Administrador)
+    // JERARQUÍAS Y PERMISOS EXACTOS DE METALÚRGICA VERA S.A.E.
     const USUARIOS_PERMITIDOS = {
-      "guillermo": { pass: "vera2026", rol: "ADMIN" },
-      "admin": { pass: "vera2026", rol: "ADMIN" },
-      "luisd": { pass: "vera2026", rol: "AUDITOR" },
-      "auditor1": { pass: "vera2026", rol: "AUDITOR" },
-      "auditor2": { pass: "vera2026", rol: "AUDITOR" },
-      "auditor3": { pass: "vera2026", rol: "AUDITOR" }
+      "guillermo": { nombre: "Guillermo", pass: "0961", rol: "ADMIN", sectorFijo: null },
+      "lucass":    { nombre: "LucasS",    pass: "4616", rol: "CONTROL_TOTAL", sectorFijo: null },
+      "luisd":     { nombre: "LuisD",     pass: "4690", rol: "CONTROL_TOTAL", sectorFijo: null },
+      "teresitar": { nombre: "TeresitaR", pass: "4600", rol: "SECTOR", sectorFijo: "LOGISTICA" },
+      "edgarl":    { nombre: "EdgarL",    pass: "3388", rol: "SECTOR", sectorFijo: "MANTENIMIENTO" },
+      "pedro":     { nombre: "Pedro",     pass: "2026", rol: "SECTOR", sectorFijo: "DEPOSITO" }
     };
 
     let inventario = [];
@@ -672,7 +672,8 @@
     let remisiones = [];
     let sectorRemActual = "LOGISTICA";
     let usuarioActual = "";
-    let rolActual = "AUDITOR";
+    let rolActual = "SECTOR";
+    let sectorAsignado = null;
     let ordenarPorUbicacion = false;
     let canalRealtime = null;
 
@@ -696,9 +697,13 @@
       return rolActual === "ADMIN";
     }
 
+    function tieneAccesoTotal() {
+      return rolActual === "ADMIN" || rolActual === "CONTROL_TOTAL";
+    }
+
     function ejecutarLogin() {
       const userRaw = inputUser.value.trim().toLowerCase().split("@")[0];
-      const pass = inputPass.value;
+      const pass = inputPass.value.trim();
       const errEl = document.getElementById("loginError");
 
       if (!userRaw || !pass) {
@@ -718,21 +723,46 @@
     }
 
     function iniciarSesionUI(userKey) {
-      usuarioActual = userKey.charAt(0).toUpperCase() + userKey.slice(1);
-      rolActual = USUARIOS_PERMITIDOS[userKey].rol;
+      const perfil = USUARIOS_PERMITIDOS[userKey];
+      usuarioActual = perfil.nombre;
+      rolActual = perfil.rol;
+      sectorAsignado = perfil.sectorFijo;
 
-      const rolEtiqueta = esAdmin() ? "Admin" : "Auditor";
-      document.getElementById("usuarioActivoBadge").textContent = `${usuarioActual} (${rolEtiqueta})`;
+      let etiquetaRol = "";
+      if (rolActual === "ADMIN") etiquetaRol = "Admin";
+      else if (rolActual === "CONTROL_TOTAL") etiquetaRol = "Control Interno";
+      else etiquetaRol = NOMBRES_SECTOR[sectorAsignado];
 
-      // Aplicar restricciones visuales por rol
+      document.getElementById("usuarioActivoBadge").textContent = `${usuarioActual} (${etiquetaRol})`;
+
+      // Configurar visibilidad según jerarquía
       const btnAjustes = document.getElementById("btnAplicarAjustes");
       const radioReemplazar = document.getElementById("radioReemplazar");
+      const btnBackup = document.getElementById("btnRespaldoTotal");
+      const barraModulos = document.getElementById("barraModulosPrincipales");
+      const selectorSectores = document.getElementById("selectorSectoresRem");
+
       if (!esAdmin()) {
         btnAjustes.classList.add("opacity-50", "cursor-not-allowed");
         radioReemplazar.disabled = true;
       } else {
         btnAjustes.classList.remove("opacity-50", "cursor-not-allowed");
         radioReemplazar.disabled = false;
+      }
+
+      if (tieneAccesoTotal()) {
+        // Guillermo, LucasS y LuisD ven todos los módulos y todos los sectores
+        btnBackup.classList.remove("hidden");
+        barraModulos.classList.remove("hidden");
+        selectorSectores.classList.remove("hidden");
+        cambiarModulo("inventario");
+      } else {
+        // TeresitaR, EdgarL y Pedro entran directo solo a su sector de remisiones
+        btnBackup.classList.add("hidden");
+        barraModulos.classList.add("hidden");
+        selectorSectores.classList.add("hidden");
+        cambiarModulo("remisiones");
+        cambiarSectorRem(sectorAsignado);
       }
 
       document.getElementById("loginScreen").classList.add("hidden");
@@ -747,10 +777,12 @@
     window.cerrarSesion = () => {
       sessionStorage.removeItem("mv_usuario");
       usuarioActual = "";
-      rolActual = "AUDITOR";
+      rolActual = "SECTOR";
+      sectorAsignado = null;
       if (canalRealtime) supabaseClient.removeChannel(canalRealtime);
       document.getElementById("appContainer").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
+      inputPass.value = "";
     };
 
     const sesionGuardada = sessionStorage.getItem("mv_usuario");
@@ -758,8 +790,10 @@
       iniciarSesionUI(sesionGuardada);
     }
 
-    // CAMBIO ENTRE LOS 3 MÓDULOS PRINCIPALES
+    // CAMBIO ENTRE LOS 3 MÓDULOS PRINCIPALES (PROTEGIDO POR ROL)
     window.cambiarModulo = (mod) => {
+      if (!tieneAccesoTotal() && mod !== "remisiones") return;
+
       ["inventario", "remisiones", "gerencia"].forEach(m => {
         document.getElementById("modulo-" + m).classList.toggle("hidden", m !== mod);
         document.getElementById("mod-" + m).className = m === mod
@@ -788,42 +822,51 @@
     }
 
     async function cargarDatosDesdeSupabase() {
-      const { data: invData, error: invErr } = await supabaseClient.from("inventario").select("*");
-      if (invErr) {
-        syncEl.innerHTML = "● Error BD: " + invErr.message;
+      if (tieneAccesoTotal()) {
+        const { data: invData, error: invErr } = await supabaseClient.from("inventario").select("*");
+        if (invErr) {
+          syncEl.innerHTML = "● Error BD: " + invErr.message;
+          syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
+          return;
+        }
+
+        inventario = (invData || [])
+          .map(mapearFilaDesdeDB)
+          .sort((a, b) => String(a.codigo).localeCompare(String(b.codigo), undefined, { numeric: true }));
+
+        actualizarTodo();
+
+        const { data: movData } = await supabaseClient
+          .from("movimientos")
+          .select("*")
+          .order("timestamp", { ascending: false })
+          .limit(300);
+
+        if (movData) {
+          movimientos = movData;
+          renderKardex();
+        }
+      }
+
+      const { data: remData, error: remErr } = await supabaseClient
+        .from("remisiones")
+        .select("*")
+        .order("item", { ascending: true });
+
+      if (remErr) {
+        syncEl.innerHTML = "● Error BD: " + remErr.message;
         syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
         return;
       }
 
-      inventario = (invData || [])
-        .map(mapearFilaDesdeDB)
-        .sort((a, b) => String(a.codigo).localeCompare(String(b.codigo), undefined, { numeric: true }));
-
       syncEl.innerHTML = "● En vivo (Supabase)";
       syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-emerald-500/25 text-emerald-200 border border-emerald-400/40";
-      actualizarTodo();
-
-      const { data: movData } = await supabaseClient
-        .from("movimientos")
-        .select("*")
-        .order("timestamp", { ascending: false })
-        .limit(300);
-
-      if (movData) {
-        movimientos = movData;
-        renderKardex();
-      }
-
-      const { data: remData } = await supabaseClient
-        .from("remisiones")
-        .select("*")
-        .order("item", { ascending: true });
 
       if (remData) {
         remisiones = remData;
         actualizarSiguienteItemRem();
         renderTablaRemisiones();
-        renderResumenGerencial();
+        if (tieneAccesoTotal()) renderResumenGerencial();
       }
     }
 
@@ -840,12 +883,12 @@
     }
 
     // =========================================================
-    // MEJORA 4: RESPALDO TOTAL (BACKUP COMPLETO EN 1 CLIC)
+    // RESPALDO TOTAL (SOLO ACCESO TOTAL)
     // =========================================================
     window.descargarBackupCompleto = () => {
+      if (!tieneAccesoTotal()) return;
       const wb = XLSX.utils.book_new();
 
-      // Pestaña 1: Inventario
       const wsInv = XLSX.utils.json_to_sheet(inventario.map(i => {
         const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
         return {
@@ -861,7 +904,6 @@
       }));
       XLSX.utils.book_append_sheet(wb, wsInv, "Inventario");
 
-      // Pestaña 2: Kardex
       const wsKar = XLSX.utils.json_to_sheet(movimientos.map(m => ({
         "Fecha": m.fecha,
         "Tipo": m.tipo,
@@ -874,7 +916,6 @@
       })));
       XLSX.utils.book_append_sheet(wb, wsKar, "Kardex_Movimientos");
 
-      // Pestañas 3, 4 y 5: Remisiones por sector
       ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].forEach(sec => {
         const listaSec = remisiones.filter(r => r.sector === sec).map(r => ({
           "ITEM": r.item,
@@ -897,6 +938,11 @@
     // LÓGICA MÓDULO 2: REMISIONES + CORRELATIVIDAD + SEMÁFORO
     // =========================================================
     window.cambiarSectorRem = (sector) => {
+      // Si el usuario tiene un sector fijo asignado, impedir cambiar a otro departamento
+      if (!tieneAccesoTotal() && sectorAsignado && sector !== sectorAsignado) {
+        return;
+      }
+
       sectorRemActual = sector;
       document.getElementById("tituloSectorRem").textContent = NOMBRES_SECTOR[sector];
       document.getElementById("lblSectorForm").textContent = NOMBRES_SECTOR[sector];
@@ -939,7 +985,6 @@
       return `${Number(partes[2])}/${Number(partes[1])}/${partes[0]}`;
     }
 
-    // Cálculo de días transcurridos para el semáforo de firmas pendientes
     function calcularDiasTranscurridos(fechaISO) {
       if (!fechaISO) return 0;
       const fEmision = new Date(fechaISO + "T00:00:00");
@@ -948,7 +993,6 @@
       return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
     }
 
-    // MEJORA 2: Detector de saltos en la numeración correlativa de remisiones
     function verificarSaltosCorrelatividad(listaSector) {
       const alertaBox = document.getElementById("alertaCorrelatividad");
       const textoBox = document.getElementById("textoCorrelatividad");
@@ -980,6 +1024,7 @@
     }
 
     window.agregarRemision = async () => {
+      const sectorDestino = tieneAccesoTotal() ? sectorRemActual : sectorAsignado;
       const item = Number(document.getElementById("remItem").value) || 1;
       const nro_remision = document.getElementById("remNro").value.trim();
       const nro_reg = document.getElementById("remReg").value.trim();
@@ -993,7 +1038,7 @@
       }
 
       const { error } = await supabaseClient.from("remisiones").insert([{
-        sector: sectorRemActual,
+        sector: sectorDestino,
         item,
         nro_remision,
         nro_reg,
@@ -1029,14 +1074,13 @@
 
     window.eliminarRemision = async (id, nro) => {
       if (!esAdmin()) {
-        return alert("Permiso denegado: Solo los usuarios Administradores (Guillermo o Admin) pueden eliminar remisiones registradas.");
+        return alert("Permiso denegado: Solo el Administrador (Guillermo) puede eliminar remisiones registradas.");
       }
       if (!confirm(`¿Seguro que deseas eliminar la remisión Nº ${nro}? Esta acción quedará auditada en el historial.`)) return;
 
       const { error } = await supabaseClient.from("remisiones").delete().eq("id", id);
       if (error) return alert("Error al eliminar: " + error.message);
 
-      // Registrar eliminación en tabla movimientos para trazabilidad de auditoría
       await supabaseClient.from("movimientos").insert([{
         timestamp: Date.now(),
         fecha: new Date().toLocaleString("es-PY"),
@@ -1168,6 +1212,7 @@
     window.procesarArchivoRemisiones = () => {
       const file = document.getElementById("inputArchivoRem").files[0];
       if (!file) return alert("Selecciona un archivo Excel.");
+      const sectorDestino = tieneAccesoTotal() ? sectorRemActual : sectorAsignado;
 
       const reader = new FileReader();
       reader.onload = async (e) => {
@@ -1186,7 +1231,7 @@
           const obsVal = obtenerCol(r, ["observacion", "observaciones"]);
 
           nuevas.push({
-            sector: sectorRemActual,
+            sector: sectorDestino,
             item: Number(itemVal) || (idx + 1),
             nro_remision: String(nroRem).trim(),
             nro_reg: String(nroReg ?? "").trim(),
@@ -1205,7 +1250,7 @@
 
         await cargarDatosDesdeSupabase();
         cerrarModalImportarRem();
-        alert(`Se importaron ${nuevas.length} remisiones en ${NOMBRES_SECTOR[sectorRemActual]}.`);
+        alert(`Se importaron ${nuevas.length} remisiones en ${NOMBRES_SECTOR[sectorDestino]}.`);
       };
       reader.readAsBinaryString(file);
     };
@@ -1231,12 +1276,12 @@
     };
 
     // =========================================================
-    // MEJORA 5: TABLERO RESUMEN GERENCIAL
+    // TABLERO RESUMEN GERENCIAL (SOLO ACCESO TOTAL)
     // =========================================================
     window.renderResumenGerencial = () => {
+      if (!tieneAccesoTotal()) return;
       const mesGer = document.getElementById("filtroMesGerencia").value;
 
-      // 1. Exactitud y avance del inventario
       const totalItems = inventario.length;
       const contados = inventario.filter(i => i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined);
       const sinDiferencia = contados.filter(i => Number(i.cantidadFisica) === Number(i.stockF9 || 0));
@@ -1250,7 +1295,6 @@
       document.getElementById("gerAvanceConteo").textContent = avancePct + "%";
       document.getElementById("gerAvanceSub").textContent = `${contados.length} de ${totalItems} ítems totales`;
 
-      // 2. Remisiones del mes seleccionado y atrasadas globales
       const remMes = mesGer ? remisiones.filter(r => String(r.fecha || "").startsWith(mesGer)) : remisiones;
       const pendGlobal = remisiones.filter(r => !r.devuelta_firmada);
       const atrasadas5d = pendGlobal.filter(r => calcularDiasTranscurridos(r.fecha) > 5);
@@ -1259,7 +1303,6 @@
       document.getElementById("gerRemAtrasadas").textContent = atrasadas5d.length;
       document.getElementById("gerRemPendGlobal").textContent = `${pendGlobal.length} pendientes de firma en total`;
 
-      // 3. Tabla por departamento
       const tbodySec = document.getElementById("tablaGerenciaSectores");
       tbodySec.innerHTML = ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].map(sec => {
         const lista = remMes.filter(r => r.sector === sec);
@@ -1276,7 +1319,6 @@
           </tr>`;
       }).join("");
 
-      // 4. Ranking de responsables con remisiones sin devolver
       const conteoPersonas = {};
       pendGlobal.forEach(r => {
         const nombre = (r.observacion || "SIN ESPECIFICAR").trim();
@@ -1321,6 +1363,7 @@
     }
 
     window.guardarCampoDirecto = async (codigo, campo, valor) => {
+      if (!tieneAccesoTotal()) return;
       const item = inventario.find(i => String(i.codigo) === String(codigo));
       if (!item) return;
 
@@ -1437,7 +1480,7 @@
 
     window.aplicarAjustesAuditoria = async () => {
       if (!esAdmin()) {
-        return alert("Acceso restringido: Solo los usuarios Administradores (Guillermo o Admin) pueden aplicar ajustes masivos sobre el Stock F9.");
+        return alert("Acceso restringido: Solo el Administrador (Guillermo) puede aplicar ajustes masivos sobre el Stock F9.");
       }
 
       const actualizaciones = [];
@@ -1532,12 +1575,13 @@
     }
 
     window.procesarArchivo = () => {
+      if (!tieneAccesoTotal()) return;
       const file = document.getElementById("inputArchivo").files[0];
       if (!file) return alert("Selecciona un archivo Excel o CSV.");
       const modo = document.querySelector('input[name="modoCarga"]:checked').value;
 
       if (modo === "reemplazar" && !esAdmin()) {
-        return alert("Solo los Administradores pueden reemplazar todo el inventario.");
+        return alert("Solo el Administrador (Guillermo) puede reemplazar todo el inventario.");
       }
 
       const reader = new FileReader();
@@ -1610,6 +1654,7 @@
     window.cerrarModalMov = () => document.getElementById("modalMovimiento").classList.replace("flex", "hidden");
 
     window.guardarMovimiento = async () => {
+      if (!tieneAccesoTotal()) return;
       const codigo = document.getElementById("movCodigo").value;
       const tipo = document.getElementById("movTipo").value;
       const cant = Number(document.getElementById("movCantidad").value);
