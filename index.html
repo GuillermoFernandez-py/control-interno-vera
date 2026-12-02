@@ -1551,4 +1551,1021 @@
 
     window.editarParametroFlota = (mov, campo, val) => {
       if (!catalogoFlota[mov]) return;
-      if
+      if (campo === "permitido") catalogoFlota[mov].permitido = Number(val) || 0;
+      else catalogoFlota[mov].tipo = val;
+      localStorage.setItem("mv_catalogo_flota", JSON.stringify(catalogoFlota));
+      renderCombustible();
+    };
+
+    window.agregarParametroFlota = () => {
+      const mov = limpiarNumeroMovil(document.getElementById("nuevoParamMovil").value);
+      const desc = document.getElementById("nuevoParamDesc").value.trim().toUpperCase();
+      const perm = Number(document.getElementById("nuevoParamPerm").value) || 0;
+      if (!mov) return alert("Ingresa el N° de Móvil.");
+
+      catalogoFlota[mov] = { desc: desc || `MÓVIL ${mov}`, permitido: perm, tipo: "RUTA" };
+      localStorage.setItem("mv_catalogo_flota", JSON.stringify(catalogoFlota));
+      document.getElementById("nuevoParamMovil").value = "";
+      document.getElementById("nuevoParamDesc").value = "";
+      document.getElementById("nuevoParamPerm").value = "";
+      renderParametrosFlota();
+      renderCombustible();
+    };
+
+    window.abrirModalCombustible = () => document.getElementById("modalImportarComb").classList.replace("hidden", "flex");
+    window.cerrarModalCombustible = () => document.getElementById("modalImportarComb").classList.replace("flex", "hidden");
+
+    function detectarMesDesdeArchivo(fileName) {
+      const match = fileName.match(/20\d{2}(0[1-9]|1[0-2])/);
+      if (match && NUM_A_MES[match[1]]) return NUM_A_MES[match[1]];
+
+      const lower = fileName.toLowerCase();
+      for (const mesKey of Object.keys(ORDEN_MESES)) {
+        if (lower.includes(mesKey)) return mesKey.charAt(0).toUpperCase() + mesKey.slice(1);
+      }
+      return NUM_A_MES[String(new Date().getMonth() + 1).padStart(2, "0")];
+    }
+
+    window.procesarArchivoCombustible = () => {
+      const file = document.getElementById("inputArchivoComb").files[0];
+      if (!file) return alert("Selecciona el archivo Excel de combustible.");
+      const modo = document.querySelector('input[name="modoComb"]:checked').value;
+      const mesSelector = document.getElementById("importCombMesSelector").value;
+
+      if (modo === "reemplazar" && !esAdmin()) {
+        return alert("Solo el Administrador (Guillermo) puede reemplazar el historial completo.");
+      }
+
+      const mesDetectado = mesSelector === "AUTO" ? detectarMesDesdeArchivo(file.name) : mesSelector;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const wb = XLSX.read(e.target.result, { type: "binary" });
+        const sheetName = wb.SheetNames.includes("Control de Combustible") ? "Control de Combustible" : wb.SheetNames[0];
+        const rawMatrix = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+
+        // Detectar fila de encabezados
+        let headerRowIdx = rawMatrix.findIndex(row => row.some(cell => {
+          const s = String(cell).toLowerCase();
+          return s.includes("móvil") || s.includes("movil");
+        }));
+        if (headerRowIdx === -1) headerRowIdx = 0;
+
+        const headers = rawMatrix[headerRowIdx].map(h => String(h).trim().toLowerCase());
+        const esFormatoSurtidor = headers.some(h => h.includes("descrip")) && !headers.some(h => h === "mes");
+
+        const nuevas = [];
+
+        for (let i = headerRowIdx + 1; i < rawMatrix.length; i++) {
+          const row = rawMatrix[i];
+          const movilRaw = String(row[0] ?? "").trim();
+          if (!movilRaw || movilRaw.toUpperCase().includes("TOTAL")) continue;
+
+          const movNum = limpiarNumeroMovil(movilRaw);
+          const catInfo = catalogoFlota[movNum] || { desc: "", permitido: 0, tipo: "RUTA" };
+
+          if (esFormatoSurtidor) {
+            // Formato directo del surtidor: ['Móvil', 'Descripción', 'Distancia en Km', 'Litros', 'Importe', 'Lts/100Km']
+            const descExcel = String(row[1] ?? "").trim().toUpperCase();
+            const km = Number(row[2]) || 0;
+            const litros = Number(row[3]) || 0;
+            const importe = Number(row[4]) || 0;
+
+            if (descExcel && !catalogoFlota[movNum]) {
+              catalogoFlota[movNum] = { desc: descExcel, permitido: 0, tipo: descExcel.includes("CRANE") ? "GRUA" : "RUTA" };
+              localStorage.setItem("mv_catalogo_flota", JSON.stringify(catalogoFlota));
+            } else if (descExcel && catalogoFlota[movNum]) {
+              catalogoFlota[movNum].desc = descExcel;
+              localStorage.setItem("mv_catalogo_flota", JSON.stringify(catalogoFlota));
+            }
+
+            nuevas.push({
+              movil: movNum,
+              descripcion: descExcel || catInfo.desc,
+              mes: mesDetectado,
+              distancia_km: km,
+              combustible_l: litros,
+              promedio_permitido: catInfo.permitido || 0,
+              importe_gs: importe,
+              cargado_por: usuarioActual
+            });
+          } else {
+            // Formato Historial Combustible 2026: ['Móvil N°', 'Mes', 'Distancia', 'Combustible', 'Rend Real', 'Permitido', ...]
+            const mesRaw = String(row[1] ?? "").trim();
+            if (!mesRaw) continue;
+
+            nuevas.push({
+              movil: movNum,
+              descripcion: catInfo.desc,
+              mes: mesRaw,
+              distancia_km: Number(row[2]) || 0,
+              combustible_l: Number(row[3]) || 0,
+              promedio_permitido: Number(row[5]) || catInfo.permitido || 0,
+              importe_gs: Number(row[10]) || 0,
+              cargado_por: usuarioActual
+            });
+          }
+        }
+
+        if (nuevas.length === 0) return alert("No se encontraron filas válidas en el archivo Excel.");
+
+        if (modo === "reemplazar") {
+          await supabaseClient.from("combustible").delete().neq("id", 0);
+        }
+
+        const { error } = await supabaseClient.from("combustible").insert(nuevas);
+        if (error) return alert("Error importando combustible: " + error.message);
+
+        await cargarDatosDesdeSupabase();
+        cerrarModalCombustible();
+        alert(`¡Cálculo completado! Se importaron ${nuevas.length} móviles para el mes de ${esFormatoSurtidor ? mesDetectado : 'la planilla'}.`);
+      };
+      reader.readAsBinaryString(file);
+    };
+
+    window.exportarCombustibleExcel = () => {
+      const ws = XLSX.utils.json_to_sheet(registrosCombustible.map(r => {
+        const m = calcularMetricasCombustible(r);
+        return {
+          "Móvil N°": m.movNum,
+          "Vehículo / Chapa": m.desc,
+          "Mes": r.mes,
+          "Distancia Recorrida (km)": m.km,
+          "Combustible Cargado (L)": Number(m.litros.toFixed(3)),
+          "Rendimiento Real (L/100 km)": Number(m.rendReal.toFixed(2)),
+          "Promedio Permitido (L/100 km)": m.permitido,
+          "Desvío Consumo (L/100 km)": Number(m.desvioRend.toFixed(2)),
+          "Litros Excedidos / Ahorrados (L)": Number(m.litrosDesvio.toFixed(3)),
+          "Estado de Rendimiento": m.estado,
+          "Precio Promedio (Gs./L)": Math.round(m.precioProm),
+          "Importe Total (Gs.)": Math.round(m.importe),
+          "Impacto Desvío (Gs.)": Math.round(m.impactoGs)
+        };
+      }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Control_Combustible");
+      XLSX.writeFile(wb, `Combustible_Flota_MV_${new Date().toISOString().slice(0,10)}.xlsx`);
+    };
+
+    // =========================================================
+    // RESPALDO TOTAL (CONSOLIDA LOS 4 MÓDULOS EN 1 EXCEL)
+    // =========================================================
+    window.descargarBackupCompleto = () => {
+      if (!tieneAccesoTotal()) return;
+      const wb = XLSX.utils.book_new();
+
+      const wsInv = XLSX.utils.json_to_sheet(inventario.map(i => {
+        const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
+        return {
+          "Codigo": i.codigo,
+          "Descripción de Producto": i.descripcion,
+          "UM": i.um,
+          "Unidades": i.unidades,
+          "Stock F9": i.stockF9,
+          "Diferencia": tieneFisico ? (Number(i.cantidadFisica) - Number(i.stockF9 || 0)) : "",
+          "Cantidad Fisica": tieneFisico ? i.cantidadFisica : "",
+          "Ubicación": i.ubicacion || ""
+        };
+      }));
+      XLSX.utils.book_append_sheet(wb, wsInv, "Inventario");
+
+      const wsKar = XLSX.utils.json_to_sheet(movimientos.map(m => ({
+        "Fecha": m.fecha,
+        "Tipo": m.tipo,
+        "Codigo": m.codigo,
+        "Descripcion": m.descripcion,
+        "Cantidad": m.cantidad,
+        "Saldo": m.saldo,
+        "Motivo": m.motivo || "",
+        "Responsable": m.responsable || ""
+      })));
+      XLSX.utils.book_append_sheet(wb, wsKar, "Kardex_Movimientos");
+
+      ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].forEach(sec => {
+        const listaSec = remisiones.filter(r => r.sector === sec).map(r => ({
+          "ITEM": r.item,
+          "Nº REMISION": r.nro_remision,
+          "Nº REG.": r.nro_reg || "",
+          "FECHA": formatearFechaPY(r.fecha),
+          "CANT. REM. ARCH.": r.cant_arch ?? 0,
+          "OBSERVACION": r.observacion || "",
+          "ESTADO FIRMA": r.devuelta_firmada ? `DEVUELTA (${r.confirmado_por || 'OK'})` : "PENDIENTE",
+          "CARGADO POR": r.cargado_por || ""
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(listaSec), "Rem_" + NOMBRES_SECTOR[sec]);
+      });
+
+      const wsComb = XLSX.utils.json_to_sheet(registrosCombustible.map(r => {
+        const m = calcularMetricasCombustible(r);
+        return {
+          "Móvil N°": m.movNum,
+          "Vehículo / Chapa": m.desc,
+          "Mes": r.mes,
+          "Distancia (km)": m.km,
+          "Combustible (L)": Number(m.litros.toFixed(3)),
+          "Rendimiento Real": Number(m.rendReal.toFixed(2)),
+          "Permitido": m.permitido,
+          "Litros Desvio": Number(m.litrosDesvio.toFixed(3)),
+          "Estado": m.estado,
+          "Importe Total (Gs.)": Math.round(m.importe),
+          "Impacto Desvio (Gs.)": Math.round(m.impactoGs)
+        };
+      }));
+      XLSX.utils.book_append_sheet(wb, wsComb, "Combustible_Flota");
+
+      const fechaStamp = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `RESPALDO_TOTAL_ControlInterno_MV_${fechaStamp}.xlsx`);
+    };
+
+    // =========================================================
+    // LÓGICA MÓDULO 2: REMISIONES + CORRELATIVIDAD + SEMÁFORO
+    // =========================================================
+    window.cambiarSectorRem = (sector) => {
+      if (!tieneAccesoTotal() && sectorAsignado && sector !== sectorAsignado) return;
+
+      sectorRemActual = sector;
+      document.getElementById("tituloSectorRem").textContent = NOMBRES_SECTOR[sector];
+      document.getElementById("lblSectorForm").textContent = NOMBRES_SECTOR[sector];
+      document.getElementById("modalRemSectorNombre").textContent = NOMBRES_SECTOR[sector];
+
+      ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].forEach(s => {
+        document.getElementById("sec-" + s).className = s === sector
+          ? "px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow"
+          : "px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100";
+      });
+
+      actualizarSiguienteItemRem();
+      renderTablaRemisiones();
+    };
+
+    function actualizarSiguienteItemRem() {
+      const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+      const maxItem = delSector.reduce((max, r) => Math.max(max, Number(r.item || 0)), 0);
+      document.getElementById("remItem").value = maxItem + 1;
+    }
+
+    window.verTodosLosMesesRem = () => {
+      document.getElementById("filtroMesRem").value = "";
+      renderTablaRemisiones();
+    };
+
+    window.limpiarFiltrosRem = () => {
+      ["fRemItem", "fRemNro", "fRemReg", "fRemFecha", "fRemArch", "fRemObs", "fRemUsuario"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("fRemFirma").value = "TODOS";
+      document.getElementById("fRemSemaforo").value = "TODOS";
+      renderTablaRemisiones();
+    };
+
+    function formatearFechaPY(fechaISO) {
+      if (!fechaISO) return "";
+      const partes = fechaISO.split("-");
+      if (partes.length !== 3) return fechaISO;
+      return `${Number(partes[2])}/${Number(partes[1])}/${partes[0]}`;
+    }
+
+    function calcularDiasTranscurridos(fechaISO) {
+      if (!fechaISO) return 0;
+      const fEmision = new Date(fechaISO + "T00:00:00");
+      const fHoy = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00");
+      const diffMs = fHoy - fEmision;
+      return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+    }
+
+    function verificarSaltosCorrelatividad(listaSector) {
+      const alertaBox = document.getElementById("alertaCorrelatividad");
+      const textoBox = document.getElementById("textoCorrelatividad");
+
+      const numeros = listaSector
+        .map(r => Number(String(r.nro_remision || "").replace(/\D/g, "")))
+        .filter(n => !isNaN(n) && n > 0)
+        .sort((a, b) => a - b);
+
+      const unicos = [...new Set(numeros)];
+      const faltantes = [];
+
+      for (let i = 1; i < unicos.length; i++) {
+        const diff = unicos[i] - unicos[i - 1];
+        if (diff > 1 && diff <= 50) {
+          for (let faltante = unicos[i - 1] + 1; faltante < unicos[i]; faltante++) {
+            faltantes.push(faltante);
+          }
+        }
+      }
+
+      if (faltantes.length > 0) {
+        const muestra = faltantes.slice(0, 12).join(", ") + (faltantes.length > 12 ? ` ... (+${faltantes.length - 12} más)` : "");
+        textoBox.textContent = `En ${NOMBRES_SECTOR[sectorRemActual]} faltan registrar las siguientes remisiones intermedias: Nº ${muestra}. Verifica si fueron anuladas o extraviadas.`;
+        alertaBox.classList.remove("hidden");
+      } else {
+        alertaBox.classList.add("hidden");
+      }
+    }
+
+    window.agregarRemision = async () => {
+      const sectorDestino = tieneAccesoTotal() ? sectorRemActual : sectorAsignado;
+      const item = Number(document.getElementById("remItem").value) || 1;
+      const nro_remision = document.getElementById("remNro").value.trim();
+      const nro_reg = document.getElementById("remReg").value.trim();
+      const fecha = document.getElementById("remFecha").value;
+      const cant_arch = Number(document.getElementById("remCantArch").value) || 0;
+      const observacion = document.getElementById("remObs").value.trim().toUpperCase();
+      const devuelta_firmada = document.getElementById("remFirmadaInit").value === "true";
+
+      if (!nro_remision || !fecha) {
+        return alert("Completa al menos el Nº de Remisión y la Fecha.");
+      }
+
+      const { error } = await supabaseClient.from("remisiones").insert([{
+        sector: sectorDestino,
+        item,
+        nro_remision,
+        nro_reg,
+        fecha,
+        cant_arch,
+        observacion,
+        devuelta_firmada,
+        confirmado_por: devuelta_firmada ? usuarioActual : null,
+        cargado_por: usuarioActual
+      }]);
+
+      if (error) return alert("Error al guardar remisión: " + error.message);
+
+      document.getElementById("remNro").value = "";
+      document.getElementById("remReg").value = "";
+      document.getElementById("remObs").value = "";
+      await cargarDatosDesdeSupabase();
+    };
+
+    window.alternarFirmaRem = async (id, estadoActual) => {
+      const nuevoEstado = !estadoActual;
+      const { error } = await supabaseClient
+        .from("remisiones")
+        .update({
+          devuelta_firmada: nuevoEstado,
+          confirmado_por: nuevoEstado ? usuarioActual : null
+        })
+        .eq("id", id);
+
+      if (error) return alert("Error actualizando firma: " + error.message);
+      await cargarDatosDesdeSupabase();
+    };
+
+    window.eliminarRemision = async (id, nro) => {
+      if (!esAdmin()) {
+        return alert("Permiso denegado: Solo el Administrador (Guillermo) puede eliminar remisiones registradas.");
+      }
+      if (!confirm(`¿Seguro que deseas eliminar la remisión Nº ${nro}? Esta acción quedará auditada en el historial.`)) return;
+
+      const { error } = await supabaseClient.from("remisiones").delete().eq("id", id);
+      if (error) return alert("Error al eliminar: " + error.message);
+
+      await supabaseClient.from("movimientos").insert([{
+        timestamp: Date.now(),
+        fecha: new Date().toLocaleString("es-PY"),
+        tipo: "ELIMINACIÓN REM.",
+        codigo: "REM-" + nro,
+        descripcion: `Remisión Nº ${nro} (${NOMBRES_SECTOR[sectorRemActual]})`,
+        cantidad: 0,
+        saldo: 0,
+        motivo: "Registro eliminado por Administrador",
+        responsable: usuarioActual
+      }]);
+
+      await cargarDatosDesdeSupabase();
+    };
+
+    window.renderTablaRemisiones = () => {
+      const mesFiltro = document.getElementById("filtroMesRem").value;
+      const hoy = new Date().toISOString().slice(0, 10);
+
+      const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+      verificarSaltosCorrelatividad(delSector);
+
+      const cantHoy = delSector.filter(r => r.fecha === hoy).length;
+      const delMes = mesFiltro ? delSector.filter(r => String(r.fecha || "").startsWith(mesFiltro)) : delSector;
+      const pendientes = delMes.filter(r => !r.devuelta_firmada).length;
+      const firmadas = delMes.filter(r => r.devuelta_firmada).length;
+
+      document.getElementById("kpiRemHoy").textContent = cantHoy;
+      document.getElementById("kpiRemMes").textContent = delMes.length;
+      document.getElementById("kpiRemPendientes").textContent = pendientes;
+      document.getElementById("kpiRemFirmadas").textContent = firmadas;
+
+      const fItem = document.getElementById("fRemItem").value.trim().toLowerCase();
+      const fNro = document.getElementById("fRemNro").value.trim().toLowerCase();
+      const fReg = document.getElementById("fRemReg").value.trim().toLowerCase();
+      const fFecha = document.getElementById("fRemFecha").value.trim().toLowerCase();
+      const fArch = document.getElementById("fRemArch").value.trim().toLowerCase();
+      const fObs = document.getElementById("fRemObs").value.trim().toLowerCase();
+      const fFirma = document.getElementById("fRemFirma").value;
+      const fSemaforo = document.getElementById("fRemSemaforo").value;
+      const fUsuario = document.getElementById("fRemUsuario").value.trim().toLowerCase();
+
+      const filtrados = delMes.filter(r => {
+        const fechaVisual = formatearFechaPY(r.fecha);
+        const dias = calcularDiasTranscurridos(r.fecha);
+        let colorSem = "VERDE";
+        if (!r.devuelta_firmada) {
+          if (dias > 5) colorSem = "ROJO";
+          else if (dias >= 3) colorSem = "AMARILLO";
+        }
+
+        if (fItem && !String(r.item || "").toLowerCase().includes(fItem)) return false;
+        if (fNro && !String(r.nro_remision || "").toLowerCase().includes(fNro)) return false;
+        if (fReg && !String(r.nro_reg || "").toLowerCase().includes(fReg)) return false;
+        if (fFecha && !fechaVisual.includes(fFecha)) return false;
+        if (fArch && !String(r.cant_arch ?? "").toLowerCase().includes(fArch)) return false;
+        if (fObs && !String(r.observacion || "").toLowerCase().includes(fObs)) return false;
+        if (fUsuario && !String(r.cargado_por || "").toLowerCase().includes(fUsuario)) return false;
+        if (fFirma === "PENDIENTE" && r.devuelta_firmada) return false;
+        if (fFirma === "FIRMADA" && !r.devuelta_firmada) return false;
+        if (fSemaforo !== "TODOS") {
+          if (r.devuelta_firmada) return false;
+          if (colorSem !== fSemaforo) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("tablaRemisiones");
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-xs text-slate-500">No hay remisiones registradas para los filtros seleccionados en ${NOMBRES_SECTOR[sectorRemActual]}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(r => {
+        const dias = calcularDiasTranscurridos(r.fecha);
+        let semaforoHtml = `<span class="text-xs text-slate-400">Archivada</span>`;
+        if (!r.devuelta_firmada) {
+          if (dias > 5) {
+            semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800 border border-red-300">🔴 ${dias} días</span>`;
+          } else if (dias >= 3) {
+            semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">🟡 ${dias} días</span>`;
+          } else {
+            semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ${dias} d</span>`;
+          }
+        }
+
+        const badgeFirma = r.devuelta_firmada
+          ? `<button type="button" onclick="alternarFirmaRem(${r.id}, true)" title="Confirmado por ${r.confirmado_por || '-'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition">✅ Devuelta (${r.confirmado_por || 'OK'})</button>`
+          : `<button type="button" onclick="alternarFirmaRem(${r.id}, false)" title="Clic para marcar como devuelta firmada" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">⏳ Pendiente firma</button>`;
+
+        const btnBorrarHtml = esAdmin()
+          ? `<button type="button" onclick="eliminarRemision(${r.id}, '${r.nro_remision}')" class="text-red-600 hover:text-red-800 font-bold text-xs px-2 py-0.5 rounded hover:bg-red-50">✕</button>`
+          : `<span title="Solo Administrador puede eliminar" class="text-slate-300 text-xs">🔒</span>`;
+
+        return `
+          <tr class="hover:bg-blue-50/50 ${!r.devuelta_firmada && dias > 5 ? 'bg-red-50/35' : (!r.devuelta_firmada ? 'bg-amber-50/30' : '')}">
+            <td class="py-2 px-2 text-center font-mono font-bold text-slate-800 border-r border-slate-200">${r.item || "-"}</td>
+            <td class="py-2 px-2.5 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">${r.nro_remision}</td>
+            <td class="py-2 px-2.5 text-center font-mono text-slate-800 border-r border-slate-200">${r.nro_reg || "-"}</td>
+            <td class="py-2 px-2.5 text-center text-slate-800 border-r border-slate-200">${formatearFechaPY(r.fecha)}</td>
+            <td class="py-2 px-2 text-center font-semibold border-r border-slate-200">${r.cant_arch ?? 0}</td>
+            <td class="py-2 px-3 font-medium text-slate-900 border-r border-slate-200">${r.observacion || "-"}</td>
+            <td class="py-2 px-2.5 text-center border-r border-slate-200">${semaforoHtml}</td>
+            <td class="py-2 px-2.5 text-center border-r border-slate-200">${badgeFirma}</td>
+            <td class="py-2 px-2 text-center text-xs font-medium text-slate-600 border-r border-slate-200">${r.cargado_por || "-"}</td>
+            <td class="no-print py-2 px-2 text-center">${btnBorrarHtml}</td>
+          </tr>`;
+      }).join("");
+    };
+
+    window.abrirModalImportarRem = () => document.getElementById("modalImportarRem").classList.replace("hidden", "flex");
+    window.cerrarModalImportarRem = () => document.getElementById("modalImportarRem").classList.replace("flex", "hidden");
+
+    function parsearFechaExcel(val) {
+      if (!val) return new Date().toISOString().slice(0, 10);
+      if (typeof val === "number") {
+        const d = XLSX.SSF.parse_date_code(val);
+        if (d) return `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
+      }
+      const str = String(val).trim();
+      const partes = str.split(/[\/\-]/);
+      if (partes.length === 3) {
+        if (partes[0].length === 4) return `${partes[0]}-${partes[1].padStart(2, "0")}-${partes[2].padStart(2, "0")}`;
+        return `${partes[2]}-${partes[1].padStart(2, "0")}-${partes[0].padStart(2, "0")}`;
+      }
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    window.procesarArchivoRemisiones = () => {
+      const file = document.getElementById("inputArchivoRem").files[0];
+      if (!file) return alert("Selecciona un archivo Excel.");
+      const sectorDestino = tieneAccesoTotal() ? sectorRemActual : sectorAsignado;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const wb = XLSX.read(e.target.result, { type: "binary" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+        const nuevas = [];
+
+        rows.forEach((r, idx) => {
+          const nroRem = obtenerCol(r, ["nº remision", "nro remision", "remision", "n remision"]);
+          if (!nroRem && nroRem !== 0) return;
+
+          const itemVal = obtenerCol(r, ["item"]);
+          const nroReg = obtenerCol(r, ["nº reg.", "nº reg", "nro reg", "registro"]);
+          const fechaVal = obtenerCol(r, ["fecha"]);
+          const cantArch = obtenerCol(r, ["cant. rem. arch.", "cant. rem. arch", "cant rem arch", "arch"]);
+          const obsVal = obtenerCol(r, ["observacion", "observaciones"]);
+
+          nuevas.push({
+            sector: sectorDestino,
+            item: Number(itemVal) || (idx + 1),
+            nro_remision: String(nroRem).trim(),
+            nro_reg: String(nroReg ?? "").trim(),
+            fecha: parsearFechaExcel(fechaVal),
+            cant_arch: Number(cantArch) || 0,
+            observacion: String(obsVal || "").trim().toUpperCase(),
+            devuelta_firmada: false,
+            cargado_por: usuarioActual
+          });
+        });
+
+        if (nuevas.length === 0) return alert("No se encontraron filas válidas con columna 'Nº REMISION'.");
+
+        const { error } = await supabaseClient.from("remisiones").insert(nuevas);
+        if (error) return alert("Error importando remisiones: " + error.message);
+
+        await cargarDatosDesdeSupabase();
+        cerrarModalImportarRem();
+        alert(`Se importaron ${nuevas.length} remisiones en ${NOMBRES_SECTOR[sectorDestino]}.`);
+      };
+      reader.readAsBinaryString(file);
+    };
+
+    window.exportarRemisionesExcel = () => {
+      const mesFiltro = document.getElementById("filtroMesRem").value;
+      const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+      const lista = mesFiltro ? delSector.filter(r => String(r.fecha || "").startsWith(mesFiltro)) : delSector;
+
+      const ws = XLSX.utils.json_to_sheet(lista.map(r => ({
+        "ITEM": r.item,
+        "Nº REMISION": r.nro_remision,
+        "Nº REG.": r.nro_reg || "",
+        "FECHA": formatearFechaPY(r.fecha),
+        "CANT. REM. ARCH.": r.cant_arch ?? 0,
+        "OBSERVACION": r.observacion || "",
+        "ESTADO FIRMA": r.devuelta_firmada ? `DEVUELTA FIRMADA (${r.confirmado_por || 'OK'})` : `PENDIENTE (${calcularDiasTranscurridos(r.fecha)} días)`,
+        "CARGADO POR": r.cargado_por || ""
+      })));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, NOMBRES_SECTOR[sectorRemActual]);
+      XLSX.writeFile(wb, `Remisiones_${NOMBRES_SECTOR[sectorRemActual]}_${mesFiltro || 'Historial'}.xlsx`);
+    };
+
+    // =========================================================
+    // TABLERO RESUMEN GERENCIAL
+    // =========================================================
+    window.renderResumenGerencial = () => {
+      if (!tieneAccesoTotal()) return;
+      const mesGer = document.getElementById("filtroMesGerencia").value;
+
+      const totalItems = inventario.length;
+      const contados = inventario.filter(i => i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined);
+      const sinDiferencia = contados.filter(i => Number(i.cantidadFisica) === Number(i.stockF9 || 0));
+      const conDiferencia = contados.length - sinDiferencia.length;
+
+      const exactitudPct = contados.length > 0 ? ((sinDiferencia.length / contados.length) * 100).toFixed(1) : "100.0";
+      const avancePct = totalItems > 0 ? ((contados.length / totalItems) * 100).toFixed(1) : "0.0";
+
+      document.getElementById("gerExactitud").textContent = exactitudPct + "%";
+      document.getElementById("gerExactitudSub").textContent = `${conDiferencia} ítems con diferencia sobre ${contados.length} auditados`;
+      document.getElementById("gerAvanceConteo").textContent = avancePct + "%";
+      document.getElementById("gerAvanceSub").textContent = `${contados.length} de ${totalItems} ítems totales`;
+
+      const remMes = mesGer ? remisiones.filter(r => String(r.fecha || "").startsWith(mesGer)) : remisiones;
+      const pendGlobal = remisiones.filter(r => !r.devuelta_firmada);
+      const atrasadas5d = pendGlobal.filter(r => calcularDiasTranscurridos(r.fecha) > 5);
+
+      document.getElementById("gerTotalRemMes").textContent = remMes.length;
+      document.getElementById("gerRemAtrasadas").textContent = atrasadas5d.length;
+      document.getElementById("gerRemPendGlobal").textContent = `${pendGlobal.length} pendientes de firma en total`;
+
+      const tbodySec = document.getElementById("tablaGerenciaSectores");
+      tbodySec.innerHTML = ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].map(sec => {
+        const lista = remMes.filter(r => r.sector === sec);
+        const dev = lista.filter(r => r.devuelta_firmada).length;
+        const pend = lista.length - dev;
+        const pct = lista.length > 0 ? Math.round((dev / lista.length) * 100) : 100;
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-slate-800">${NOMBRES_SECTOR[sec]}</td>
+            <td class="py-2.5 px-3 text-center font-semibold">${lista.length}</td>
+            <td class="py-2.5 px-3 text-center text-emerald-700 font-bold">${dev}</td>
+            <td class="py-2.5 px-3 text-center text-amber-600 font-bold">${pend}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-[#04218a]">${pct}%</td>
+          </tr>`;
+      }).join("");
+
+      const conteoPersonas = {};
+      pendGlobal.forEach(r => {
+        const nombre = (r.observacion || "SIN ESPECIFICAR").trim();
+        const clave = `${nombre}|||${r.sector}`;
+        conteoPersonas[clave] = (conteoPersonas[clave] || 0) + 1;
+      });
+
+      const ranking = Object.entries(conteoPersonas)
+        .map(([k, count]) => {
+          const [persona, sec] = k.split("|||");
+          return { persona, sector: NOMBRES_SECTOR[sec] || sec, count };
+        })
+        .sort((a, b) => b.count - a.count);
+
+      const tbodyRank = document.getElementById("tablaGerenciaRanking");
+      if (ranking.length === 0) {
+        tbodyRank.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-xs text-emerald-700 font-semibold">✅ No hay remisiones pendientes de devolución.</td></tr>`;
+      } else {
+        tbodyRank.innerHTML = ranking.map(item => `
+          <tr>
+            <td class="py-2 px-3 font-medium text-slate-800">${item.persona}</td>
+            <td class="py-2 px-3 text-center text-xs text-slate-600">${item.sector}</td>
+            <td class="py-2 px-3 text-center font-bold text-red-600">${item.count}</td>
+          </tr>`).join("");
+      }
+    };
+
+    // =========================================================
+    // LÓGICA MÓDULO 1: CONTROL DE INVENTARIO
+    // =========================================================
+    const fmtNum = (n) => Number(n || 0).toLocaleString("es-PY", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+
+    function actualizarTodo() {
+      document.getElementById("kpiItems").textContent = inventario.length;
+      document.getElementById("kpiDiferencias").textContent = inventario.filter(i => {
+        if (i.cantidadFisica === "" || i.cantidadFisica === null || i.cantidadFisica === undefined) return false;
+        return Number(i.cantidadFisica) !== Number(i.stockF9 || 0);
+      }).length;
+      renderTabla();
+      renderAuditoria();
+      renderResumenGerencial();
+    }
+
+    window.guardarCampoDirecto = async (codigo, campo, valor) => {
+      if (!tieneAccesoTotal()) return;
+      const item = inventario.find(i => String(i.codigo) === String(codigo));
+      if (!item) return;
+
+      const updateObj = {
+        actualizado_por: usuarioActual,
+        updated_at: new Date().toISOString()
+      };
+
+      if (campo === "cantidadFisica") {
+        const numVal = valor === "" ? null : Number(valor);
+        item.cantidadFisica = valor === "" ? "" : numVal;
+        updateObj.cantidad_fisica = numVal;
+      } else if (campo === "ubicacion") {
+        const strVal = String(valor).trim();
+        item.ubicacion = strVal;
+        updateObj.ubicacion = strVal;
+      }
+
+      actualizarTodo();
+
+      const { error } = await supabaseClient
+        .from("inventario")
+        .update(updateObj)
+        .eq("codigo", String(codigo));
+
+      if (error) alert("Error al guardar cambio: " + error.message);
+    };
+
+    window.renderTabla = () => {
+      const q = document.getElementById("buscador").value.toLowerCase();
+      const est = document.getElementById("filtroEstado").value;
+      const tbody = document.getElementById("tablaInventario");
+
+      let filtrados = inventario.filter(i => {
+        const matchTexto = [i.codigo, i.descripcion, i.um, i.ubicacion].some(v => String(v || "").toLowerCase().includes(q));
+        const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
+        const conDiff = tieneFisico && Number(i.cantidadFisica) !== Number(i.stockF9 || 0);
+
+        if (est === "PENDIENTE" && tieneFisico) return false;
+        if (est === "CONTADO" && !tieneFisico) return false;
+        if (est === "DIFERENCIA" && !conDiff) return false;
+        return matchTexto;
+      });
+
+      if (ordenarPorUbicacion) {
+        filtrados = [...filtrados].sort((a, b) => String(a.ubicacion || "ZZZ").localeCompare(String(b.ubicacion || "ZZZ")));
+      }
+
+      tbody.innerHTML = filtrados.map(i => {
+        const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
+        const valFisica = tieneFisico ? i.cantidadFisica : "";
+        const diff = tieneFisico ? (Number(i.cantidadFisica) - Number(i.stockF9 || 0)) : null;
+
+        let diffHtml = `<span class="text-slate-400">-</span>`;
+        let diffClass = "";
+        if (diff !== null) {
+          if (diff !== 0) {
+            diffClass = "bg-[#fef08a] text-slate-900 font-bold";
+            diffHtml = diff > 0 ? `+${fmtNum(diff)}` : fmtNum(diff);
+          } else {
+            diffClass = "bg-emerald-50 text-emerald-700 font-semibold";
+            diffHtml = "0,00";
+          }
+        }
+
+        return `
+          <tr class="hover:bg-blue-50/50">
+            <td class="py-2 px-3 font-mono font-semibold text-xs border-r border-slate-200">${i.codigo}</td>
+            <td class="py-2 px-3 font-medium text-slate-900 border-r border-slate-200">${i.descripcion}</td>
+            <td class="py-2 px-3 text-slate-700 border-r border-slate-200">${i.um || "Unid"}</td>
+            <td class="py-2 px-3 text-right border-r border-slate-200">${fmtNum(i.unidades)}</td>
+            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.stockF9)}</td>
+            <td class="py-2 px-3 text-right border-r border-slate-200 ${diffClass}">${diffHtml}</td>
+            <td class="py-1.5 px-3 text-center border-r border-slate-200">
+              <input type="number" step="any" value="${valFisica}" placeholder="0.00"
+                onchange="guardarCampoDirecto('${i.codigo}', 'cantidadFisica', this.value)"
+                class="cream-input w-28 px-2 py-1 text-right rounded text-sm">
+            </td>
+            <td class="py-1.5 px-3 border-r border-slate-200">
+              <input type="text" value="${i.ubicacion || ""}" placeholder=""
+                onchange="guardarCampoDirecto('${i.codigo}', 'ubicacion', this.value)"
+                class="cream-input w-36 px-2 py-1 rounded text-sm">
+            </td>
+            <td class="no-print py-2 px-3 text-center">
+              <button type="button" onclick="abrirModalMov('${i.codigo}')" class="bg-[#0275d8] hover:bg-[#025aa5] text-white font-semibold text-xs px-2.5 py-1 rounded shadow-sm">
+                Mover
+              </button>
+            </td>
+          </tr>`;
+      }).join("");
+    };
+
+    window.renderAuditoria = () => {
+      const tbody = document.getElementById("tablaAuditoria");
+      const contados = inventario.filter(i => i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined);
+
+      tbody.innerHTML = contados.map(i => {
+        const diff = Number(i.cantidadFisica) - Number(i.stockF9 || 0);
+        const diffBg = diff !== 0 ? "bg-[#fef08a] text-slate-900" : "bg-emerald-50 text-emerald-700";
+        return `
+          <tr class="hover:bg-blue-50/50">
+            <td class="py-2 px-3 font-mono text-xs border-r border-slate-200">${i.codigo}</td>
+            <td class="py-2 px-3 border-r border-slate-200">${i.descripcion}</td>
+            <td class="py-2 px-3 border-r border-slate-200">${i.um || "Unid"}</td>
+            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.stockF9)}</td>
+            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.cantidadFisica)}</td>
+            <td class="py-2 px-3 text-right font-bold border-r border-slate-200 ${diffBg}">
+              ${diff > 0 ? '+' + fmtNum(diff) : fmtNum(diff)}
+            </td>
+            <td class="py-2 px-3 text-slate-600">${i.ubicacion || "-"}</td>
+          </tr>`;
+      }).join("");
+    };
+
+    window.aplicarAjustesAuditoria = async () => {
+      if (!esAdmin()) {
+        return alert("Acceso restringido: Solo el Administrador (Guillermo) puede aplicar ajustes masivos sobre el Stock F9.");
+      }
+
+      const actualizaciones = [];
+      const nuevosMovs = [];
+
+      for (const item of inventario) {
+        const tieneFisico = item.cantidadFisica !== "" && item.cantidadFisica !== null && item.cantidadFisica !== undefined;
+        if (tieneFisico && Number(item.cantidadFisica) !== Number(item.stockF9 || 0)) {
+          const nuevoStock = Number(item.cantidadFisica);
+          const diff = nuevoStock - Number(item.stockF9 || 0);
+          actualizaciones.push({
+            codigo: String(item.codigo),
+            descripcion: item.descripcion,
+            um: item.um,
+            unidades: nuevoStock,
+            stock_f9: nuevoStock,
+            cantidad_fisica: nuevoStock,
+            ubicacion: item.ubicacion || "",
+            actualizado_por: usuarioActual,
+            updated_at: new Date().toISOString()
+          });
+          nuevosMovs.push({
+            timestamp: Date.now(),
+            fecha: new Date().toLocaleString("es-PY"),
+            tipo: "AUDITORIA",
+            codigo: String(item.codigo),
+            descripcion: item.descripcion,
+            cantidad: diff,
+            saldo: nuevoStock,
+            motivo: "Ajuste masivo por Cantidad Física",
+            responsable: usuarioActual
+          });
+        }
+      }
+
+      if (actualizaciones.length === 0) return alert("No hay diferencias entre Cantidad Fisica y Stock F9 para ajustar.");
+
+      const { error } = await supabaseClient.from("inventario").upsert(actualizaciones, { onConflict: "codigo" });
+      if (error) return alert("Error aplicando ajustes: " + error.message);
+
+      await supabaseClient.from("movimientos").insert(nuevosMovs);
+      await cargarDatosDesdeSupabase();
+      alert(`Se actualizaron ${actualizaciones.length} ítems registrados a nombre de ${usuarioActual}.`);
+    };
+
+    function renderKardex() {
+      const tbody = document.getElementById("tablaKardex");
+      tbody.innerHTML = movimientos.map(m => `
+        <tr class="hover:bg-slate-50 text-xs">
+          <td class="py-2 px-3 text-slate-500 border-r border-slate-200">${m.fecha}</td>
+          <td class="py-2 px-3 font-semibold border-r border-slate-200">${m.tipo}</td>
+          <td class="py-2 px-3 font-mono border-r border-slate-200">${m.codigo}</td>
+          <td class="py-2 px-3 border-r border-slate-200">${m.descripcion}</td>
+          <td class="py-2 px-3 text-right font-bold border-r border-slate-200">${m.cantidad > 0 ? '+' + fmtNum(m.cantidad) : fmtNum(m.cantidad)}</td>
+          <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(m.saldo)}</td>
+          <td class="py-2 px-3 border-r border-slate-200">${m.motivo || "-"}</td>
+          <td class="py-2 px-3 font-medium text-[#04218a]">${m.responsable || "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    window.cambiarTab = (tab) => {
+      ["inventario", "auditoria", "kardex"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab-" + t);
+        btn.className = t === tab
+          ? "px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#0275d8] text-white shadow-sm"
+          : "px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100";
+      });
+    };
+
+    window.imprimirReporte = (ordenado) => {
+      ordenarPorUbicacion = ordenado;
+      renderTabla();
+      setTimeout(() => {
+        window.print();
+        ordenarPorUbicacion = false;
+        renderTabla();
+      }, 150);
+    };
+
+    window.abrirModalCarga = () => document.getElementById("modalCarga").classList.replace("hidden", "flex");
+    window.cerrarModalCarga = () => document.getElementById("modalCarga").classList.replace("flex", "hidden");
+
+    function obtenerCol(fila, posiblesNombres) {
+      const keys = Object.keys(fila);
+      for (const nombre of posiblesNombres) {
+        const found = keys.find(k => k.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === nombre);
+        if (found !== undefined) return fila[found];
+      }
+      return undefined;
+    }
+
+    window.procesarArchivo = () => {
+      if (!tieneAccesoTotal()) return;
+      const file = document.getElementById("inputArchivo").files[0];
+      if (!file) return alert("Selecciona un archivo Excel o CSV.");
+      const modo = document.querySelector('input[name="modoCarga"]:checked').value;
+
+      if (modo === "reemplazar" && !esAdmin()) {
+        return alert("Solo el Administrador (Guillermo) puede reemplazar todo el inventario.");
+      }
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const wb = XLSX.read(e.target.result, { type: "binary" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+
+        if (modo === "reemplazar") {
+          await supabaseClient.from("inventario").delete().neq("id", 0);
+        }
+
+        const mapaUnico = new Map();
+        rows.forEach(r => {
+          const codRaw = obtenerCol(r, ["codigo", "cod"]);
+          const codigo = String(codRaw ?? "").trim();
+          if (!codigo) return;
+
+          const descRaw = obtenerCol(r, ["descripcion de producto", "descripcion", "producto"]);
+          const umRaw = obtenerCol(r, ["um", "unidad", "medida"]);
+          const unidRaw = obtenerCol(r, ["unidades", "unidad_cant"]);
+          const stockF9Raw = obtenerCol(r, ["stock f9", "stockf9", "stock"]);
+          const fisicaRaw = obtenerCol(r, ["cantidad fisica", "cantidadfisica", "fisico"]);
+          const ubicRaw = obtenerCol(r, ["ubicacion", "sector"]);
+
+          const stockF9Num = Number(stockF9Raw !== "" && stockF9Raw !== undefined ? stockF9Raw : (unidRaw || 0));
+          const unidNum = Number(unidRaw !== "" && unidRaw !== undefined ? unidRaw : stockF9Num);
+          const fisicaVal = (fisicaRaw === "" || fisicaRaw === undefined || fisicaRaw === null) ? null : Number(fisicaRaw);
+
+          mapaUnico.set(codigo, {
+            codigo,
+            descripcion: String(descRaw || "Sin descripción").trim(),
+            um: String(umRaw || "Unid").trim(),
+            unidades: unidNum,
+            stock_f9: stockF9Num,
+            cantidad_fisica: fisicaVal,
+            ubicacion: String(ubicRaw || "").trim(),
+            actualizado_por: usuarioActual,
+            updated_at: new Date().toISOString()
+          });
+        });
+
+        const listaFinal = Array.from(mapaUnico.values());
+        if (listaFinal.length === 0) return alert("No se encontraron filas con columna 'Codigo'.");
+
+        const { error } = await supabaseClient
+          .from("inventario")
+          .upsert(listaFinal, { onConflict: "codigo" });
+
+        if (error) {
+          alert("Error importando archivo: " + error.message);
+          return;
+        }
+
+        await cargarDatosDesdeSupabase();
+        cerrarModalCarga();
+        alert(`Importación completada (${listaFinal.length} productos cargados en Supabase).`);
+      };
+      reader.readAsBinaryString(file);
+    };
+
+    window.abrirModalMov = (codigo) => {
+      const item = inventario.find(i => String(i.codigo) === String(codigo));
+      if (!item) return;
+      document.getElementById("movCodigo").value = item.codigo;
+      document.getElementById("movItemInfo").textContent = `${item.codigo} - ${item.descripcion} (Stock F9 actual: ${fmtNum(item.stockF9)} ${item.um})`;
+      document.getElementById("movCantidad").value = "";
+      document.getElementById("movResponsable").value = usuarioActual;
+      document.getElementById("modalMovimiento").classList.replace("hidden", "flex");
+    };
+    window.cerrarModalMov = () => document.getElementById("modalMovimiento").classList.replace("flex", "hidden");
+
+    window.guardarMovimiento = async () => {
+      if (!tieneAccesoTotal()) return;
+      const codigo = document.getElementById("movCodigo").value;
+      const tipo = document.getElementById("movTipo").value;
+      const cant = Number(document.getElementById("movCantidad").value);
+      const motivo = document.getElementById("movMotivo").value.trim();
+
+      if (!cant || cant < 0) return alert("Ingresa una cantidad válida.");
+
+      const item = inventario.find(i => String(i.codigo) === String(codigo));
+      let nuevoStock = Number(item.stockF9 || 0);
+      let delta = cant;
+
+      if (tipo === "ENTRADA") nuevoStock += cant;
+      else if (tipo === "SALIDA") { nuevoStock -= cant; delta = -cant; }
+      else if (tipo === "AJUSTE") { delta = cant - nuevoStock; nuevoStock = cant; }
+
+      const { error: updErr } = await supabaseClient
+        .from("inventario")
+        .update({
+          unidades: nuevoStock,
+          stock_f9: nuevoStock,
+          actualizado_por: usuarioActual,
+          updated_at: new Date().toISOString()
+        })
+        .eq("codigo", String(codigo));
+
+      if (updErr) return alert("Error actualizando stock: " + updErr.message);
+
+      await supabaseClient.from("movimientos").insert([{
+        timestamp: Date.now(),
+        fecha: new Date().toLocaleString("es-PY"),
+        tipo,
+        codigo: String(item.codigo),
+        descripcion: item.descripcion,
+        cantidad: delta,
+        saldo: nuevoStock,
+        motivo,
+        responsable: usuarioActual
+      }]);
+
+      await cargarDatosDesdeSupabase();
+      cerrarModalMov();
+    };
+
+    window.descargarPlantilla = () => {
+      const ws = XLSX.utils.json_to_sheet([
+        { "Codigo": "3661", "Descripción de Producto": "Candado Yale 50mm", "UM": "Unid", "Unidades": 1, "Stock F9": 1, "Cantidad Fisica": "", "Ubicación": "" },
+        { "Codigo": "12001", "Descripción de Producto": "Piola de Vida triple Trezando 13 mm x ml", "UM": "ml", "Unidades": 222, "Stock F9": 222, "Cantidad Fisica": "", "Ubicación": "" }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Inventario");
+      XLSX.writeFile(wb, "Plantilla_Inventario_MetalurgicaVera.xlsx");
+    };
+
+    window.exportarExcel = () => {
+      const ws = XLSX.utils.json_to_sheet(inventario.map(i => {
+        const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
+        return {
+          "Codigo": i.codigo,
+          "Descripción de Producto": i.descripcion,
+          "UM": i.um,
+          "Unidades": i.unidades,
+          "Stock F9": i.stockF9,
+          "Diferencia": tieneFisico ? (Number(i.cantidadFisica) - Number(i.stockF9 || 0)) : "",
+          "Cantidad Fisica": tieneFisico ? i.cantidadFisica : "",
+          "Ubicación": i.ubicacion || ""
+        };
+      }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Inventario_Actual");
+      XLSX.writeFile(wb, `Inventario_MetalurgicaVera_${new Date().toISOString().slice(0,10)}.xlsx`);
+    };
+  </script>
+</body>
+</html>
