@@ -162,7 +162,7 @@
             ● Conectando...
           </span>
           <span id="usuarioActivoBadge" class="text-xs bg-white/15 px-3 py-1.5 rounded-lg border border-white/25 font-medium"></span>
-          <button type="button" id="btnRespaldoTotal" onclick="descargarBackupCompleto()" title="Descarga un Excel con Inventario, Kardex y los 3 sectores de Remisiones" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">
+          <button type="button" id="btnRespaldoTotal" onclick="descargarBackupCompleto()" title="Descarga un Excel con Inventario, Kardex, Remisiones y Combustible" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">
             💾 Respaldo Total
           </button>
           <button type="button" onclick="cerrarSesion()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">
@@ -179,6 +179,9 @@
         <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">
           📋 Control de Remisiones (Logística / Mant. / Depósito)
         </button>
+        <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">
+          ⛽ Consumo de Combustible
+        </button>
         <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">
           📊 Resumen Gerencial
         </button>
@@ -188,7 +191,7 @@
     <main class="control-interno-bg flex-1 px-4 py-6">
 
       <!-- ========================================================= -->
-      <!-- MÓDULO 1: CONTROL DE INVENTARIO (SOLO ACCESO TOTAL)       -->
+      <!-- MÓDULO 1: CONTROL DE INVENTARIO                           -->
       <!-- ========================================================= -->
       <div id="modulo-inventario" class="max-w-7xl mx-auto space-y-4">
         <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-[#04218a] text-center">
@@ -227,7 +230,6 @@
           </div>
         </div>
 
-        <!-- VISTA 1: INVENTARIO GENERAL -->
         <div id="view-inventario" class="space-y-3">
           <div class="no-print flex flex-col sm:flex-row gap-2">
             <input type="text" id="buscador" oninput="renderTabla()" placeholder="Buscar por código o producto..." class="flex-1 px-4 py-2.5 text-sm glass-panel rounded-md border border-slate-300/80 focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
@@ -261,7 +263,6 @@
           </div>
         </div>
 
-        <!-- VISTA 2: DIFERENCIAS / AUDITORÍA -->
         <div id="view-auditoria" class="hidden space-y-3">
           <div class="no-print flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 glass-panel p-3.5 rounded-md border border-slate-300">
             <p class="text-xs text-slate-700">Comparativa automática entre <b>Stock F9</b> y <b>Cantidad Fisica</b> ingresada. <span class="text-[#04218a] font-semibold">(Solo el Administrador Guillermo puede aplicar el ajuste masivo al Stock F9).</span></p>
@@ -289,7 +290,6 @@
           </div>
         </div>
 
-        <!-- VISTA 3: HISTORIAL DE MOVIMIENTOS -->
         <div id="view-kardex" class="hidden">
           <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
             <div class="overflow-x-auto max-h-[62vh]">
@@ -322,7 +322,6 @@
             Control de Remisiones - <span id="tituloSectorRem" class="text-[#0275d8]">Logística</span>
           </h2>
 
-          <!-- PLANILLAS POR SECTOR (LOS USUARIOS DE SECTOR SOLO VEN EL SUYO) -->
           <div id="selectorSectoresRem" class="no-print flex flex-wrap gap-1.5 glass-panel p-1.5 rounded-lg border border-slate-300">
             <button type="button" onclick="cambiarSectorRem('LOGISTICA')" id="sec-LOGISTICA" class="px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow">
               🚚 Logística
@@ -336,7 +335,6 @@
           </div>
         </div>
 
-        <!-- ALERTA AUTOMÁTICA DE SALTOS DE CORRELATIVIDAD -->
         <div id="alertaCorrelatividad" class="hidden bg-red-50 border-l-4 border-red-600 p-3.5 rounded-md shadow-sm flex items-start gap-3">
           <span class="text-lg leading-none">🚨</span>
           <div class="text-xs text-red-900">
@@ -345,7 +343,6 @@
           </div>
         </div>
 
-        <!-- INDICADORES DIARIOS, MENSUALES Y DE DEVOLUCIÓN DE FIRMA -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="glass-panel rounded-lg p-3.5 border-l-4 border-[#0275d8]">
             <p class="text-[11px] font-semibold text-slate-500 uppercase">Remisiones de Hoy</p>
@@ -365,7 +362,6 @@
           </div>
         </div>
 
-        <!-- BARRA DE FILTRO MENSUAL Y ACCIONES -->
         <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
           <div class="flex flex-wrap items-center gap-2">
             <label class="text-xs font-bold text-slate-700">Mes de archivo:</label>
@@ -391,7 +387,6 @@
           </div>
         </div>
 
-        <!-- FORMULARIO RÁPIDO PARA CARGAR NUEVA REMISIÓN -->
         <div class="no-print bg-[#fef3e2] border border-amber-300 rounded-lg p-3.5 shadow-sm">
           <p class="text-xs font-bold text-[#04218a] mb-2 uppercase tracking-wide">➕ Registrar Nueva Remisión en <span id="lblSectorForm">Logística</span></p>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
@@ -434,7 +429,6 @@
           </div>
         </div>
 
-        <!-- TABLA DE REMISIONES CON FILTROS EN CADA COLUMNA Y SEMÁFORO DE DÍAS -->
         <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
           <div class="overflow-x-auto max-h-[58vh]">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -451,7 +445,6 @@
                   <th class="py-2.5 px-2 text-center border-r border-amber-300/70">CARGADO POR</th>
                   <th class="no-print py-2.5 px-2 text-center w-12">Borrar</th>
                 </tr>
-                <!-- FILA DE FILTROS TIPO EXCEL -->
                 <tr class="no-print bg-slate-100 border-b border-slate-300">
                   <th class="p-1 border-r border-slate-200">
                     <input type="text" id="fRemItem" oninput="renderTablaRemisiones()" placeholder="Item..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
@@ -499,7 +492,187 @@
       </div>
 
       <!-- ========================================================= -->
-      <!-- MÓDULO 3: RESUMEN GERENCIAL (SOLO ACCESO TOTAL)           -->
+      <!-- MÓDULO 3: CONSUMO DE COMBUSTIBLE (FLOTA 2026)             -->
+      <!-- ========================================================= -->
+      <div id="modulo-combustible" class="hidden max-w-7xl mx-auto space-y-4">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-[#04218a]">
+            Control de Flota y Rendimiento de Combustible
+          </h2>
+
+          <div class="no-print flex flex-wrap gap-1.5 glass-panel p-1 rounded-lg border border-slate-300">
+            <button type="button" onclick="cambiarTabCombustible('detalle')" id="tab-comb-detalle" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm">
+              Registro Mensual (<span id="kpiCombReg">0</span>)
+            </button>
+            <button type="button" onclick="cambiarTabCombustible('resumen')" id="tab-comb-resumen" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">
+              Resumen Acumulado por Móvil
+            </button>
+          </div>
+        </div>
+
+        <!-- KPIs DE FLOTA Y DESVÍO ECONÓMICO -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-[#0275d8]">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Distancia Recorrida</p>
+            <p id="kpiCombKm" class="text-xl sm:text-2xl font-bold text-[#04218a] mt-0.5">0 km</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-indigo-600">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Combustible Cargado</p>
+            <p id="kpiCombLitros" class="text-xl sm:text-2xl font-bold text-indigo-900 mt-0.5">0 L</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-slate-700">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Gasto Total (Gs.)</p>
+            <p id="kpiCombGasto" class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">Gs. 0</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-red-600">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Impacto Neto Desvío</p>
+            <p id="kpiCombImpacto" class="text-xl sm:text-2xl font-bold text-red-600 mt-0.5">Gs. 0</p>
+          </div>
+        </div>
+
+        <!-- BARRA DE FILTROS Y CARGA DE EXCEL -->
+        <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="filtroCombMovil" oninput="renderCombustible()" placeholder="Filtrar Móvil N°..." class="w-32 px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+            <select id="filtroCombMes" onchange="renderCombustible()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+              <option value="TODOS">Todos los meses</option>
+              <option value="Enero">Enero</option>
+              <option value="Febrero">Febrero</option>
+              <option value="Marzo">Marzo</option>
+              <option value="Abril">Abril</option>
+              <option value="Mayo">Mayo</option>
+              <option value="Junio">Junio</option>
+              <option value="Julio">Julio</option>
+              <option value="Agosto">Agosto</option>
+              <option value="Septiembre">Septiembre</option>
+              <option value="Octubre">Octubre</option>
+              <option value="Noviembre">Noviembre</option>
+              <option value="Diciembre">Diciembre</option>
+            </select>
+            <select id="filtroCombEstado" onchange="renderCombustible()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+              <option value="TODOS">Todos los estados</option>
+              <option value="EXCEDIDO">🔴 Excedido</option>
+              <option value="OK">🟢 OK - En rango</option>
+              <option value="SIN_DATOS">⚪ Sin datos</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="abrirModalCombustible()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
+              Importar Excel Combustible
+            </button>
+            <button type="button" onclick="exportarCombustibleExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
+              Exportar a Excel
+            </button>
+            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
+              Imprimir Reporte
+            </button>
+          </div>
+        </div>
+
+        <!-- FORMULARIO RÁPIDO DE CARGA DE COMBUSTIBLE -->
+        <div class="no-print bg-[#fef3e2] border border-amber-300 rounded-lg p-3.5 shadow-sm">
+          <p class="text-xs font-bold text-[#04218a] mb-2 uppercase tracking-wide">➕ Registrar Carga Mensual de Móvil (Cálculo Automático de Rendimiento y Desvío)</p>
+          <div class="grid grid-cols-2 sm:grid-cols-7 gap-2 items-end">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Móvil N° *</label>
+              <input type="text" id="combMovil" placeholder="Ej: 24" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Mes *</label>
+              <select id="combMes" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+                <option value="Enero">Enero</option>
+                <option value="Febrero">Febrero</option>
+                <option value="Marzo">Marzo</option>
+                <option value="Abril">Abril</option>
+                <option value="Mayo">Mayo</option>
+                <option value="Junio">Junio</option>
+                <option value="Julio">Julio</option>
+                <option value="Agosto">Agosto</option>
+                <option value="Septiembre">Septiembre</option>
+                <option value="Octubre">Octubre</option>
+                <option value="Noviembre" selected>Noviembre</option>
+                <option value="Diciembre">Diciembre</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Distancia (km)</label>
+              <input type="number" step="any" id="combKm" placeholder="Ej: 3956" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Combustible (L)</label>
+              <input type="number" step="any" id="combLitros" placeholder="Ej: 598.65" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Prom. Permitido</label>
+              <input type="number" step="any" id="combPermitido" placeholder="Ej: 13" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Importe Total (Gs.)</label>
+              <input type="number" step="any" id="combImporte" placeholder="Ej: 4668890" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div>
+              <button type="button" onclick="agregarCombustible()" class="w-full bg-[#1e7e34] hover:bg-[#155724] text-white font-bold text-xs py-2 px-3 rounded shadow transition">
+                Guardar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VISTA 1: REGISTRO MENSUAL DETALLADO -->
+        <div id="view-comb-detalle" class="glass-panel rounded-md overflow-hidden border border-slate-300">
+          <div class="overflow-x-auto max-h-[58vh]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-[#04218a] text-white font-bold">
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Móvil N°</th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">Mes</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Distancia (km)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Comb. Cargado (L)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Rend. Real (L/100)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Permitido (L/100)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Desvío (L/100)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Litros Exc./Aho.</th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-blue-400/30">Estado</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Precio (Gs./L)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Importe Total (Gs.)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Impacto Desvío (Gs.)</th>
+                  <th class="no-print py-2.5 px-2 text-center">Borrar</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCombustibleDetalle" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VISTA 2: RESUMEN EJECUTIVO POR MÓVIL -->
+        <div id="view-comb-resumen" class="hidden glass-panel rounded-md overflow-hidden border border-slate-300">
+          <div class="overflow-x-auto max-h-[60vh]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-[#0275d8] text-white font-bold">
+                  <th class="py-2.5 px-2.5 text-center border-r border-blue-400/30">Móvil N°</th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Meses Reg.</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Distancia Total (km)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Combustible Total (L)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Rend. Prom. (L/100)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Permitido (L/100)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Balance Litros</th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Meses Exc.</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Gasto Total (Gs.)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Sobrecosto Excesos (Gs.)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Ahorro Eficiencia (Gs.)</th>
+                  <th class="py-2.5 px-2.5 text-right">Impacto Neto (Gs.)</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCombustibleResumen" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- MÓDULO 4: RESUMEN GERENCIAL                               -->
       <!-- ========================================================= -->
       <div id="modulo-gerencia" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -515,7 +688,6 @@
           </div>
         </div>
 
-        <!-- KPIs PRINCIPALES DE AUDITORÍA -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="glass-panel rounded-xl p-4 border-t-4 border-emerald-600">
             <p class="text-xs font-bold text-slate-500 uppercase">Exactitud de Inventario</p>
@@ -540,7 +712,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- COMPARATIVA DE REMISIONES POR SECTOR -->
           <div class="glass-panel rounded-xl p-5 border border-slate-300 space-y-3">
             <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide border-b pb-2">
               Desempeño de Remisiones por Departamento (Mes)
@@ -559,7 +730,6 @@
             </table>
           </div>
 
-          <!-- RANKING DE PERSONAS CON REMISIONES PENDIENTES DE DEVOLUCIÓN -->
           <div class="glass-panel rounded-xl p-5 border border-slate-300 space-y-3">
             <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide border-b pb-2">
               Ranking: Personas / Choferes con Remisiones Sin Devolver
@@ -617,6 +787,27 @@
     </div>
   </div>
 
+  <!-- MODAL IMPORTAR EXCEL COMBUSTIBLE -->
+  <div id="modalImportarComb" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Importar Historial de Combustible</h3>
+      <p class="text-xs text-slate-600">Selecciona tu archivo <b>Historial Combustible2026.xlsx</b>. El sistema leerá automáticamente la hoja <b>Control de Combustible</b> y calculará todos los rendimientos e impactos económicos.</p>
+      <input type="file" id="inputArchivoComb" accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0275d8] hover:file:bg-blue-100">
+      <div class="space-y-2 text-xs">
+        <label class="flex items-center gap-2">
+          <input type="radio" name="modoComb" value="agregar" checked> Agregar registros al historial actual
+        </label>
+        <label class="flex items-center gap-2">
+          <input type="radio" name="modoComb" id="radioReemplazarComb" value="reemplazar"> Reemplazar todo el historial de combustible (Solo Admin)
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalCombustible()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" onclick="procesarArchivoCombustible()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Importar Flota</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL MOVIMIENTO INVENTARIO -->
   <div id="modalMovimiento" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
@@ -657,7 +848,6 @@
     const SUPABASE_KEY = "sb_publishable_GWJFYyLYMlMElI6zcjLT_g_RiCJ69Ap";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // JERARQUÍAS Y PERMISOS EXACTOS DE METALÚRGICA VERA S.A.E.
     const USUARIOS_PERMITIDOS = {
       "guillermo": { nombre: "Guillermo", pass: "0961", rol: "ADMIN", sectorFijo: null },
       "lucass":    { nombre: "LucasS",    pass: "4616", rol: "CONTROL_TOTAL", sectorFijo: null },
@@ -670,6 +860,7 @@
     let inventario = [];
     let movimientos = [];
     let remisiones = [];
+    let registrosCombustible = [];
     let sectorRemActual = "LOGISTICA";
     let usuarioActual = "";
     let rolActual = "SECTOR";
@@ -683,6 +874,11 @@
       "DEPOSITO": "Depósito"
     };
 
+    const ORDEN_MESES = {
+      "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
+      "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12
+    };
+
     const syncEl = document.getElementById("syncStatus");
     const btnLogin = document.getElementById("btnLogin");
     const inputUser = document.getElementById("loginUser");
@@ -693,13 +889,8 @@
     document.getElementById("filtroMesRem").value = hoyISO.slice(0, 7);
     document.getElementById("filtroMesGerencia").value = hoyISO.slice(0, 7);
 
-    function esAdmin() {
-      return rolActual === "ADMIN";
-    }
-
-    function tieneAccesoTotal() {
-      return rolActual === "ADMIN" || rolActual === "CONTROL_TOTAL";
-    }
+    function esAdmin() { return rolActual === "ADMIN"; }
+    function tieneAccesoTotal() { return rolActual === "ADMIN" || rolActual === "CONTROL_TOTAL"; }
 
     function ejecutarLogin() {
       const userRaw = inputUser.value.trim().toLowerCase().split("@")[0];
@@ -735,9 +926,9 @@
 
       document.getElementById("usuarioActivoBadge").textContent = `${usuarioActual} (${etiquetaRol})`;
 
-      // Configurar visibilidad según jerarquía
       const btnAjustes = document.getElementById("btnAplicarAjustes");
       const radioReemplazar = document.getElementById("radioReemplazar");
+      const radioReemplazarComb = document.getElementById("radioReemplazarComb");
       const btnBackup = document.getElementById("btnRespaldoTotal");
       const barraModulos = document.getElementById("barraModulosPrincipales");
       const selectorSectores = document.getElementById("selectorSectoresRem");
@@ -745,19 +936,19 @@
       if (!esAdmin()) {
         btnAjustes.classList.add("opacity-50", "cursor-not-allowed");
         radioReemplazar.disabled = true;
+        radioReemplazarComb.disabled = true;
       } else {
         btnAjustes.classList.remove("opacity-50", "cursor-not-allowed");
         radioReemplazar.disabled = false;
+        radioReemplazarComb.disabled = false;
       }
 
       if (tieneAccesoTotal()) {
-        // Guillermo, LucasS y LuisD ven todos los módulos y todos los sectores
         btnBackup.classList.remove("hidden");
         barraModulos.classList.remove("hidden");
         selectorSectores.classList.remove("hidden");
         cambiarModulo("inventario");
       } else {
-        // TeresitaR, EdgarL y Pedro entran directo solo a su sector de remisiones
         btnBackup.classList.add("hidden");
         barraModulos.classList.add("hidden");
         selectorSectores.classList.add("hidden");
@@ -790,11 +981,10 @@
       iniciarSesionUI(sesionGuardada);
     }
 
-    // CAMBIO ENTRE LOS 3 MÓDULOS PRINCIPALES (PROTEGIDO POR ROL)
     window.cambiarModulo = (mod) => {
       if (!tieneAccesoTotal() && mod !== "remisiones") return;
 
-      ["inventario", "remisiones", "gerencia"].forEach(m => {
+      ["inventario", "remisiones", "combustible", "gerencia"].forEach(m => {
         document.getElementById("modulo-" + m).classList.toggle("hidden", m !== mod);
         document.getElementById("mod-" + m).className = m === mod
           ? "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition"
@@ -804,6 +994,8 @@
       if (mod === "remisiones") {
         actualizarSiguienteItemRem();
         renderTablaRemisiones();
+      } else if (mod === "combustible") {
+        renderCombustible();
       } else if (mod === "gerencia") {
         renderResumenGerencial();
       }
@@ -846,6 +1038,16 @@
           movimientos = movData;
           renderKardex();
         }
+
+        const { data: combData } = await supabaseClient
+          .from("combustible")
+          .select("*")
+          .order("id", { ascending: true });
+
+        if (combData) {
+          registrosCombustible = combData;
+          renderCombustible();
+        }
       }
 
       const { data: remData, error: remErr } = await supabaseClient
@@ -879,11 +1081,294 @@
         .on("postgres_changes", { event: "*", schema: "public", table: "inventario" }, () => cargarDatosDesdeSupabase())
         .on("postgres_changes", { event: "*", schema: "public", table: "movimientos" }, () => cargarDatosDesdeSupabase())
         .on("postgres_changes", { event: "*", schema: "public", table: "remisiones" }, () => cargarDatosDesdeSupabase())
+        .on("postgres_changes", { event: "*", schema: "public", table: "combustible" }, () => cargarDatosDesdeSupabase())
         .subscribe();
     }
 
     // =========================================================
-    // RESPALDO TOTAL (SOLO ACCESO TOTAL)
+    // CÁLCULOS Y LÓGICA MÓDULO 3: CONSUMO DE COMBUSTIBLE
+    // =========================================================
+    function calcularMetricasCombustible(r) {
+      const km = Number(r.distancia_km || 0);
+      const litros = Number(r.combustible_l || 0);
+      const permitido = Number(r.promedio_permitido || 0);
+      const importe = Number(r.importe_gs || 0);
+
+      const rendReal = km > 0 ? (litros / km) * 100 : 0;
+      const desvioRend = km > 0 ? rendReal - permitido : 0;
+      const litrosDesvio = km > 0 ? litros - (km * permitido / 100) : 0;
+      const precioProm = litros > 0 ? importe / litros : 0;
+      const impactoGs = litrosDesvio * precioProm;
+
+      let estado = "Sin datos";
+      if (km > 0 && litros > 0) {
+        estado = litrosDesvio > 0.001 ? "Excedido" : "OK - En rango";
+      }
+
+      return { km, litros, permitido, importe, rendReal, desvioRend, litrosDesvio, precioProm, impactoGs, estado };
+    }
+
+    window.cambiarTabCombustible = (tab) => {
+      document.getElementById("view-comb-detalle").classList.toggle("hidden", tab !== "detalle");
+      document.getElementById("view-comb-resumen").classList.toggle("hidden", tab !== "resumen");
+
+      document.getElementById("tab-comb-detalle").className = tab === "detalle"
+        ? "px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm"
+        : "px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100";
+
+      document.getElementById("tab-comb-resumen").className = tab === "resumen"
+        ? "px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm"
+        : "px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100";
+    };
+
+    window.agregarCombustible = async () => {
+      const movil = document.getElementById("combMovil").value.trim();
+      const mes = document.getElementById("combMes").value;
+      const distancia_km = Number(document.getElementById("combKm").value) || 0;
+      const combustible_l = Number(document.getElementById("combLitros").value) || 0;
+      const promedio_permitido = Number(document.getElementById("combPermitido").value) || 0;
+      const importe_gs = Number(document.getElementById("combImporte").value) || 0;
+
+      if (!movil || !mes) return alert("Completa al menos el N° de Móvil y el Mes.");
+
+      const { error } = await supabaseClient.from("combustible").insert([{
+        movil,
+        mes,
+        distancia_km,
+        combustible_l,
+        promedio_permitido,
+        importe_gs,
+        cargado_por: usuarioActual
+      }]);
+
+      if (error) return alert("Error guardando combustible: " + error.message);
+
+      document.getElementById("combMovil").value = "";
+      document.getElementById("combKm").value = "";
+      document.getElementById("combLitros").value = "";
+      document.getElementById("combImporte").value = "";
+      await cargarDatosDesdeSupabase();
+    };
+
+    window.eliminarCombustible = async (id, movil, mes) => {
+      if (!esAdmin()) {
+        return alert("Permiso denegado: Solo el Administrador (Guillermo) puede eliminar registros de combustible.");
+      }
+      if (!confirm(`¿Eliminar registro de combustible del Móvil ${movil} (${mes})?`)) return;
+
+      const { error } = await supabaseClient.from("combustible").delete().eq("id", id);
+      if (error) return alert("Error al eliminar: " + error.message);
+      await cargarDatosDesdeSupabase();
+    };
+
+    window.renderCombustible = () => {
+      const fMovil = document.getElementById("filtroCombMovil").value.trim().toLowerCase();
+      const fMes = document.getElementById("filtroCombMes").value;
+      const fEstado = document.getElementById("filtroCombEstado").value;
+
+      const fmtGs = (n) => Math.round(n || 0).toLocaleString("es-PY");
+      const fmtDec = (n, d = 2) => Number(n || 0).toLocaleString("es-PY", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+      const filtrados = registrosCombustible.filter(r => {
+        const m = calcularMetricasCombustible(r);
+        if (fMovil && !String(r.movil || "").toLowerCase().includes(fMovil)) return false;
+        if (fMes !== "TODOS" && String(r.mes || "").toLowerCase() !== fMes.toLowerCase()) return false;
+        if (fEstado === "EXCEDIDO" && m.estado !== "Excedido") return false;
+        if (fEstado === "OK" && m.estado !== "OK - En rango") return false;
+        if (fEstado === "SIN_DATOS" && m.estado !== "Sin datos") return false;
+        return true;
+      }).sort((a, b) => {
+        const mesA = ORDEN_MESES[String(a.mes || "").toLowerCase()] || 99;
+        const mesB = ORDEN_MESES[String(b.mes || "").toLowerCase()] || 99;
+        if (mesA !== mesB) return mesA - mesB;
+        return String(a.movil).localeCompare(String(b.movil), undefined, { numeric: true });
+      });
+
+      document.getElementById("kpiCombReg").textContent = filtrados.length;
+
+      let totKm = 0, totL = 0, totGasto = 0, totImpacto = 0;
+      filtrados.forEach(r => {
+        const m = calcularMetricasCombustible(r);
+        totKm += m.km;
+        totL += m.litros;
+        totGasto += m.importe;
+        totImpacto += m.impactoGs;
+      });
+
+      document.getElementById("kpiCombKm").textContent = fmtGs(totKm) + " km";
+      document.getElementById("kpiCombLitros").textContent = fmtDec(totL, 2) + " L";
+      document.getElementById("kpiCombGasto").textContent = "Gs. " + fmtGs(totGasto);
+      const impEl = document.getElementById("kpiCombImpacto");
+      impEl.textContent = (totImpacto > 0 ? "+Gs. " : "Gs. ") + fmtGs(totImpacto);
+      impEl.className = totImpacto > 0 ? "text-xl sm:text-2xl font-bold text-red-600 mt-0.5" : "text-xl sm:text-2xl font-bold text-emerald-700 mt-0.5";
+
+      const tbodyDet = document.getElementById("tablaCombustibleDetalle");
+      if (filtrados.length === 0) {
+        tbodyDet.innerHTML = `<tr><td colspan="13" class="py-6 text-center text-xs text-slate-500">No hay registros de combustible para los filtros seleccionados. Usa el botón verde "Importar Excel Combustible" para cargar tu planilla.</td></tr>`;
+      } else {
+        tbodyDet.innerHTML = filtrados.map(r => {
+          const m = calcularMetricasCombustible(r);
+          const esExc = m.estado === "Excedido";
+          const esOk = m.estado === "OK - En rango";
+          const badgeEstado = esExc
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-300">Excedido</span>`
+            : (esOk
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">OK - En rango</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">Sin datos</span>`);
+
+          const btnBorrar = esAdmin()
+            ? `<button type="button" onclick="eliminarCombustible(${r.id}, '${r.movil}', '${r.mes}')" class="text-red-600 hover:text-red-800 font-bold px-1.5 py-0.5 rounded hover:bg-red-50">✕</button>`
+            : `<span class="text-slate-300">🔒</span>`;
+
+          return `
+            <tr class="hover:bg-blue-50/50 ${esExc ? 'bg-red-50/25' : ''}">
+              <td class="py-2 px-2 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">${r.movil}</td>
+              <td class="py-2 px-2.5 font-medium border-r border-slate-200">${r.mes}</td>
+              <td class="py-2 px-2.5 text-right border-r border-slate-200">${fmtGs(m.km)}</td>
+              <td class="py-2 px-2.5 text-right font-semibold border-r border-slate-200">${fmtDec(m.litros, 3)}</td>
+              <td class="py-2 px-2.5 text-right font-bold border-r border-slate-200">${fmtDec(m.rendReal, 2)}</td>
+              <td class="py-2 px-2.5 text-right text-slate-600 border-r border-slate-200">${fmtDec(m.permitido, 2)}</td>
+              <td class="py-2 px-2.5 text-right font-semibold border-r border-slate-200 ${m.desvioRend > 0 ? 'text-red-700' : 'text-emerald-700'}">${m.desvioRend > 0 ? '+' : ''}${fmtDec(m.desvioRend, 2)}</td>
+              <td class="py-2 px-2.5 text-right font-bold border-r border-slate-200 ${m.litrosDesvio > 0 ? 'text-red-700' : 'text-emerald-700'}">${m.litrosDesvio > 0 ? '+' : ''}${fmtDec(m.litrosDesvio, 2)}</td>
+              <td class="py-2 px-2.5 text-center border-r border-slate-200">${badgeEstado}</td>
+              <td class="py-2 px-2.5 text-right text-slate-600 border-r border-slate-200">${fmtGs(m.precioProm)}</td>
+              <td class="py-2 px-2.5 text-right font-semibold border-r border-slate-200">${fmtGs(m.importe)}</td>
+              <td class="py-2 px-2.5 text-right font-bold border-r border-slate-200 ${m.impactoGs > 0 ? 'bg-red-50 text-red-700' : (m.impactoGs < 0 ? 'bg-emerald-50 text-emerald-700' : '')}">${m.impactoGs > 0 ? '+' : ''}${fmtGs(m.impactoGs)}</td>
+              <td class="no-print py-2 px-2 text-center">${btnBorrar}</td>
+            </tr>`;
+        }).join("");
+      }
+
+      // Calcular Resumen Ejecutivo por Móvil
+      const mapaMoviles = new Map();
+      registrosCombustible.forEach(r => {
+        if (fMovil && !String(r.movil || "").toLowerCase().includes(fMovil)) return;
+        const movKey = String(r.movil).trim();
+        if (!mapaMoviles.has(movKey)) {
+          mapaMoviles.set(movKey, {
+            movil: movKey, meses: 0, km: 0, litros: 0, permitidoSum: 0, permitidoCount: 0,
+            balanceLitros: 0, mesesExcedidos: 0, gastoTotal: 0, sobrecostoGs: 0, ahorroGs: 0, impactoNetoGs: 0
+          });
+        }
+        const acc = mapaMoviles.get(movKey);
+        const m = calcularMetricasCombustible(r);
+        if (m.km > 0 || m.litros > 0) acc.meses += 1;
+        acc.km += m.km;
+        acc.litros += m.litros;
+        if (m.permitido > 0) { acc.permitidoSum += m.permitido; acc.permitidoCount += 1; }
+        acc.balanceLitros += m.litrosDesvio;
+        if (m.estado === "Excedido") acc.mesesExcedidos += 1;
+        acc.gastoTotal += m.importe;
+        if (m.impactoGs > 0) acc.sobrecostoGs += m.impactoGs;
+        if (m.impactoGs < 0) acc.ahorroGs += m.impactoGs;
+        acc.impactoNetoGs += m.impactoGs;
+      });
+
+      const listaResumen = Array.from(mapaMoviles.values()).sort((a, b) => String(a.movil).localeCompare(String(b.movil), undefined, { numeric: true }));
+      const tbodyRes = document.getElementById("tablaCombustibleResumen");
+
+      tbodyRes.innerHTML = listaResumen.map(v => {
+        const rendProm = v.km > 0 ? (v.litros / v.km) * 100 : 0;
+        const permProm = v.permitidoCount > 0 ? (v.permitidoSum / v.permitidoCount) : 0;
+        return `
+          <tr class="hover:bg-blue-50/50">
+            <td class="py-2 px-2.5 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">${v.movil}</td>
+            <td class="py-2 px-2 text-center border-r border-slate-200">${v.meses}</td>
+            <td class="py-2 px-2.5 text-right border-r border-slate-200">${fmtGs(v.km)}</td>
+            <td class="py-2 px-2.5 text-right font-semibold border-r border-slate-200">${fmtDec(v.litros, 2)}</td>
+            <td class="py-2 px-2.5 text-right font-bold border-r border-slate-200">${fmtDec(rendProm, 2)}</td>
+            <td class="py-2 px-2.5 text-right text-slate-600 border-r border-slate-200">${fmtDec(permProm, 2)}</td>
+            <td class="py-2 px-2.5 text-right font-bold border-r border-slate-200 ${v.balanceLitros > 0 ? 'text-red-700' : 'text-emerald-700'}">${v.balanceLitros > 0 ? '+' : ''}${fmtDec(v.balanceLitros, 2)}</td>
+            <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${v.mesesExcedidos}</td>
+            <td class="py-2 px-2.5 text-right font-semibold border-r border-slate-200">${fmtGs(v.gastoTotal)}</td>
+            <td class="py-2 px-2.5 text-right text-red-700 border-r border-slate-200">${fmtGs(v.sobrecostoGs)}</td>
+            <td class="py-2 px-2.5 text-right text-emerald-700 border-r border-slate-200">${fmtGs(v.ahorroGs)}</td>
+            <td class="py-2 px-2.5 text-right font-extrabold ${v.impactoNetoGs > 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}">${v.impactoNetoGs > 0 ? '+' : ''}${fmtGs(v.impactoNetoGs)}</td>
+          </tr>`;
+      }).join("");
+    };
+
+    window.abrirModalCombustible = () => document.getElementById("modalImportarComb").classList.replace("hidden", "flex");
+    window.cerrarModalCombustible = () => document.getElementById("modalImportarComb").classList.replace("flex", "hidden");
+
+    window.procesarArchivoCombustible = () => {
+      const file = document.getElementById("inputArchivoComb").files[0];
+      if (!file) return alert("Selecciona el archivo Excel de combustible.");
+      const modo = document.querySelector('input[name="modoComb"]:checked').value;
+
+      if (modo === "reemplazar" && !esAdmin()) {
+        return alert("Solo el Administrador (Guillermo) puede reemplazar el historial completo.");
+      }
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const wb = XLSX.read(e.target.result, { type: "binary" });
+        const sheetName = wb.SheetNames.includes("Control de Combustible") ? "Control de Combustible" : wb.SheetNames[0];
+        const rawMatrix = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+
+        // Buscar automáticamente la fila de encabezados ("Móvil N°")
+        let headerRowIdx = rawMatrix.findIndex(row => row.some(cell => String(cell).toLowerCase().includes("móvil") || String(cell).toLowerCase().includes("movil")));
+        if (headerRowIdx === -1) headerRowIdx = 0;
+
+        const nuevas = [];
+        for (let i = headerRowIdx + 1; i < rawMatrix.length; i++) {
+          const row = rawMatrix[i];
+          const movilRaw = String(row[0] ?? "").trim();
+          const mesRaw = String(row[1] ?? "").trim();
+          if (!movilRaw || movilRaw.toUpperCase().includes("TOTAL") || !mesRaw) continue;
+
+          nuevas.push({
+            movil: movilRaw,
+            mes: mesRaw,
+            distancia_km: Number(row[2]) || 0,
+            combustible_l: Number(row[3]) || 0,
+            promedio_permitido: Number(row[5]) || 0,
+            importe_gs: Number(row[10]) || 0,
+            cargado_por: usuarioActual
+          });
+        }
+
+        if (nuevas.length === 0) return alert("No se encontraron filas válidas en la planilla de combustible.");
+
+        if (modo === "reemplazar") {
+          await supabaseClient.from("combustible").delete().neq("id", 0);
+        }
+
+        const { error } = await supabaseClient.from("combustible").insert(nuevas);
+        if (error) return alert("Error importando combustible: " + error.message);
+
+        await cargarDatosDesdeSupabase();
+        cerrarModalCombustible();
+        alert(`Se importaron ${nuevas.length} registros de combustible de la flota.`);
+      };
+      reader.readAsBinaryString(file);
+    };
+
+    window.exportarCombustibleExcel = () => {
+      const ws = XLSX.utils.json_to_sheet(registrosCombustible.map(r => {
+        const m = calcularMetricasCombustible(r);
+        return {
+          "Móvil N°": r.movil,
+          "Mes": r.mes,
+          "Distancia Recorrida (km)": m.km,
+          "Combustible Cargado (L)": Number(m.litros.toFixed(3)),
+          "Rendimiento Real (L/100 km)": Number(m.rendReal.toFixed(2)),
+          "Promedio Permitido (L/100 km)": m.permitido,
+          "Desvío Consumo (L/100 km)": Number(m.desvioRend.toFixed(2)),
+          "Litros Excedidos / Ahorrados (L)": Number(m.litrosDesvio.toFixed(3)),
+          "Estado de Rendimiento": m.estado,
+          "Precio Promedio (Gs./L)": Math.round(m.precioProm),
+          "Importe Total (Gs.)": Math.round(m.importe),
+          "Impacto Desvío (Gs.)": Math.round(m.impactoGs)
+        };
+      }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Control_Combustible");
+      XLSX.writeFile(wb, `Combustible_Flota_MV_${new Date().toISOString().slice(0,10)}.xlsx`);
+    };
+
+    // =========================================================
+    // RESPALDO TOTAL (CONSOLIDA LOS 4 MÓDULOS EN 1 EXCEL)
     // =========================================================
     window.descargarBackupCompleto = () => {
       if (!tieneAccesoTotal()) return;
@@ -930,6 +1415,23 @@
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(listaSec), "Rem_" + NOMBRES_SECTOR[sec]);
       });
 
+      const wsComb = XLSX.utils.json_to_sheet(registrosCombustible.map(r => {
+        const m = calcularMetricasCombustible(r);
+        return {
+          "Móvil N°": r.movil,
+          "Mes": r.mes,
+          "Distancia (km)": m.km,
+          "Combustible (L)": Number(m.litros.toFixed(3)),
+          "Rendimiento Real": Number(m.rendReal.toFixed(2)),
+          "Permitido": m.permitido,
+          "Litros Desvio": Number(m.litrosDesvio.toFixed(3)),
+          "Estado": m.estado,
+          "Importe Total (Gs.)": Math.round(m.importe),
+          "Impacto Desvio (Gs.)": Math.round(m.impactoGs)
+        };
+      }));
+      XLSX.utils.book_append_sheet(wb, wsComb, "Combustible_Flota");
+
       const fechaStamp = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `RESPALDO_TOTAL_ControlInterno_MV_${fechaStamp}.xlsx`);
     };
@@ -938,10 +1440,7 @@
     // LÓGICA MÓDULO 2: REMISIONES + CORRELATIVIDAD + SEMÁFORO
     // =========================================================
     window.cambiarSectorRem = (sector) => {
-      // Si el usuario tiene un sector fijo asignado, impedir cambiar a otro departamento
-      if (!tieneAccesoTotal() && sectorAsignado && sector !== sectorAsignado) {
-        return;
-      }
+      if (!tieneAccesoTotal() && sectorAsignado && sector !== sectorAsignado) return;
 
       sectorRemActual = sector;
       document.getElementById("tituloSectorRem").textContent = NOMBRES_SECTOR[sector];
@@ -1276,7 +1775,7 @@
     };
 
     // =========================================================
-    // TABLERO RESUMEN GERENCIAL (SOLO ACCESO TOTAL)
+    // TABLERO RESUMEN GERENCIAL
     // =========================================================
     window.renderResumenGerencial = () => {
       if (!tieneAccesoTotal()) return;
