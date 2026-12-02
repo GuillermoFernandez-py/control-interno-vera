@@ -87,7 +87,7 @@
     <div class="control-interno-bg flex-1 flex items-center justify-center p-4">
       <div class="bg-white/95 backdrop-blur rounded-xl shadow-2xl max-w-sm w-full p-7 space-y-5 border border-slate-200">
         <div class="text-center">
-          <h2 class="mv-serif text-xl font-bold text-[#04218a]">Control de Inventario</h2>
+          <h2 class="mv-serif text-xl font-bold text-[#04218a]">Sistema de Control Interno</h2>
           <p class="text-xs text-slate-500 mt-1">Acceso al sistema multiusuario en línea</p>
         </div>
 
@@ -151,11 +151,24 @@
           </button>
         </div>
       </div>
+
+      <!-- SELECTOR DE MÓDULOS PRINCIPALES -->
+      <div class="no-print max-w-7xl mx-auto mt-4 pt-3 border-t border-white/15 flex flex-wrap justify-center sm:justify-start gap-2">
+        <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition">
+          📦 Control de Inventario
+        </button>
+        <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">
+          📋 Control de Remisiones (Logística / Mant. / Depósito)
+        </button>
+      </div>
     </header>
 
     <main class="control-interno-bg flex-1 px-4 py-6">
-      <div class="max-w-7xl mx-auto space-y-4">
 
+      <!-- ========================================================= -->
+      <!-- MÓDULO 1: CONTROL DE INVENTARIO                           -->
+      <!-- ========================================================= -->
+      <div id="modulo-inventario" class="max-w-7xl mx-auto space-y-4">
         <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-white text-center drop-shadow">
           Control de Inventario
         </h2>
@@ -276,12 +289,175 @@
             </div>
           </div>
         </div>
-
       </div>
+
+      <!-- ========================================================= -->
+      <!-- MÓDULO 2: CONTROL DE REMISIONES POR SECTOR                -->
+      <!-- ========================================================= -->
+      <div id="modulo-remisiones" class="hidden max-w-7xl mx-auto space-y-4">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-white drop-shadow">
+            Control de Remisiones - <span id="tituloSectorRem" class="text-amber-200">Logística</span>
+          </h2>
+
+          <!-- PLANILLAS INDEPENDIENTES POR SECTOR -->
+          <div class="no-print flex flex-wrap gap-1.5 bg-white/95 p-1.5 rounded-lg shadow-lg">
+            <button type="button" onclick="cambiarSectorRem('LOGISTICA')" id="sec-LOGISTICA" class="px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow">
+              🚚 Logística
+            </button>
+            <button type="button" onclick="cambiarSectorRem('MANTENIMIENTO')" id="sec-MANTENIMIENTO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-200">
+              🔧 Mantenimiento
+            </button>
+            <button type="button" onclick="cambiarSectorRem('DEPOSITO')" id="sec-DEPOSITO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-200">
+              🏭 Depósito
+            </button>
+          </div>
+        </div>
+
+        <!-- INDICADORES DIARIOS, MENSUALES Y DE DEVOLUCIÓN DE FIRMA -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white/95 rounded-lg p-3.5 shadow border-l-4 border-[#0275d8]">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Remisiones de Hoy</p>
+            <p id="kpiRemHoy" class="text-2xl font-bold text-[#04218a] mt-0.5">0</p>
+          </div>
+          <div class="bg-white/95 rounded-lg p-3.5 shadow border-l-4 border-indigo-600">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total del Mes Seleccionado</p>
+            <p id="kpiRemMes" class="text-2xl font-bold text-indigo-900 mt-0.5">0</p>
+          </div>
+          <div class="bg-white/95 rounded-lg p-3.5 shadow border-l-4 border-amber-500">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Pendientes de Firma</p>
+            <p id="kpiRemPendientes" class="text-2xl font-bold text-amber-600 mt-0.5">0</p>
+          </div>
+          <div class="bg-white/95 rounded-lg p-3.5 shadow border-l-4 border-emerald-600">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Devueltas Firmadas</p>
+            <p id="kpiRemFirmadas" class="text-2xl font-bold text-emerald-700 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <!-- BARRA DE FILTRO MENSUAL Y ACCIONES -->
+        <div class="no-print bg-white/95 p-3 rounded-lg shadow flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-slate-700">Mes de archivo:</label>
+            <input type="month" id="filtroMesRem" onchange="renderTablaRemisiones()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white">
+            <button type="button" onclick="verTodosLosMesesRem()" class="px-2.5 py-1.5 text-xs font-medium bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-md">
+              Ver todo el historial
+            </button>
+            <button type="button" onclick="limpiarFiltrosRem()" class="px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:underline">
+              Limpiar filtros de columna
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="abrirModalImportarRem()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
+              Importar Excel
+            </button>
+            <button type="button" onclick="exportarRemisionesExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
+              Exportar Mes a Excel
+            </button>
+            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
+              Imprimir Planilla
+            </button>
+          </div>
+        </div>
+
+        <!-- FORMULARIO RÁPIDO PARA CARGAR NUEVA REMISIÓN -->
+        <div class="no-print bg-[#fef3e2] border border-amber-300 rounded-lg p-3.5 shadow-md">
+          <p class="text-xs font-bold text-[#04218a] mb-2 uppercase tracking-wide">➕ Registrar Nueva Remisión en <span id="lblSectorForm">Logística</span></p>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">ITEM</label>
+              <input type="number" id="remItem" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Nº REMISION *</label>
+              <input type="text" id="remNro" placeholder="Ej: 17028" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Nº REG.</label>
+              <input type="text" id="remReg" placeholder="Ej: 1062745" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">FECHA *</label>
+              <input type="date" id="remFecha" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">CANT. REM. ARCH.</label>
+              <input type="number" id="remCantArch" value="2" min="0" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">ESTADO INICIAL</label>
+              <select id="remFirmadaInit" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+                <option value="false">⏳ Pendiente firma</option>
+                <option value="true">✅ Ya firmada</option>
+              </select>
+            </div>
+            <div class="col-span-2 sm:col-span-5">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">OBSERVACIÓN / QUIÉN RETIRA LA REMISIÓN *</label>
+              <input type="text" id="remObs" placeholder="Ej: ARSENIO MAIDANA, CHOFER LOG." class="w-full px-2.5 py-1.5 text-xs uppercase bg-white border border-slate-300 rounded">
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <button type="button" onclick="agregarRemision()" class="w-full bg-[#1e7e34] hover:bg-[#155724] text-white font-bold text-xs py-2 px-3 rounded shadow transition">
+                Guardar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLA DE REMISIONES CON FILTROS EN CADA COLUMNA -->
+        <div class="bg-white rounded-md shadow-xl overflow-hidden border border-slate-300">
+          <div class="overflow-x-auto max-h-[58vh]">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-[#f8d7be] text-slate-900 text-xs font-bold border-b border-amber-300">
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70 w-16">ITEM</th>
+                  <th class="py-2.5 px-3 text-center border-r border-amber-300/70">Nº REMISION</th>
+                  <th class="py-2.5 px-3 text-center border-r border-amber-300/70">Nº REG.</th>
+                  <th class="py-2.5 px-3 text-center border-r border-amber-300/70">FECHA</th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">CANT. REM. ARCH.</th>
+                  <th class="py-2.5 px-3 border-r border-amber-300/70">OBSERVACION (QUIÉN RETIRA)</th>
+                  <th class="py-2.5 px-3 text-center border-r border-amber-300/70">DEVOLUCIÓN FIRMADA</th>
+                  <th class="no-print py-2.5 px-2 text-center w-14">Borrar</th>
+                </tr>
+                <!-- FILA DE FILTROS TIPO EXCEL -->
+                <tr class="no-print bg-slate-100 border-b border-slate-300">
+                  <th class="p-1 border-r border-slate-200">
+                    <input type="text" id="fRemItem" oninput="renderTablaRemisiones()" placeholder="Filtrar..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
+                  </th>
+                  <th class="p-1 border-r border-slate-200">
+                    <input type="text" id="fRemNro" oninput="renderTablaRemisiones()" placeholder="Filtrar Nº..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
+                  </th>
+                  <th class="p-1 border-r border-slate-200">
+                    <input type="text" id="fRemReg" oninput="renderTablaRemisiones()" placeholder="Filtrar Reg..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
+                  </th>
+                  <th class="p-1 border-r border-slate-200">
+                    <input type="text" id="fRemFecha" oninput="renderTablaRemisiones()" placeholder="dd/mm/aaaa" class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
+                  </th>
+                  <th class="p-1 border-r border-slate-200">
+                    <input type="text" id="fRemArch" oninput="renderTablaRemisiones()" placeholder="Cant..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
+                  </th>
+                  <th class="p-1 border-r border-slate-200">
+                    <input type="text" id="fRemObs" oninput="renderTablaRemisiones()" placeholder="Buscar chofer / persona..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
+                  </th>
+                  <th class="p-1 border-r border-slate-200">
+                    <select id="fRemFirma" onchange="renderTablaRemisiones()" class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
+                      <option value="TODOS">Todos</option>
+                      <option value="PENDIENTE">⏳ Pendiente firma</option>
+                      <option value="FIRMADA">✅ Devuelta firmada</option>
+                    </select>
+                  </th>
+                  <th class="p-1"></th>
+                </tr>
+              </thead>
+              <tbody id="tablaRemisiones" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
     </main>
   </div>
 
-  <!-- MODAL CARGA ARCHIVO -->
+  <!-- MODAL CARGA ARCHIVO INVENTARIO -->
   <div id="modalCarga" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-bold text-[#04218a]">Cargar inventario desde Excel</h3>
@@ -302,7 +478,20 @@
     </div>
   </div>
 
-  <!-- MODAL MOVIMIENTO -->
+  <!-- MODAL IMPORTAR EXCEL REMISIONES -->
+  <div id="modalImportarRem" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Importar Remisiones a <span id="modalRemSectorNombre">Logística</span></h3>
+      <p class="text-xs text-slate-600">Sube tu planilla Excel con las columnas: <b>ITEM, Nº REMISION, Nº REG., FECHA, CANT. REM. ARCH., OBSERVACION</b></p>
+      <input type="file" id="inputArchivoRem" accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0275d8] hover:file:bg-blue-100">
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalImportarRem()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" onclick="procesarArchivoRemisiones()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Importar Planilla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MOVIMIENTO INVENTARIO -->
   <div id="modalMovimiento" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-bold text-[#04218a]">Registrar Movimiento de Stock</h3>
@@ -353,14 +542,27 @@
 
     let inventario = [];
     let movimientos = [];
+    let remisiones = [];
+    let sectorRemActual = "LOGISTICA";
     let usuarioActual = "";
     let ordenarPorUbicacion = false;
     let canalRealtime = null;
+
+    const NOMBRES_SECTOR = {
+      "LOGISTICA": "Logística",
+      "MANTENIMIENTO": "Mantenimiento",
+      "DEPOSITO": "Depósito"
+    };
 
     const syncEl = document.getElementById("syncStatus");
     const btnLogin = document.getElementById("btnLogin");
     const inputUser = document.getElementById("loginUser");
     const inputPass = document.getElementById("loginPass");
+
+    // Inicializar fechas por defecto (hoy y mes actual)
+    const hoyISO = new Date().toISOString().slice(0, 10);
+    document.getElementById("remFecha").value = hoyISO;
+    document.getElementById("filtroMesRem").value = hoyISO.slice(0, 7);
 
     function ejecutarLogin() {
       const userRaw = inputUser.value.trim().toLowerCase().split("@")[0];
@@ -408,6 +610,25 @@
       iniciarSesionUI(sesionGuardada);
     }
 
+    // CAMBIO ENTRE MÓDULOS PRINCIPALES (INVENTARIO VS REMISIONES)
+    window.cambiarModulo = (mod) => {
+      document.getElementById("modulo-inventario").classList.toggle("hidden", mod !== "inventario");
+      document.getElementById("modulo-remisiones").classList.toggle("hidden", mod !== "remisiones");
+
+      document.getElementById("mod-inventario").className = mod === "inventario"
+        ? "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition"
+        : "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition";
+
+      document.getElementById("mod-remisiones").className = mod === "remisiones"
+        ? "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition"
+        : "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition";
+
+      if (mod === "remisiones") {
+        actualizarSiguienteItemRem();
+        renderTablaRemisiones();
+      }
+    };
+
     function mapearFilaDesdeDB(row) {
       return {
         codigo: row.codigo,
@@ -421,10 +642,7 @@
     }
 
     async function cargarDatosDesdeSupabase() {
-      const { data: invData, error: invErr } = await supabaseClient
-        .from("inventario")
-        .select("*");
-
+      const { data: invData, error: invErr } = await supabaseClient.from("inventario").select("*");
       if (invErr) {
         syncEl.innerHTML = "● Error BD: " + invErr.message;
         syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
@@ -449,6 +667,17 @@
         movimientos = movData;
         renderKardex();
       }
+
+      const { data: remData } = await supabaseClient
+        .from("remisiones")
+        .select("*")
+        .order("item", { ascending: true });
+
+      if (remData) {
+        remisiones = remData;
+        actualizarSiguienteItemRem();
+        renderTablaRemisiones();
+      }
     }
 
     function iniciarEscuchaDatos() {
@@ -456,16 +685,264 @@
 
       if (canalRealtime) supabaseClient.removeChannel(canalRealtime);
       canalRealtime = supabaseClient
-        .channel("cambios-inventario-vera")
-        .on("postgres_changes", { event: "*", schema: "public", table: "inventario" }, () => {
-          cargarDatosDesdeSupabase();
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "movimientos" }, () => {
-          cargarDatosDesdeSupabase();
-        })
+        .channel("cambios-generales-vera")
+        .on("postgres_changes", { event: "*", schema: "public", table: "inventario" }, () => cargarDatosDesdeSupabase())
+        .on("postgres_changes", { event: "*", schema: "public", table: "movimientos" }, () => cargarDatosDesdeSupabase())
+        .on("postgres_changes", { event: "*", schema: "public", table: "remisiones" }, () => cargarDatosDesdeSupabase())
         .subscribe();
     }
 
+    // =========================================================
+    // LÓGICA MÓDULO 2: CONTROL DE REMISIONES POR SECTOR
+    // =========================================================
+    window.cambiarSectorRem = (sector) => {
+      sectorRemActual = sector;
+      document.getElementById("tituloSectorRem").textContent = NOMBRES_SECTOR[sector];
+      document.getElementById("lblSectorForm").textContent = NOMBRES_SECTOR[sector];
+      document.getElementById("modalRemSectorNombre").textContent = NOMBRES_SECTOR[sector];
+
+      ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].forEach(s => {
+        document.getElementById("sec-" + s).className = s === sector
+          ? "px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow"
+          : "px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-200";
+      });
+
+      actualizarSiguienteItemRem();
+      renderTablaRemisiones();
+    };
+
+    function actualizarSiguienteItemRem() {
+      const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+      const maxItem = delSector.reduce((max, r) => Math.max(max, Number(r.item || 0)), 0);
+      document.getElementById("remItem").value = maxItem + 1;
+    }
+
+    window.verTodosLosMesesRem = () => {
+      document.getElementById("filtroMesRem").value = "";
+      renderTablaRemisiones();
+    };
+
+    window.limpiarFiltrosRem = () => {
+      ["fRemItem", "fRemNro", "fRemReg", "fRemFecha", "fRemArch", "fRemObs"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("fRemFirma").value = "TODOS";
+      renderTablaRemisiones();
+    };
+
+    function formatearFechaPY(fechaISO) {
+      if (!fechaISO) return "";
+      const partes = fechaISO.split("-");
+      if (partes.length !== 3) return fechaISO;
+      return `${Number(partes[2])}/${Number(partes[1])}/${partes[0]}`;
+    }
+
+    window.agregarRemision = async () => {
+      const item = Number(document.getElementById("remItem").value) || 1;
+      const nro_remision = document.getElementById("remNro").value.trim();
+      const nro_reg = document.getElementById("remReg").value.trim();
+      const fecha = document.getElementById("remFecha").value;
+      const cant_arch = Number(document.getElementById("remCantArch").value) || 0;
+      const observacion = document.getElementById("remObs").value.trim().toUpperCase();
+      const devuelta_firmada = document.getElementById("remFirmadaInit").value === "true";
+
+      if (!nro_remision || !fecha) {
+        return alert("Completa al menos el Nº de Remisión y la Fecha.");
+      }
+
+      const { error } = await supabaseClient.from("remisiones").insert([{
+        sector: sectorRemActual,
+        item,
+        nro_remision,
+        nro_reg,
+        fecha,
+        cant_arch,
+        observacion,
+        devuelta_firmada,
+        confirmado_por: devuelta_firmada ? usuarioActual : null,
+        cargado_por: usuarioActual
+      }]);
+
+      if (error) return alert("Error al guardar remisión: " + error.message);
+
+      document.getElementById("remNro").value = "";
+      document.getElementById("remReg").value = "";
+      document.getElementById("remObs").value = "";
+      await cargarDatosDesdeSupabase();
+    };
+
+    window.alternarFirmaRem = async (id, estadoActual) => {
+      const nuevoEstado = !estadoActual;
+      const { error } = await supabaseClient
+        .from("remisiones")
+        .update({
+          devuelta_firmada: nuevoEstado,
+          confirmado_por: nuevoEstado ? usuarioActual : null
+        })
+        .eq("id", id);
+
+      if (error) return alert("Error actualizando firma: " + error.message);
+      await cargarDatosDesdeSupabase();
+    };
+
+    window.eliminarRemision = async (id, nro) => {
+      if (!confirm(`¿Seguro que deseas eliminar la remisión Nº ${nro}?`)) return;
+      const { error } = await supabaseClient.from("remisiones").delete().eq("id", id);
+      if (error) return alert("Error al eliminar: " + error.message);
+      await cargarDatosDesdeSupabase();
+    };
+
+    window.renderTablaRemisiones = () => {
+      const mesFiltro = document.getElementById("filtroMesRem").value; // YYYY-MM o ""
+      const hoy = new Date().toISOString().slice(0, 10);
+
+      const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+
+      // KPIs del sector
+      const cantHoy = delSector.filter(r => r.fecha === hoy).length;
+      const delMes = mesFiltro ? delSector.filter(r => String(r.fecha || "").startsWith(mesFiltro)) : delSector;
+      const pendientes = delMes.filter(r => !r.devuelta_firmada).length;
+      const firmadas = delMes.filter(r => r.devuelta_firmada).length;
+
+      document.getElementById("kpiRemHoy").textContent = cantHoy;
+      document.getElementById("kpiRemMes").textContent = delMes.length;
+      document.getElementById("kpiRemPendientes").textContent = pendientes;
+      document.getElementById("kpiRemFirmadas").textContent = firmadas;
+
+      // Filtros individuales por columna
+      const fItem = document.getElementById("fRemItem").value.trim().toLowerCase();
+      const fNro = document.getElementById("fRemNro").value.trim().toLowerCase();
+      const fReg = document.getElementById("fRemReg").value.trim().toLowerCase();
+      const fFecha = document.getElementById("fRemFecha").value.trim().toLowerCase();
+      const fArch = document.getElementById("fRemArch").value.trim().toLowerCase();
+      const fObs = document.getElementById("fRemObs").value.trim().toLowerCase();
+      const fFirma = document.getElementById("fRemFirma").value;
+
+      const filtrados = delMes.filter(r => {
+        const fechaVisual = formatearFechaPY(r.fecha);
+        if (fItem && !String(r.item || "").toLowerCase().includes(fItem)) return false;
+        if (fNro && !String(r.nro_remision || "").toLowerCase().includes(fNro)) return false;
+        if (fReg && !String(r.nro_reg || "").toLowerCase().includes(fReg)) return false;
+        if (fFecha && !fechaVisual.includes(fFecha)) return false;
+        if (fArch && !String(r.cant_arch ?? "").toLowerCase().includes(fArch)) return false;
+        if (fObs && !String(r.observacion || "").toLowerCase().includes(fObs)) return false;
+        if (fFirma === "PENDIENTE" && r.devuelta_firmada) return false;
+        if (fFirma === "FIRMADA" && !r.devuelta_firmada) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("tablaRemisiones");
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-xs text-slate-400">No hay remisiones registradas para los filtros seleccionados en ${NOMBRES_SECTOR[sectorRemActual]}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(r => {
+        const badgeFirma = r.devuelta_firmada
+          ? `<button type="button" onclick="alternarFirmaRem(${r.id}, true)" title="Confirmado por ${r.confirmado_por || '-'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition">✅ Devuelta (${r.confirmado_por || 'OK'})</button>`
+          : `<button type="button" onclick="alternarFirmaRem(${r.id}, false)" title="Clic para marcar como devuelta firmada" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">⏳ Pendiente firma</button>`;
+
+        return `
+          <tr class="hover:bg-amber-50/40 ${!r.devuelta_firmada ? 'bg-amber-50/20' : ''}">
+            <td class="py-2 px-2.5 text-center font-mono font-bold text-slate-700 border-r border-slate-200">${r.item || "-"}</td>
+            <td class="py-2 px-3 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">${r.nro_remision}</td>
+            <td class="py-2 px-3 text-center font-mono text-slate-700 border-r border-slate-200">${r.nro_reg || "-"}</td>
+            <td class="py-2 px-3 text-center text-slate-700 border-r border-slate-200">${formatearFechaPY(r.fecha)}</td>
+            <td class="py-2 px-2.5 text-center font-semibold border-r border-slate-200">${r.cant_arch ?? 0}</td>
+            <td class="py-2 px-3 font-medium text-slate-800 border-r border-slate-200">${r.observacion || "-"}</td>
+            <td class="py-2 px-3 text-center border-r border-slate-200">${badgeFirma}</td>
+            <td class="no-print py-2 px-2 text-center">
+              <button type="button" onclick="eliminarRemision(${r.id}, '${r.nro_remision}')" class="text-red-600 hover:text-red-800 font-bold text-xs px-2 py-0.5 rounded hover:bg-red-50">✕</button>
+            </td>
+          </tr>`;
+      }).join("");
+    };
+
+    window.abrirModalImportarRem = () => document.getElementById("modalImportarRem").classList.replace("hidden", "flex");
+    window.cerrarModalImportarRem = () => document.getElementById("modalImportarRem").classList.replace("flex", "hidden");
+
+    function parsearFechaExcel(val) {
+      if (!val) return new Date().toISOString().slice(0, 10);
+      if (typeof val === "number") {
+        const d = XLSX.SSF.parse_date_code(val);
+        if (d) return `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
+      }
+      const str = String(val).trim();
+      const partes = str.split(/[\/\-]/);
+      if (partes.length === 3) {
+        if (partes[0].length === 4) return `${partes[0]}-${partes[1].padStart(2, "0")}-${partes[2].padStart(2, "0")}`;
+        return `${partes[2]}-${partes[1].padStart(2, "0")}-${partes[0].padStart(2, "0")}`;
+      }
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    window.procesarArchivoRemisiones = () => {
+      const file = document.getElementById("inputArchivoRem").files[0];
+      if (!file) return alert("Selecciona un archivo Excel.");
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const wb = XLSX.read(e.target.result, { type: "binary" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+        const nuevas = [];
+
+        rows.forEach((r, idx) => {
+          const nroRem = obtenerCol(r, ["nº remision", "nro remision", "remision", "n remision"]);
+          if (!nroRem && nroRem !== 0) return;
+
+          const itemVal = obtenerCol(r, ["item"]);
+          const nroReg = obtenerCol(r, ["nº reg.", "nº reg", "nro reg", "registro"]);
+          const fechaVal = obtenerCol(r, ["fecha"]);
+          const cantArch = obtenerCol(r, ["cant. rem. arch.", "cant. rem. arch", "cant rem arch", "arch"]);
+          const obsVal = obtenerCol(r, ["observacion", "observaciones"]);
+
+          nuevas.push({
+            sector: sectorRemActual,
+            item: Number(itemVal) || (idx + 1),
+            nro_remision: String(nroRem).trim(),
+            nro_reg: String(nroReg ?? "").trim(),
+            fecha: parsearFechaExcel(fechaVal),
+            cant_arch: Number(cantArch) || 0,
+            observacion: String(obsVal || "").trim().toUpperCase(),
+            devuelta_firmada: false,
+            cargado_por: usuarioActual
+          });
+        });
+
+        if (nuevas.length === 0) return alert("No se encontraron filas válidas con columna 'Nº REMISION'.");
+
+        const { error } = await supabaseClient.from("remisiones").insert(nuevas);
+        if (error) return alert("Error importando remisiones: " + error.message);
+
+        await cargarDatosDesdeSupabase();
+        cerrarModalImportarRem();
+        alert(`Se importaron ${nuevas.length} remisiones en ${NOMBRES_SECTOR[sectorRemActual]}.`);
+      };
+      reader.readAsBinaryString(file);
+    };
+
+    window.exportarRemisionesExcel = () => {
+      const mesFiltro = document.getElementById("filtroMesRem").value;
+      const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+      const lista = mesFiltro ? delSector.filter(r => String(r.fecha || "").startsWith(mesFiltro)) : delSector;
+
+      const ws = XLSX.utils.json_to_sheet(lista.map(r => ({
+        "ITEM": r.item,
+        "Nº REMISION": r.nro_remision,
+        "Nº REG.": r.nro_reg || "",
+        "FECHA": formatearFechaPY(r.fecha),
+        "CANT. REM. ARCH.": r.cant_arch ?? 0,
+        "OBSERVACION": r.observacion || "",
+        "ESTADO FIRMA": r.devuelta_firmada ? `DEVUELTA FIRMADA (${r.confirmado_por || 'OK'})` : "PENDIENTE DE FIRMA"
+      })));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, NOMBRES_SECTOR[sectorRemActual]);
+      XLSX.writeFile(wb, `Remisiones_${NOMBRES_SECTOR[sectorRemActual]}_${mesFiltro || 'Historial'}.xlsx`);
+    };
+
+    // =========================================================
+    // LÓGICA MÓDULO 1: CONTROL DE INVENTARIO
+    // =========================================================
     const fmtNum = (n) => Number(n || 0).toLocaleString("es-PY", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
 
     function actualizarTodo() {
