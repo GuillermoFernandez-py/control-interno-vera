@@ -13,28 +13,49 @@
       font-family: 'Inter', sans-serif;
       margin: 0;
       min-height: 100vh;
-      background-color: #334e75;
+      background-color: #1e3a5f;
     }
     .mv-top-banner {
-      background: linear-gradient(90deg, #041e78 0%, #06299c 55%, #041e78 100%);
+      background: linear-gradient(90deg, rgba(4, 30, 120, 0.94) 0%, rgba(6, 41, 156, 0.94) 55%, rgba(4, 30, 120, 0.94) 100%);
       border-top: 3px solid #16a34a;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
     }
     .mv-serif {
       font-family: Georgia, 'Times New Roman', serif;
     }
-    .control-interno-bg {
+    /* Fondo 2.jpg (Montañas) para la pantalla de inicio de sesión */
+    .login-bg {
       min-height: calc(100vh - 118px);
-      background-color: #3a5680;
-      background-image:
-        linear-gradient(180deg, rgba(28, 46, 74, 0.45) 0%, rgba(22, 37, 61, 0.62) 100%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900'%3E%3Cdefs%3E%3ClinearGradient id='bgGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23436494'/%3E%3Cstop offset='50%25' stop-color='%23334e75'/%3E%3Cstop offset='100%25' stop-color='%23233754'/%3E%3C/linearGradient%3E%3Cpattern id='grid' width='48' height='48' patternUnits='userSpaceOnUse'%3E%3Cpath d='M 48 0 L 0 0 0 48' fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='1600' height='900' fill='url(%23bgGrad)'/%3E%3Crect width='1600' height='900' fill='url(%23grid)'/%3E%3Cg opacity='0.14' stroke='%23ffffff' fill='none'%3E%3Crect x='90' y='130' width='290' height='390' rx='18' stroke-width='4' transform='rotate(-8 235 325)'/%3E%3Crect x='175' y='105' width='120' height='42' rx='8' stroke-width='4' transform='rotate(-8 235 325)'/%3E%3Cpath d='M145 230 L170 255 L215 205' stroke='%234ade80' stroke-width='6' stroke-linecap='round' transform='rotate(-8 235 325)'/%3E%3Cline x1='235' y1='235' x2='335' y2='235' stroke-width='5' transform='rotate(-8 235 325)'/%3E%3Cpath d='M145 310 L170 335 L215 285' stroke='%234ade80' stroke-width='6' stroke-linecap='round' transform='rotate(-8 235 325)'/%3E%3Cline x1='235' y1='315' x2='335' y2='315' stroke-width='5' transform='rotate(-8 235 325)'/%3E%3Cpath d='M145 390 L170 415 L215 365' stroke='%23facc15' stroke-width='6' stroke-linecap='round' transform='rotate(-8 235 325)'/%3E%3Cline x1='235' y1='395' x2='335' y2='395' stroke-width='5' transform='rotate(-8 235 325)'/%3E%3Cpath d='M1320 140 L1460 190 L1460 315 C1460 405 1395 470 1320 505 C1245 470 1180 405 1180 315 L1180 190 Z' stroke-width='4'/%3E%3Ccircle cx='1310' cy='305' r='62' stroke-width='5'/%3E%3Cline x1='1355' y1='350' x2='1425' y2='420' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M1282 305 L1302 325 L1342 282' stroke='%234ade80' stroke-width='6' stroke-linecap='round'/%3E%3Cpolyline points='440,680 620,620 810,655 1040,560 1280,590 1520,510' stroke='%2393c5fd' stroke-width='3'/%3E%3Ccircle cx='620' cy='620' r='7' fill='%2393c5fd'/%3E%3Ccircle cx='810' cy='655' r='7' fill='%2393c5fd'/%3E%3Ccircle cx='1040' cy='560' r='7' fill='%234ade80'/%3E%3Ccircle cx='1280' cy='590' r='7' fill='%23facc15'/%3E%3C/g%3E%3C/svg%3E");
+      background-color: #2c4c6e;
+      background-image: url('./2.jpg');
       background-size: cover;
-      background-position: center top;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+    /* Fondo 1.jpg (Escudo Control) para el interior del sistema */
+    .control-interno-bg {
+      min-height: calc(100vh - 165px);
+      background-color: #0b2948;
+      background-image: url('./1.jpg');
+      background-size: cover;
+      background-position: center center;
       background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+    /* Paneles y tablas más claros / translúcidos para dejar ver la imagen de fondo */
+    .glass-panel {
+      background-color: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .glass-login {
+      background-color: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
     .cream-input {
-      background-color: #fef9e7;
+      background-color: rgba(254, 249, 231, 0.92);
       border: 1px solid #d6cfa8;
     }
     .cream-input:focus {
@@ -46,13 +67,14 @@
     @media print {
       .no-print { display: none !important; }
       .control-interno-bg { background: #ffffff !important; }
+      .glass-panel { background: #ffffff !important; backdrop-filter: none !important; }
       body { background: #ffffff !important; }
     }
   </style>
 </head>
 <body class="text-slate-800">
 
-  <!-- PANTALLA DE LOGIN -->
+  <!-- PANTALLA DE LOGIN (CON FONDO DE MONTAÑAS 2.jpg) -->
   <div id="loginScreen" class="min-h-screen flex flex-col">
     <div class="mv-top-banner text-white py-5 px-4">
       <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-5">
@@ -84,24 +106,24 @@
       </div>
     </div>
 
-    <div class="control-interno-bg flex-1 flex items-center justify-center p-4">
-      <div class="bg-white/95 backdrop-blur rounded-xl shadow-2xl max-w-sm w-full p-7 space-y-5 border border-slate-200">
+    <div class="login-bg flex-1 flex items-center justify-center p-4">
+      <div class="glass-login rounded-2xl shadow-2xl max-w-sm w-full p-7 space-y-5 border border-white/60">
         <div class="text-center">
           <h2 class="mv-serif text-xl font-bold text-[#04218a]">Sistema de Control Interno</h2>
-          <p class="text-xs text-slate-500 mt-1">Acceso al sistema multiusuario en línea</p>
+          <p class="text-xs text-slate-700 font-medium mt-1">Acceso al sistema multiusuario en línea</p>
         </div>
 
         <div class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Usuario</label>
-            <input type="text" id="loginUser" placeholder="Ej: Luisd" autocomplete="username" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
+            <label class="block text-xs font-bold text-slate-800 mb-1">Usuario</label>
+            <input type="text" id="loginUser" placeholder="Ej: Luisd" autocomplete="username" class="w-full px-3.5 py-2.5 text-sm bg-white/90 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
-            <input type="password" id="loginPass" placeholder="••••••" autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
+            <label class="block text-xs font-bold text-slate-800 mb-1">Contraseña</label>
+            <input type="password" id="loginPass" placeholder="••••••" autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm bg-white/90 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
           </div>
-          <p id="loginError" class="text-xs text-red-600 font-medium hidden bg-red-50 p-2 rounded border border-red-200"></p>
-          <button type="button" id="btnLogin" class="w-full bg-[#04218a] hover:bg-blue-800 text-white font-semibold text-sm py-2.5 rounded-lg shadow transition">
+          <p id="loginError" class="text-xs text-red-700 font-semibold hidden bg-red-100/90 p-2 rounded border border-red-300"></p>
+          <button type="button" id="btnLogin" class="w-full bg-[#04218a] hover:bg-blue-800 text-white font-semibold text-sm py-2.5 rounded-lg shadow-lg transition">
             Ingresar al Sistema
           </button>
         </div>
@@ -109,7 +131,7 @@
     </div>
   </div>
 
-  <!-- APLICACIÓN PRINCIPAL -->
+  <!-- APLICACIÓN PRINCIPAL (CON FONDO DE ESCUDO 1.jpg) -->
   <div id="appContainer" class="hidden min-h-screen flex flex-col">
     <header class="mv-top-banner text-white py-4 px-4">
       <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
@@ -169,37 +191,37 @@
       <!-- MÓDULO 1: CONTROL DE INVENTARIO                           -->
       <!-- ========================================================= -->
       <div id="modulo-inventario" class="max-w-7xl mx-auto space-y-4">
-        <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-white text-center drop-shadow">
+        <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-white text-center drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
           Control de Inventario
         </h2>
 
         <div class="no-print flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-1.5 bg-white/95 p-1 rounded-lg shadow">
+          <div class="flex flex-wrap gap-1.5 glass-panel p-1 rounded-lg shadow border border-white/50">
             <button type="button" onclick="cambiarTab('inventario')" id="tab-inventario" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#0275d8] text-white shadow-sm">
               Inventario General (<span id="kpiItems">0</span>)
             </button>
-            <button type="button" onclick="cambiarTab('auditoria')" id="tab-auditoria" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-200">
+            <button type="button" onclick="cambiarTab('auditoria')" id="tab-auditoria" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-800 hover:bg-white/70">
               Diferencias (<span id="kpiDiferencias">0</span>)
             </button>
-            <button type="button" onclick="cambiarTab('kardex')" id="tab-kardex" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-200">
+            <button type="button" onclick="cambiarTab('kardex')" id="tab-kardex" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-800 hover:bg-white/70">
               Historial de Movimientos
             </button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="descargarPlantilla()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-md shadow transition">
+            <button type="button" onclick="descargarPlantilla()" class="bg-slate-800/90 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2.5 rounded-md shadow transition">
               Plantilla Excel
             </button>
-            <button type="button" onclick="imprimirReporte(false)" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
+            <button type="button" onclick="imprimirReporte(false)" class="bg-[#0275d8]/95 hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
               Imprimir reporte
             </button>
-            <button type="button" onclick="imprimirReporte(true)" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
+            <button type="button" onclick="imprimirReporte(true)" class="bg-[#0275d8]/95 hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
               Imprimir ordenado
             </button>
-            <button type="button" onclick="exportarExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
+            <button type="button" onclick="exportarExcel()" class="bg-[#0275d8]/95 hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
               Exportar Excel
             </button>
-            <button type="button" onclick="abrirModalCarga()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
+            <button type="button" onclick="abrirModalCarga()" class="bg-[#1e7e34]/95 hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
               Cargar inventario
             </button>
           </div>
@@ -208,8 +230,8 @@
         <!-- VISTA 1: INVENTARIO GENERAL -->
         <div id="view-inventario" class="space-y-3">
           <div class="no-print flex flex-col sm:flex-row gap-2">
-            <input type="text" id="buscador" oninput="renderTabla()" placeholder="Buscar por código o producto..." class="flex-1 px-4 py-2.5 text-sm bg-white rounded-md shadow border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
-            <select id="filtroEstado" onchange="renderTabla()" class="px-3 py-2.5 text-sm bg-white rounded-md shadow border border-slate-300">
+            <input type="text" id="buscador" oninput="renderTabla()" placeholder="Buscar por código o producto..." class="flex-1 px-4 py-2.5 text-sm glass-panel rounded-md shadow border border-white/60 focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
+            <select id="filtroEstado" onchange="renderTabla()" class="px-3 py-2.5 text-sm glass-panel rounded-md shadow border border-white/60">
               <option value="TODOS">Todos los productos</option>
               <option value="PENDIENTE">No contados (Pendientes)</option>
               <option value="CONTADO">Ya contados</option>
@@ -217,11 +239,11 @@
             </select>
           </div>
 
-          <div class="bg-white rounded-md shadow-xl overflow-hidden border border-slate-300">
+          <div class="glass-panel rounded-md shadow-2xl overflow-hidden border border-white/60">
             <div class="overflow-x-auto max-h-[62vh]">
               <table class="w-full text-left border-collapse text-sm">
                 <thead class="sticky top-0 z-10">
-                  <tr class="bg-[#0275d8] text-white text-xs font-bold border-b border-blue-700">
+                  <tr class="bg-[#0275d8]/95 text-white text-xs font-bold border-b border-blue-700">
                     <th class="py-3 px-3 border-r border-blue-400/40">Codigo</th>
                     <th class="py-3 px-3 border-r border-blue-400/40">Descripción de Producto</th>
                     <th class="py-3 px-3 border-r border-blue-400/40">UM</th>
@@ -233,7 +255,7 @@
                     <th class="no-print py-3 px-3 text-center">Acción</th>
                   </tr>
                 </thead>
-                <tbody id="tablaInventario" class="divide-y divide-slate-200 bg-white"></tbody>
+                <tbody id="tablaInventario" class="divide-y divide-slate-300/70"></tbody>
               </table>
             </div>
           </div>
@@ -241,17 +263,17 @@
 
         <!-- VISTA 2: DIFERENCIAS / AUDITORÍA -->
         <div id="view-auditoria" class="hidden space-y-3">
-          <div class="no-print flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white/95 p-3.5 rounded-md shadow border border-slate-300">
-            <p class="text-xs text-slate-700">Comparativa automática entre <b>Stock F9</b> y <b>Cantidad Fisica</b> ingresada. Haz clic en el botón verde para igualar el Stock F9 al conteo físico oficial.</p>
+          <div class="no-print flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 glass-panel p-3.5 rounded-md shadow border border-white/60">
+            <p class="text-xs text-slate-800">Comparativa automática entre <b>Stock F9</b> y <b>Cantidad Fisica</b> ingresada. Haz clic en el botón verde para igualar el Stock F9 al conteo físico oficial.</p>
             <button type="button" onclick="aplicarAjustesAuditoria()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow shrink-0">
               Aplicar Ajustes al Stock F9
             </button>
           </div>
-          <div class="bg-white rounded-md shadow-xl overflow-hidden border border-slate-300">
+          <div class="glass-panel rounded-md shadow-2xl overflow-hidden border border-white/60">
             <div class="overflow-x-auto max-h-[60vh]">
               <table class="w-full text-left border-collapse text-sm">
                 <thead class="sticky top-0 z-10">
-                  <tr class="bg-[#0275d8] text-white text-xs font-bold">
+                  <tr class="bg-[#0275d8]/95 text-white text-xs font-bold">
                     <th class="py-3 px-3 border-r border-blue-400/40">Codigo</th>
                     <th class="py-3 px-3 border-r border-blue-400/40">Descripción de Producto</th>
                     <th class="py-3 px-3 border-r border-blue-400/40">UM</th>
@@ -261,7 +283,7 @@
                     <th class="py-3 px-3">Ubicación</th>
                   </tr>
                 </thead>
-                <tbody id="tablaAuditoria" class="divide-y divide-slate-200 bg-white"></tbody>
+                <tbody id="tablaAuditoria" class="divide-y divide-slate-300/70"></tbody>
               </table>
             </div>
           </div>
@@ -269,11 +291,11 @@
 
         <!-- VISTA 3: HISTORIAL DE MOVIMIENTOS -->
         <div id="view-kardex" class="hidden">
-          <div class="bg-white rounded-md shadow-xl overflow-hidden border border-slate-300">
+          <div class="glass-panel rounded-md shadow-2xl overflow-hidden border border-white/60">
             <div class="overflow-x-auto max-h-[62vh]">
               <table class="w-full text-left border-collapse text-sm">
                 <thead class="sticky top-0 z-10">
-                  <tr class="bg-[#0275d8] text-white text-xs font-bold">
+                  <tr class="bg-[#0275d8]/95 text-white text-xs font-bold">
                     <th class="py-3 px-3 border-r border-blue-400/40">Fecha / Hora</th>
                     <th class="py-3 px-3 border-r border-blue-400/40">Tipo</th>
                     <th class="py-3 px-3 border-r border-blue-400/40">Codigo</th>
@@ -284,7 +306,7 @@
                     <th class="py-3 px-3">Responsable</th>
                   </tr>
                 </thead>
-                <tbody id="tablaKardex" class="divide-y divide-slate-200 bg-white"></tbody>
+                <tbody id="tablaKardex" class="divide-y divide-slate-300/70"></tbody>
               </table>
             </div>
           </div>
@@ -296,19 +318,19 @@
       <!-- ========================================================= -->
       <div id="modulo-remisiones" class="hidden max-w-7xl mx-auto space-y-4">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-white drop-shadow">
+          <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
             Control de Remisiones - <span id="tituloSectorRem" class="text-amber-200">Logística</span>
           </h2>
 
           <!-- PLANILLAS INDEPENDIENTES POR SECTOR -->
-          <div class="no-print flex flex-wrap gap-1.5 bg-white/95 p-1.5 rounded-lg shadow-lg">
+          <div class="no-print flex flex-wrap gap-1.5 glass-panel p-1.5 rounded-lg shadow-lg border border-white/60">
             <button type="button" onclick="cambiarSectorRem('LOGISTICA')" id="sec-LOGISTICA" class="px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow">
               🚚 Logística
             </button>
-            <button type="button" onclick="cambiarSectorRem('MANTENIMIENTO')" id="sec-MANTENIMIENTO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-200">
+            <button type="button" onclick="cambiarSectorRem('MANTENIMIENTO')" id="sec-MANTENIMIENTO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-800 hover:bg-white/70">
               🔧 Mantenimiento
             </button>
-            <button type="button" onclick="cambiarSectorRem('DEPOSITO')" id="sec-DEPOSITO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-200">
+            <button type="button" onclick="cambiarSectorRem('DEPOSITO')" id="sec-DEPOSITO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-800 hover:bg-white/70">
               🏭 Depósito
             </button>
           </div>
@@ -316,84 +338,84 @@
 
         <!-- INDICADORES DIARIOS, MENSUALES Y DE DEVOLUCIÓN DE FIRMA -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white/95 rounded-lg p-3.5 shadow border-l-4 border-[#0275d8]">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Remisiones de Hoy</p>
+          <div class="glass-panel rounded-lg p-3.5 shadow border-l-4 border-[#0275d8]">
+            <p class="text-[11px] font-semibold text-slate-600 uppercase">Remisiones de Hoy</p>
             <p id="kpiRemHoy" class="text-2xl font-bold text-[#04218a] mt-0.5">0</p>
           </div>
-          <div class="bg-white/95 rounded-lg p-3.5 shadow border-l-4 border-indigo-600">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total del Mes Seleccionado</p>
+          <div class="glass-panel rounded-lg p-3.5 shadow border-l-4 border-indigo-600">
+            <p class="text-[11px] font-semibold text-slate-600 uppercase">Total del Mes Seleccionado</p>
             <p id="kpiRemMes" class="text-2xl font-bold text-indigo-900 mt-0.5">0</p>
           </div>
-          <div class="bg-white/95 rounded-lg p-3.5 shadow border-l-4 border-amber-500">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Pendientes de Firma</p>
+          <div class="glass-panel rounded-lg p-3.5 shadow border-l-4 border-amber-500">
+            <p class="text-[11px] font-semibold text-slate-600 uppercase">Pendientes de Firma</p>
             <p id="kpiRemPendientes" class="text-2xl font-bold text-amber-600 mt-0.5">0</p>
           </div>
-          <div class="bg-white/95 rounded-lg p-3.5 shadow border-l-4 border-emerald-600">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Devueltas Firmadas</p>
+          <div class="glass-panel rounded-lg p-3.5 shadow border-l-4 border-emerald-600">
+            <p class="text-[11px] font-semibold text-slate-600 uppercase">Devueltas Firmadas</p>
             <p id="kpiRemFirmadas" class="text-2xl font-bold text-emerald-700 mt-0.5">0</p>
           </div>
         </div>
 
         <!-- BARRA DE FILTRO MENSUAL Y ACCIONES -->
-        <div class="no-print bg-white/95 p-3 rounded-lg shadow flex flex-wrap items-center justify-between gap-3">
+        <div class="no-print glass-panel p-3 rounded-lg shadow flex flex-wrap items-center justify-between gap-3 border border-white/60">
           <div class="flex flex-wrap items-center gap-2">
-            <label class="text-xs font-bold text-slate-700">Mes de archivo:</label>
-            <input type="month" id="filtroMesRem" onchange="renderTablaRemisiones()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white">
-            <button type="button" onclick="verTodosLosMesesRem()" class="px-2.5 py-1.5 text-xs font-medium bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-md">
+            <label class="text-xs font-bold text-slate-800">Mes de archivo:</label>
+            <input type="month" id="filtroMesRem" onchange="renderTablaRemisiones()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white/90">
+            <button type="button" onclick="verTodosLosMesesRem()" class="px-2.5 py-1.5 text-xs font-medium bg-slate-200/90 hover:bg-slate-300 text-slate-800 rounded-md">
               Ver todo el historial
             </button>
-            <button type="button" onclick="limpiarFiltrosRem()" class="px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:underline">
+            <button type="button" onclick="limpiarFiltrosRem()" class="px-2.5 py-1.5 text-xs font-semibold text-blue-800 hover:underline">
               Limpiar filtros de columna
             </button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="abrirModalImportarRem()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
+            <button type="button" onclick="abrirModalImportarRem()" class="bg-slate-800/90 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
               Importar Excel
             </button>
-            <button type="button" onclick="exportarRemisionesExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
+            <button type="button" onclick="exportarRemisionesExcel()" class="bg-[#0275d8]/95 hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
               Exportar Mes a Excel
             </button>
-            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
+            <button type="button" onclick="window.print()" class="bg-[#0275d8]/95 hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
               Imprimir Planilla
             </button>
           </div>
         </div>
 
         <!-- FORMULARIO RÁPIDO PARA CARGAR NUEVA REMISIÓN -->
-        <div class="no-print bg-[#fef3e2] border border-amber-300 rounded-lg p-3.5 shadow-md">
+        <div class="no-print bg-[#fef3e2]/90 backdrop-blur-md border border-amber-300 rounded-lg p-3.5 shadow-md">
           <p class="text-xs font-bold text-[#04218a] mb-2 uppercase tracking-wide">➕ Registrar Nueva Remisión en <span id="lblSectorForm">Logística</span></p>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">ITEM</label>
-              <input type="number" id="remItem" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded">
+              <label class="block text-[11px] font-bold text-slate-800 mb-1">ITEM</label>
+              <input type="number" id="remItem" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white/95 border border-slate-300 rounded">
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Nº REMISION *</label>
-              <input type="text" id="remNro" placeholder="Ej: 17028" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+              <label class="block text-[11px] font-bold text-slate-800 mb-1">Nº REMISION *</label>
+              <input type="text" id="remNro" placeholder="Ej: 17028" class="w-full px-2.5 py-1.5 text-xs bg-white/95 border border-slate-300 rounded">
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Nº REG.</label>
-              <input type="text" id="remReg" placeholder="Ej: 1062745" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+              <label class="block text-[11px] font-bold text-slate-800 mb-1">Nº REG.</label>
+              <input type="text" id="remReg" placeholder="Ej: 1062745" class="w-full px-2.5 py-1.5 text-xs bg-white/95 border border-slate-300 rounded">
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">FECHA *</label>
-              <input type="date" id="remFecha" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+              <label class="block text-[11px] font-bold text-slate-800 mb-1">FECHA *</label>
+              <input type="date" id="remFecha" class="w-full px-2.5 py-1.5 text-xs bg-white/95 border border-slate-300 rounded">
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">CANT. REM. ARCH.</label>
-              <input type="number" id="remCantArch" value="2" min="0" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+              <label class="block text-[11px] font-bold text-slate-800 mb-1">CANT. REM. ARCH.</label>
+              <input type="number" id="remCantArch" value="2" min="0" class="w-full px-2.5 py-1.5 text-xs bg-white/95 border border-slate-300 rounded">
             </div>
             <div class="col-span-2 sm:col-span-1">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">ESTADO INICIAL</label>
-              <select id="remFirmadaInit" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+              <label class="block text-[11px] font-bold text-slate-800 mb-1">ESTADO INICIAL</label>
+              <select id="remFirmadaInit" class="w-full px-2 py-1.5 text-xs bg-white/95 border border-slate-300 rounded">
                 <option value="false">⏳ Pendiente firma</option>
                 <option value="true">✅ Ya firmada</option>
               </select>
             </div>
             <div class="col-span-2 sm:col-span-5">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">OBSERVACIÓN / QUIÉN RETIRA LA REMISIÓN *</label>
-              <input type="text" id="remObs" placeholder="Ej: ARSENIO MAIDANA, CHOFER LOG." class="w-full px-2.5 py-1.5 text-xs uppercase bg-white border border-slate-300 rounded">
+              <label class="block text-[11px] font-bold text-slate-800 mb-1">OBSERVACIÓN / QUIÉN RETIRA LA REMISIÓN *</label>
+              <input type="text" id="remObs" placeholder="Ej: ARSENIO MAIDANA, CHOFER LOG." class="w-full px-2.5 py-1.5 text-xs uppercase bg-white/95 border border-slate-300 rounded">
             </div>
             <div class="col-span-2 sm:col-span-1">
               <button type="button" onclick="agregarRemision()" class="w-full bg-[#1e7e34] hover:bg-[#155724] text-white font-bold text-xs py-2 px-3 rounded shadow transition">
@@ -404,11 +426,11 @@
         </div>
 
         <!-- TABLA DE REMISIONES CON FILTROS EN CADA COLUMNA -->
-        <div class="bg-white rounded-md shadow-xl overflow-hidden border border-slate-300">
+        <div class="glass-panel rounded-md shadow-2xl overflow-hidden border border-white/60">
           <div class="overflow-x-auto max-h-[58vh]">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead class="sticky top-0 z-10">
-                <tr class="bg-[#f8d7be] text-slate-900 text-xs font-bold border-b border-amber-300">
+                <tr class="bg-[#f8d7be]/95 text-slate-900 text-xs font-bold border-b border-amber-300">
                   <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70 w-16">ITEM</th>
                   <th class="py-2.5 px-3 text-center border-r border-amber-300/70">Nº REMISION</th>
                   <th class="py-2.5 px-3 text-center border-r border-amber-300/70">Nº REG.</th>
@@ -419,7 +441,7 @@
                   <th class="no-print py-2.5 px-2 text-center w-14">Borrar</th>
                 </tr>
                 <!-- FILA DE FILTROS TIPO EXCEL -->
-                <tr class="no-print bg-slate-100 border-b border-slate-300">
+                <tr class="no-print bg-slate-100/95 border-b border-slate-300">
                   <th class="p-1 border-r border-slate-200">
                     <input type="text" id="fRemItem" oninput="renderTablaRemisiones()" placeholder="Filtrar..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
                   </th>
@@ -448,7 +470,7 @@
                   <th class="p-1"></th>
                 </tr>
               </thead>
-              <tbody id="tablaRemisiones" class="divide-y divide-slate-200 bg-white"></tbody>
+              <tbody id="tablaRemisiones" class="divide-y divide-slate-300/70"></tbody>
             </table>
           </div>
         </div>
@@ -559,7 +581,6 @@
     const inputUser = document.getElementById("loginUser");
     const inputPass = document.getElementById("loginPass");
 
-    // Inicializar fechas por defecto (hoy y mes actual)
     const hoyISO = new Date().toISOString().slice(0, 10);
     document.getElementById("remFecha").value = hoyISO;
     document.getElementById("filtroMesRem").value = hoyISO.slice(0, 7);
@@ -610,7 +631,6 @@
       iniciarSesionUI(sesionGuardada);
     }
 
-    // CAMBIO ENTRE MÓDULOS PRINCIPALES (INVENTARIO VS REMISIONES)
     window.cambiarModulo = (mod) => {
       document.getElementById("modulo-inventario").classList.toggle("hidden", mod !== "inventario");
       document.getElementById("modulo-remisiones").classList.toggle("hidden", mod !== "remisiones");
@@ -704,7 +724,7 @@
       ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].forEach(s => {
         document.getElementById("sec-" + s).className = s === sector
           ? "px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow"
-          : "px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-200";
+          : "px-4 py-2 rounded-md text-xs font-bold text-slate-800 hover:bg-white/70";
       });
 
       actualizarSiguienteItemRem();
@@ -793,12 +813,11 @@
     };
 
     window.renderTablaRemisiones = () => {
-      const mesFiltro = document.getElementById("filtroMesRem").value; // YYYY-MM o ""
+      const mesFiltro = document.getElementById("filtroMesRem").value;
       const hoy = new Date().toISOString().slice(0, 10);
 
       const delSector = remisiones.filter(r => r.sector === sectorRemActual);
 
-      // KPIs del sector
       const cantHoy = delSector.filter(r => r.fecha === hoy).length;
       const delMes = mesFiltro ? delSector.filter(r => String(r.fecha || "").startsWith(mesFiltro)) : delSector;
       const pendientes = delMes.filter(r => !r.devuelta_firmada).length;
@@ -809,7 +828,6 @@
       document.getElementById("kpiRemPendientes").textContent = pendientes;
       document.getElementById("kpiRemFirmadas").textContent = firmadas;
 
-      // Filtros individuales por columna
       const fItem = document.getElementById("fRemItem").value.trim().toLowerCase();
       const fNro = document.getElementById("fRemNro").value.trim().toLowerCase();
       const fReg = document.getElementById("fRemReg").value.trim().toLowerCase();
@@ -833,24 +851,24 @@
 
       const tbody = document.getElementById("tablaRemisiones");
       if (filtrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-xs text-slate-400">No hay remisiones registradas para los filtros seleccionados en ${NOMBRES_SECTOR[sectorRemActual]}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-xs text-slate-600">No hay remisiones registradas para los filtros seleccionados en ${NOMBRES_SECTOR[sectorRemActual]}.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtrados.map(r => {
         const badgeFirma = r.devuelta_firmada
-          ? `<button type="button" onclick="alternarFirmaRem(${r.id}, true)" title="Confirmado por ${r.confirmado_por || '-'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition">✅ Devuelta (${r.confirmado_por || 'OK'})</button>`
-          : `<button type="button" onclick="alternarFirmaRem(${r.id}, false)" title="Clic para marcar como devuelta firmada" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">⏳ Pendiente firma</button>`;
+          ? `<button type="button" onclick="alternarFirmaRem(${r.id}, true)" title="Confirmado por ${r.confirmado_por || '-'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100/95 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition">✅ Devuelta (${r.confirmado_por || 'OK'})</button>`
+          : `<button type="button" onclick="alternarFirmaRem(${r.id}, false)" title="Clic para marcar como devuelta firmada" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100/95 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">⏳ Pendiente firma</button>`;
 
         return `
-          <tr class="hover:bg-amber-50/40 ${!r.devuelta_firmada ? 'bg-amber-50/20' : ''}">
-            <td class="py-2 px-2.5 text-center font-mono font-bold text-slate-700 border-r border-slate-200">${r.item || "-"}</td>
-            <td class="py-2 px-3 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">${r.nro_remision}</td>
-            <td class="py-2 px-3 text-center font-mono text-slate-700 border-r border-slate-200">${r.nro_reg || "-"}</td>
-            <td class="py-2 px-3 text-center text-slate-700 border-r border-slate-200">${formatearFechaPY(r.fecha)}</td>
-            <td class="py-2 px-2.5 text-center font-semibold border-r border-slate-200">${r.cant_arch ?? 0}</td>
-            <td class="py-2 px-3 font-medium text-slate-800 border-r border-slate-200">${r.observacion || "-"}</td>
-            <td class="py-2 px-3 text-center border-r border-slate-200">${badgeFirma}</td>
+          <tr class="hover:bg-white/70 ${!r.devuelta_firmada ? 'bg-amber-50/35' : ''}">
+            <td class="py-2 px-2.5 text-center font-mono font-bold text-slate-800 border-r border-slate-300/60">${r.item || "-"}</td>
+            <td class="py-2 px-3 text-center font-mono font-bold text-[#04218a] border-r border-slate-300/60">${r.nro_remision}</td>
+            <td class="py-2 px-3 text-center font-mono text-slate-800 border-r border-slate-300/60">${r.nro_reg || "-"}</td>
+            <td class="py-2 px-3 text-center text-slate-800 border-r border-slate-300/60">${formatearFechaPY(r.fecha)}</td>
+            <td class="py-2 px-2.5 text-center font-semibold border-r border-slate-300/60">${r.cant_arch ?? 0}</td>
+            <td class="py-2 px-3 font-medium text-slate-900 border-r border-slate-300/60">${r.observacion || "-"}</td>
+            <td class="py-2 px-3 text-center border-r border-slate-300/60">${badgeFirma}</td>
             <td class="no-print py-2 px-2 text-center">
               <button type="button" onclick="eliminarRemision(${r.id}, '${r.nro_remision}')" class="text-red-600 hover:text-red-800 font-bold text-xs px-2 py-0.5 rounded hover:bg-red-50">✕</button>
             </td>
@@ -1009,32 +1027,32 @@
         const valFisica = tieneFisico ? i.cantidadFisica : "";
         const diff = tieneFisico ? (Number(i.cantidadFisica) - Number(i.stockF9 || 0)) : null;
 
-        let diffHtml = `<span class="text-slate-400">-</span>`;
+        let diffHtml = `<span class="text-slate-500">-</span>`;
         let diffClass = "";
         if (diff !== null) {
           if (diff !== 0) {
-            diffClass = "bg-[#fef08a] text-slate-900 font-bold";
+            diffClass = "bg-[#fef08a]/95 text-slate-900 font-bold";
             diffHtml = diff > 0 ? `+${fmtNum(diff)}` : fmtNum(diff);
           } else {
-            diffClass = "bg-emerald-50 text-emerald-700 font-semibold";
+            diffClass = "bg-emerald-100/85 text-emerald-800 font-semibold";
             diffHtml = "0,00";
           }
         }
 
         return `
-          <tr class="hover:bg-blue-50/50">
-            <td class="py-2 px-3 font-mono font-semibold text-xs border-r border-slate-200">${i.codigo}</td>
-            <td class="py-2 px-3 font-medium border-r border-slate-200">${i.descripcion}</td>
-            <td class="py-2 px-3 text-slate-700 border-r border-slate-200">${i.um || "Unid"}</td>
-            <td class="py-2 px-3 text-right border-r border-slate-200">${fmtNum(i.unidades)}</td>
-            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.stockF9)}</td>
-            <td class="py-2 px-3 text-right border-r border-slate-200 ${diffClass}">${diffHtml}</td>
-            <td class="py-1.5 px-3 text-center border-r border-slate-200">
+          <tr class="hover:bg-white/75">
+            <td class="py-2 px-3 font-mono font-semibold text-xs border-r border-slate-300/60">${i.codigo}</td>
+            <td class="py-2 px-3 font-medium text-slate-900 border-r border-slate-300/60">${i.descripcion}</td>
+            <td class="py-2 px-3 text-slate-800 border-r border-slate-300/60">${i.um || "Unid"}</td>
+            <td class="py-2 px-3 text-right border-r border-slate-300/60">${fmtNum(i.unidades)}</td>
+            <td class="py-2 px-3 text-right font-semibold border-r border-slate-300/60">${fmtNum(i.stockF9)}</td>
+            <td class="py-2 px-3 text-right border-r border-slate-300/60 ${diffClass}">${diffHtml}</td>
+            <td class="py-1.5 px-3 text-center border-r border-slate-300/60">
               <input type="number" step="any" value="${valFisica}" placeholder="0.00"
                 onchange="guardarCampoDirecto('${i.codigo}', 'cantidadFisica', this.value)"
                 class="cream-input w-28 px-2 py-1 text-right rounded text-sm">
             </td>
-            <td class="py-1.5 px-3 border-r border-slate-200">
+            <td class="py-1.5 px-3 border-r border-slate-300/60">
               <input type="text" value="${i.ubicacion || ""}" placeholder=""
                 onchange="guardarCampoDirecto('${i.codigo}', 'ubicacion', this.value)"
                 class="cream-input w-36 px-2 py-1 rounded text-sm">
@@ -1054,18 +1072,18 @@
 
       tbody.innerHTML = contados.map(i => {
         const diff = Number(i.cantidadFisica) - Number(i.stockF9 || 0);
-        const diffBg = diff !== 0 ? "bg-[#fef08a] text-slate-900" : "bg-emerald-50 text-emerald-700";
+        const diffBg = diff !== 0 ? "bg-[#fef08a]/95 text-slate-900" : "bg-emerald-100/85 text-emerald-800";
         return `
-          <tr>
-            <td class="py-2 px-3 font-mono text-xs border-r border-slate-200">${i.codigo}</td>
-            <td class="py-2 px-3 border-r border-slate-200">${i.descripcion}</td>
-            <td class="py-2 px-3 border-r border-slate-200">${i.um || "Unid"}</td>
-            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.stockF9)}</td>
-            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.cantidadFisica)}</td>
-            <td class="py-2 px-3 text-right font-bold border-r border-slate-200 ${diffBg}">
+          <tr class="hover:bg-white/75">
+            <td class="py-2 px-3 font-mono text-xs border-r border-slate-300/60">${i.codigo}</td>
+            <td class="py-2 px-3 border-r border-slate-300/60">${i.descripcion}</td>
+            <td class="py-2 px-3 border-r border-slate-300/60">${i.um || "Unid"}</td>
+            <td class="py-2 px-3 text-right font-semibold border-r border-slate-300/60">${fmtNum(i.stockF9)}</td>
+            <td class="py-2 px-3 text-right font-semibold border-r border-slate-300/60">${fmtNum(i.cantidadFisica)}</td>
+            <td class="py-2 px-3 text-right font-bold border-r border-slate-300/60 ${diffBg}">
               ${diff > 0 ? '+' + fmtNum(diff) : fmtNum(diff)}
             </td>
-            <td class="py-2 px-3 text-slate-600">${i.ubicacion || "-"}</td>
+            <td class="py-2 px-3 text-slate-700">${i.ubicacion || "-"}</td>
           </tr>`;
       }).join("");
     };
@@ -1117,14 +1135,14 @@
     function renderKardex() {
       const tbody = document.getElementById("tablaKardex");
       tbody.innerHTML = movimientos.map(m => `
-        <tr class="hover:bg-slate-50 text-xs">
-          <td class="py-2 px-3 text-slate-500 border-r border-slate-200">${m.fecha}</td>
-          <td class="py-2 px-3 font-semibold border-r border-slate-200">${m.tipo}</td>
-          <td class="py-2 px-3 font-mono border-r border-slate-200">${m.codigo}</td>
-          <td class="py-2 px-3 border-r border-slate-200">${m.descripcion}</td>
-          <td class="py-2 px-3 text-right font-bold border-r border-slate-200">${m.cantidad > 0 ? '+' + fmtNum(m.cantidad) : fmtNum(m.cantidad)}</td>
-          <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(m.saldo)}</td>
-          <td class="py-2 px-3 border-r border-slate-200">${m.motivo || "-"}</td>
+        <tr class="hover:bg-white/75 text-xs">
+          <td class="py-2 px-3 text-slate-600 border-r border-slate-300/60">${m.fecha}</td>
+          <td class="py-2 px-3 font-semibold border-r border-slate-300/60">${m.tipo}</td>
+          <td class="py-2 px-3 font-mono border-r border-slate-300/60">${m.codigo}</td>
+          <td class="py-2 px-3 border-r border-slate-300/60">${m.descripcion}</td>
+          <td class="py-2 px-3 text-right font-bold border-r border-slate-300/60">${m.cantidad > 0 ? '+' + fmtNum(m.cantidad) : fmtNum(m.cantidad)}</td>
+          <td class="py-2 px-3 text-right font-semibold border-r border-slate-300/60">${fmtNum(m.saldo)}</td>
+          <td class="py-2 px-3 border-r border-slate-300/60">${m.motivo || "-"}</td>
           <td class="py-2 px-3 font-medium text-[#04218a]">${m.responsable || "-"}</td>
         </tr>
       `).join("");
@@ -1136,7 +1154,7 @@
         const btn = document.getElementById("tab-" + t);
         btn.className = t === tab
           ? "px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#0275d8] text-white shadow-sm"
-          : "px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-200";
+          : "px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-800 hover:bg-white/70";
       });
     };
 
