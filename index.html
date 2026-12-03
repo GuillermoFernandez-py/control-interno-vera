@@ -7,57 +7,18 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      margin: 0;
-      min-height: 100vh;
-      background-color: #dbe4f0;
-    }
-    .mv-top-banner {
-      background: linear-gradient(90deg, rgba(4, 30, 120, 0.96) 0%, rgba(6, 41, 156, 0.96) 55%, rgba(4, 30, 120, 0.96) 100%);
-      border-top: 3px solid #16a34a;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30);
-    }
-    .mv-serif {
-      font-family: Georgia, 'Times New Roman', serif;
-    }
-    .login-bg {
-      min-height: calc(100vh - 118px);
-      background-color: #2c4c6e;
-      background-image: url('./2.jpg');
-      background-size: cover;
-      background-position: center center;
-      background-repeat: no-repeat;
-    }
-    .control-interno-bg {
-      min-height: calc(100vh - 165px);
-      background-color: #dbe4f0;
-      background-image:
-        radial-gradient(at 15% 15%, rgba(255, 255, 255, 0.78) 0px, transparent 55%),
-        radial-gradient(at 85% 85%, rgba(186, 204, 228, 0.78) 0px, transparent 55%),
-        linear-gradient(135deg, #e6edf5 0%, #cfdbe9 50%, #bdcde0 100%);
-    }
-    .glass-panel {
-      background-color: #ffffff;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
-    }
-    .glass-login {
-      background-color: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-    .cream-input {
-      background-color: #fef9e7;
-      border: 1px solid #d6cfa8;
-    }
-    .cream-input:focus {
-      background-color: #ffffff;
-      border-color: #0275d8;
-      outline: none;
-      box-shadow: 0 0 0 2px rgba(2, 117, 216, 0.25);
-    }
+    body { font-family: 'Inter', sans-serif; margin: 0; min-height: 100vh; background-color: #dbe4f0; }
+    .mv-top-banner { background: linear-gradient(90deg, rgba(4, 30, 120, 0.96) 0%, rgba(6, 41, 156, 0.96) 55%, rgba(4, 30, 120, 0.96) 100%); border-top: 3px solid #16a34a; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30); }
+    .mv-serif { font-family: Georgia, 'Times New Roman', serif; }
+    .login-bg { min-height: calc(100vh - 118px); background-color: #2c4c6e; background-image: url('./2.jpg'); background-size: cover; background-position: center center; background-repeat: no-repeat; }
+    .control-interno-bg { min-height: calc(100vh - 165px); background-color: #dbe4f0; background-image: radial-gradient(at 15% 15%, rgba(255, 255, 255, 0.78) 0px, transparent 55%), radial-gradient(at 85% 85%, rgba(186, 204, 228, 0.78) 0px, transparent 55%), linear-gradient(135deg, #e6edf5 0%, #cfdbe9 50%, #bdcde0 100%); }
+    .glass-panel { background-color: #ffffff; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08); }
+    .glass-login { background-color: rgba(255, 255, 255, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .cream-input { background-color: #fef9e7; border: 1px solid #d6cfa8; }
+    .cream-input:focus { background-color: #ffffff; border-color: #0275d8; outline: none; box-shadow: 0 0 0 2px rgba(2, 117, 216, 0.25); }
     @media print {
       .no-print { display: none !important; }
       .control-interno-bg { background: #ffffff !important; }
@@ -106,7 +67,6 @@
           <h2 class="mv-serif text-xl font-bold text-[#04218a]">Sistema de Control Interno</h2>
           <p class="text-xs text-slate-700 font-medium mt-1">Ingrese con su usuario y contraseña asignada</p>
         </div>
-
         <div class="space-y-4">
           <div>
             <label class="block text-xs font-bold text-slate-800 mb-1">Usuario</label>
@@ -158,75 +118,39 @@
         </div>
 
         <div class="no-print flex flex-wrap items-center justify-center gap-2">
-          <span id="syncStatus" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40">
-            ● Conectando...
-          </span>
+          <span id="syncStatus" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40">● Conectando...</span>
           <span id="usuarioActivoBadge" class="text-xs bg-white/15 px-3 py-1.5 rounded-lg border border-white/25 font-medium"></span>
-          <button type="button" id="btnRespaldoTotal" onclick="descargarBackupCompleto()" title="Descarga un Excel consolidado con todos los módulos del departamento" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">
-            💾 Respaldo Total
-          </button>
-          <button type="button" onclick="cerrarSesion()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">
-            Salir
-          </button>
+          <button type="button" id="btnRespaldoTotal" onclick="descargarBackupCompleto()" title="Descarga un Excel consolidado con todos los módulos del departamento" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">💾 Respaldo Total</button>
+          <button type="button" onclick="cerrarSesion()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">Salir</button>
         </div>
       </div>
 
-      <!-- SELECTOR DE MÓDULOS PRINCIPALES -->
       <div id="barraModulosPrincipales" class="no-print max-w-7xl mx-auto mt-4 pt-3 border-t border-white/15 flex flex-wrap justify-center sm:justify-start gap-2">
-        <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition">
-          📦 Control de Inventario
-        </button>
-        <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">
-          📋 Control de Remisiones (Logística / Mant. / Depósito)
-        </button>
-        <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">
-          ⛽ Consumo de Combustible
-        </button>
-        <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">
-          📊 Resumen Gerencial
-        </button>
+        <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition">📦 Control de Inventario</button>
+        <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">📋 Control de Remisiones (Logística / Mant. / Depósito)</button>
+        <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">⛽ Consumo de Combustible</button>
+        <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">📊 Resumen Gerencial</button>
       </div>
     </header>
 
     <main class="control-interno-bg flex-1 px-4 py-6">
 
-      <!-- ========================================================= -->
-      <!-- MÓDULO 1: CONTROL DE INVENTARIO                           -->
-      <!-- ========================================================= -->
+      <!-- MÓDULO 1: CONTROL DE INVENTARIO -->
       <div id="modulo-inventario" class="max-w-7xl mx-auto space-y-4">
-        <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-[#04218a] text-center">
-          Control de Inventario
-        </h2>
+        <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-[#04218a] text-center">Control de Inventario</h2>
 
         <div class="no-print flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-1.5 glass-panel p-1 rounded-lg border border-slate-300/80">
-            <button type="button" onclick="cambiarTab('inventario')" id="tab-inventario" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#0275d8] text-white shadow-sm">
-              Inventario General (<span id="kpiItems">0</span>)
-            </button>
-            <button type="button" onclick="cambiarTab('auditoria')" id="tab-auditoria" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100">
-              Diferencias (<span id="kpiDiferencias">0</span>)
-            </button>
-            <button type="button" onclick="cambiarTab('kardex')" id="tab-kardex" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100">
-              Historial de Movimientos / Auditoría
-            </button>
+            <button type="button" onclick="cambiarTab('inventario')" id="tab-inventario" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#0275d8] text-white shadow-sm">Inventario General (<span id="kpiItems">0</span>)</button>
+            <button type="button" onclick="cambiarTab('auditoria')" id="tab-auditoria" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100">Diferencias (<span id="kpiDiferencias">0</span>)</button>
+            <button type="button" onclick="cambiarTab('kardex')" id="tab-kardex" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100">Historial de Movimientos / Auditoría</button>
           </div>
-
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="descargarPlantilla()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-md shadow transition">
-              Plantilla Excel
-            </button>
-            <button type="button" onclick="imprimirReporte(false)" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
-              Imprimir reporte
-            </button>
-            <button type="button" onclick="imprimirReporte(true)" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
-              Imprimir ordenado
-            </button>
-            <button type="button" onclick="exportarExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
-              Exportar Excel
-            </button>
-            <button type="button" onclick="abrirModalCarga()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">
-              Cargar inventario
-            </button>
+            <button type="button" onclick="descargarPlantilla()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-md shadow transition">Plantilla Excel</button>
+            <button type="button" onclick="imprimirReporte(false)" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">Imprimir reporte</button>
+            <button type="button" onclick="imprimirReporte(true)" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">Imprimir ordenado</button>
+            <button type="button" onclick="exportarExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">Exportar Excel</button>
+            <button type="button" onclick="abrirModalCarga()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">Cargar inventario</button>
           </div>
         </div>
 
@@ -240,7 +164,6 @@
               <option value="DIFERENCIA">Con Diferencia (Físico ≠ F9)</option>
             </select>
           </div>
-
           <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
             <div class="overflow-x-auto max-h-[62vh]">
               <table class="w-full text-left border-collapse text-sm">
@@ -266,9 +189,7 @@
         <div id="view-auditoria" class="hidden space-y-3">
           <div class="no-print flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 glass-panel p-3.5 rounded-md border border-slate-300">
             <p class="text-xs text-slate-700">Comparativa automática entre <b>Stock F9</b> y <b>Cantidad Fisica</b> ingresada. <span class="text-[#04218a] font-semibold">(Solo el Administrador Guillermo puede aplicar el ajuste masivo al Stock F9).</span></p>
-            <button type="button" id="btnAplicarAjustes" onclick="aplicarAjustesAuditoria()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow shrink-0">
-              🔒 Aplicar Ajustes al Stock F9
-            </button>
+            <button type="button" id="btnAplicarAjustes" onclick="aplicarAjustesAuditoria()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow shrink-0">🔒 Aplicar Ajustes al Stock F9</button>
           </div>
           <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
             <div class="overflow-x-auto max-h-[60vh]">
@@ -313,25 +234,16 @@
         </div>
       </div>
 
-      <!-- ========================================================= -->
-      <!-- MÓDULO 2: CONTROL DE REMISIONES POR SECTOR                -->
-      <!-- ========================================================= -->
+      <!-- MÓDULO 2: CONTROL DE REMISIONES -->
       <div id="modulo-remisiones" class="hidden max-w-7xl mx-auto space-y-4">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
           <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-[#04218a]">
             Control de Remisiones - <span id="tituloSectorRem" class="text-[#0275d8]">Logística</span>
           </h2>
-
           <div id="selectorSectoresRem" class="no-print flex flex-wrap gap-1.5 glass-panel p-1.5 rounded-lg border border-slate-300">
-            <button type="button" onclick="cambiarSectorRem('LOGISTICA')" id="sec-LOGISTICA" class="px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow">
-              🚚 Logística
-            </button>
-            <button type="button" onclick="cambiarSectorRem('MANTENIMIENTO')" id="sec-MANTENIMIENTO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">
-              🔧 Mantenimiento
-            </button>
-            <button type="button" onclick="cambiarSectorRem('DEPOSITO')" id="sec-DEPOSITO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">
-              🏭 Depósito
-            </button>
+            <button type="button" onclick="cambiarSectorRem('LOGISTICA')" id="sec-LOGISTICA" class="px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow">🚚 Logística</button>
+            <button type="button" onclick="cambiarSectorRem('MANTENIMIENTO')" id="sec-MANTENIMIENTO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">🔧 Mantenimiento</button>
+            <button type="button" onclick="cambiarSectorRem('DEPOSITO')" id="sec-DEPOSITO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">🏭 Depósito</button>
           </div>
         </div>
 
@@ -366,24 +278,15 @@
           <div class="flex flex-wrap items-center gap-2">
             <label class="text-xs font-bold text-slate-700">Mes de archivo:</label>
             <input type="month" id="filtroMesRem" onchange="renderTablaRemisiones()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white">
-            <button type="button" onclick="verTodosLosMesesRem()" class="px-2.5 py-1.5 text-xs font-medium bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">
-              Ver todo el historial
-            </button>
-            <button type="button" onclick="limpiarFiltrosRem()" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:underline">
-              Limpiar filtros de columna
-            </button>
+            <button type="button" onclick="verTodosLosMesesRem()" class="px-2.5 py-1.5 text-xs font-medium bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Ver todo el historial</button>
+            <button type="button" onclick="limpiarFiltrosRem()" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:underline">Limpiar filtros de columna</button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="abrirModalImportarRem()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
-              Importar Excel
-            </button>
-            <button type="button" onclick="exportarRemisionesExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
-              Exportar Mes a Excel
-            </button>
-            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
-              Imprimir Planilla
-            </button>
+            <button type="button" onclick="abrirModalImportarPdfRem()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">📄 Importar PDFs (Lote)</button>
+            <button type="button" onclick="abrirModalImportarRem()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Importar Excel</button>
+            <button type="button" onclick="exportarRemisionesExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Exportar Mes a Excel</button>
+            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Imprimir Planilla</button>
           </div>
         </div>
 
@@ -422,9 +325,7 @@
               <input type="text" id="remObs" placeholder="Ej: ARSENIO MAIDANA, CHOFER LOG." class="w-full px-2.5 py-1.5 text-xs uppercase bg-white border border-slate-300 rounded">
             </div>
             <div class="col-span-2 sm:col-span-1">
-              <button type="button" onclick="agregarRemision()" class="w-full bg-[#1e7e34] hover:bg-[#155724] text-white font-bold text-xs py-2 px-3 rounded shadow transition">
-                Guardar
-              </button>
+              <button type="button" onclick="agregarRemision()" class="w-full bg-[#1e7e34] hover:bg-[#155724] text-white font-bold text-xs py-2 px-3 rounded shadow transition">Guardar</button>
             </div>
           </div>
         </div>
@@ -446,24 +347,12 @@
                   <th class="no-print py-2.5 px-2 text-center w-12">Borrar</th>
                 </tr>
                 <tr class="no-print bg-slate-100 border-b border-slate-300">
-                  <th class="p-1 border-r border-slate-200">
-                    <input type="text" id="fRemItem" oninput="renderTablaRemisiones()" placeholder="Item..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
-                  </th>
-                  <th class="p-1 border-r border-slate-200">
-                    <input type="text" id="fRemNro" oninput="renderTablaRemisiones()" placeholder="Nº Rem..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
-                  </th>
-                  <th class="p-1 border-r border-slate-200">
-                    <input type="text" id="fRemReg" oninput="renderTablaRemisiones()" placeholder="Nº Reg..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
-                  </th>
-                  <th class="p-1 border-r border-slate-200">
-                    <input type="text" id="fRemFecha" oninput="renderTablaRemisiones()" placeholder="dd/mm/aaaa" class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
-                  </th>
-                  <th class="p-1 border-r border-slate-200">
-                    <input type="text" id="fRemArch" oninput="renderTablaRemisiones()" placeholder="Cant..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
-                  </th>
-                  <th class="p-1 border-r border-slate-200">
-                    <input type="text" id="fRemObs" oninput="renderTablaRemisiones()" placeholder="Buscar chofer / persona..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
-                  </th>
+                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemItem" oninput="renderTablaRemisiones()" placeholder="Item..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
+                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemNro" oninput="renderTablaRemisiones()" placeholder="Nº Rem..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
+                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemReg" oninput="renderTablaRemisiones()" placeholder="Nº Reg..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
+                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemFecha" oninput="renderTablaRemisiones()" placeholder="dd/mm/aaaa" class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
+                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemArch" oninput="renderTablaRemisiones()" placeholder="Cant..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
+                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemObs" oninput="renderTablaRemisiones()" placeholder="Buscar chofer / persona..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
                   <th class="p-1 border-r border-slate-200">
                     <select id="fRemSemaforo" onchange="renderTablaRemisiones()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
                       <option value="TODOS">Todos</option>
@@ -479,9 +368,7 @@
                       <option value="FIRMADA">✅ Firmada</option>
                     </select>
                   </th>
-                  <th class="p-1 border-r border-slate-200">
-                    <input type="text" id="fRemUsuario" oninput="renderTablaRemisiones()" placeholder="Usuario..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
-                  </th>
+                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemUsuario" oninput="renderTablaRemisiones()" placeholder="Usuario..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
                   <th class="p-1"></th>
                 </tr>
               </thead>
@@ -491,29 +378,17 @@
         </div>
       </div>
 
-      <!-- ========================================================= -->
-      <!-- MÓDULO 3: CONSUMO DE COMBUSTIBLE (AUTOMATIZADO + FILTROS) -->
-      <!-- ========================================================= -->
+      <!-- MÓDULO 3: CONSUMO DE COMBUSTIBLE -->
       <div id="modulo-combustible" class="hidden max-w-[96rem] mx-auto space-y-4">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-[#04218a]">
-            Control de Flota y Rendimiento de Combustible
-          </h2>
-
+          <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-[#04218a]">Control de Flota y Rendimiento de Combustible</h2>
           <div class="no-print flex flex-wrap gap-1.5 glass-panel p-1 rounded-lg border border-slate-300">
-            <button type="button" onclick="cambiarTabCombustible('detalle')" id="tab-comb-detalle" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm">
-              Registro Mensual (<span id="kpiCombReg">0</span>)
-            </button>
-            <button type="button" onclick="cambiarTabCombustible('resumen')" id="tab-comb-resumen" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">
-              Resumen Acumulado por Móvil
-            </button>
-            <button type="button" onclick="cambiarTabCombustible('parametros')" id="tab-comb-parametros" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">
-              ⚙️ Parámetros de Flota (L/100)
-            </button>
+            <button type="button" onclick="cambiarTabCombustible('detalle')" id="tab-comb-detalle" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm">Registro Mensual (<span id="kpiCombReg">0</span>)</button>
+            <button type="button" onclick="cambiarTabCombustible('resumen')" id="tab-comb-resumen" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">Resumen Acumulado por Móvil</button>
+            <button type="button" onclick="cambiarTabCombustible('parametros')" id="tab-comb-parametros" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">⚙️ Parámetros de Flota (L/100)</button>
           </div>
         </div>
 
-        <!-- KPIs DE FLOTA Y DESVÍO ECONÓMICO -->
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="glass-panel rounded-lg p-3.5 border-l-4 border-[#0275d8]">
             <p class="text-[11px] font-semibold text-slate-500 uppercase">Distancia Filtrada</p>
@@ -537,31 +412,20 @@
           </div>
         </div>
 
-        <!-- BARRA DE ACCIONES SUPERIOR -->
         <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="limpiarFiltrosCombustible()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">
-              Limpiar todos los filtros
-            </button>
+            <button type="button" onclick="limpiarFiltrosCombustible()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Limpiar todos los filtros</button>
             <span class="text-xs text-slate-600">Puedes alzar directamente el reporte mensual del surtidor (<b>consumos-....xls</b>) o tu historial anual.</span>
           </div>
-
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="abrirModalCombustible()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow">
-              📤 Importar Excel Surtidor / Historial
-            </button>
-            <button type="button" onclick="exportarCombustibleExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
-              Exportar a Excel
-            </button>
-            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
-              Imprimir Reporte
-            </button>
+            <button type="button" onclick="abrirModalCombustible()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow">📤 Importar Excel Surtidor / Historial</button>
+            <button type="button" onclick="exportarCombustibleExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Exportar a Excel</button>
+            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Imprimir Reporte</button>
           </div>
         </div>
 
-        <!-- FORMULARIO RÁPIDO DE CARGA MANUAL -->
         <div id="formCargaCombustible" class="no-print bg-[#fef3e2] border border-amber-300 rounded-lg p-3.5 shadow-sm">
-          <p class="text-xs font-bold text-[#04218a] mb-2 uppercase tracking-wide">➕ Registro Manual de Móvil (Completa automáticamente vehículo y límite permitido)</p>
+          <p class="text-xs font-bold text-[#04218a] mb-2 uppercase tracking-wide">➕ Registro Manual de Móvil</p>
           <div class="grid grid-cols-2 sm:grid-cols-8 gap-2 items-end">
             <div>
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Móvil N° *</label>
@@ -574,18 +438,10 @@
             <div>
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Mes *</label>
               <select id="combMes" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
-                <option value="Enero">Enero</option>
-                <option value="Febrero">Febrero</option>
-                <option value="Marzo">Marzo</option>
-                <option value="Abril">Abril</option>
-                <option value="Mayo">Mayo</option>
-                <option value="Junio">Junio</option>
-                <option value="Julio">Julio</option>
-                <option value="Agosto">Agosto</option>
-                <option value="Septiembre">Septiembre</option>
-                <option value="Octubre">Octubre</option>
-                <option value="Noviembre" selected>Noviembre</option>
-                <option value="Diciembre">Diciembre</option>
+                <option value="Enero">Enero</option><option value="Febrero">Febrero</option><option value="Marzo">Marzo</option>
+                <option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option>
+                <option value="Julio">Julio</option><option value="Agosto">Agosto</option><option value="Septiembre">Septiembre</option>
+                <option value="Octubre">Octubre</option><option value="Noviembre" selected>Noviembre</option><option value="Diciembre">Diciembre</option>
               </select>
             </div>
             <div>
@@ -604,15 +460,12 @@
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Importe (Gs.)</label>
               <div class="flex gap-1">
                 <input type="number" step="any" id="combImporte" placeholder="3015961" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
-                <button type="button" onclick="agregarCombustible()" class="bg-[#1e7e34] hover:bg-[#155724] text-white font-bold text-xs px-3 py-1.5 rounded shadow shrink-0">
-                  Guardar
-                </button>
+                <button type="button" onclick="agregarCombustible()" class="bg-[#1e7e34] hover:bg-[#155724] text-white font-bold text-xs px-3 py-1.5 rounded shadow shrink-0">Guardar</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- VISTA 1: REGISTRO MENSUAL DETALLADO CON FILTROS POR COLUMNA -->
         <div id="view-comb-detalle" class="glass-panel rounded-md overflow-hidden border border-slate-300">
           <div class="overflow-x-auto max-h-[60vh]">
             <table class="w-full text-left border-collapse text-xs">
@@ -633,69 +486,38 @@
                   <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Impacto Desvío (Gs.)</th>
                   <th class="no-print py-2.5 px-1.5 text-center">Borrar</th>
                 </tr>
-                <!-- FILA DE FILTROS EN CADA COLUMNA -->
                 <tr class="no-print bg-slate-100 border-b border-slate-300">
-                  <th class="p-1 border-r border-slate-200">
-                    <input type="text" id="fCombMovil" oninput="renderCombustible()" placeholder="N°..." class="w-14 px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
-                  </th>
-                  <th class="p-1 border-r border-slate-200">
-                    <input type="text" id="fCombDesc" oninput="renderCombustible()" placeholder="Chapa / Marca..." class="w-full min-w-[120px] px-1.5 py-1 text-[11px] font-normal border rounded bg-white">
-                  </th>
+                  <th class="p-1 border-r border-slate-200"><input type="text" id="fCombMovil" oninput="renderCombustible()" placeholder="N°..." class="w-14 px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
+                  <th class="p-1 border-r border-slate-200"><input type="text" id="fCombDesc" oninput="renderCombustible()" placeholder="Chapa / Marca..." class="w-full min-w-[120px] px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
                   <th class="p-1 border-r border-slate-200">
                     <select id="fCombMes" onchange="renderCombustible()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="TODOS">Todos</option>
-                      <option value="Enero">Enero</option>
-                      <option value="Febrero">Febrero</option>
-                      <option value="Marzo">Marzo</option>
-                      <option value="Abril">Abril</option>
-                      <option value="Mayo">Mayo</option>
-                      <option value="Junio">Junio</option>
-                      <option value="Julio">Julio</option>
-                      <option value="Agosto">Agosto</option>
-                      <option value="Septiembre">Septiembre</option>
-                      <option value="Octubre">Octubre</option>
-                      <option value="Noviembre">Noviembre</option>
-                      <option value="Diciembre">Diciembre</option>
+                      <option value="TODOS">Todos</option><option value="Enero">Enero</option><option value="Febrero">Febrero</option><option value="Marzo">Marzo</option>
+                      <option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option><option value="Julio">Julio</option>
+                      <option value="Agosto">Agosto</option><option value="Septiembre">Septiembre</option><option value="Octubre">Octubre</option><option value="Noviembre">Noviembre</option><option value="Diciembre">Diciembre</option>
                     </select>
                   </th>
                   <th class="p-1 border-r border-slate-200">
                     <select id="fCombKm" onchange="renderCombustible()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="TODOS">Todos</option>
-                      <option value="CON_KM">Con km (&gt;0)</option>
-                      <option value="SIN_KM">Sin km (0)</option>
+                      <option value="TODOS">Todos</option><option value="CON_KM">Con km (&gt;0)</option><option value="SIN_KM">Sin km (0)</option>
                     </select>
                   </th>
-                  <th class="p-1 border-r border-slate-200"></th>
-                  <th class="p-1 border-r border-slate-200"></th>
-                  <th class="p-1 border-r border-slate-200">
-                    <input type="text" id="fCombPerm" oninput="renderCombustible()" placeholder="Lím..." class="w-14 px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                  </th>
+                  <th class="p-1 border-r border-slate-200"></th><th class="p-1 border-r border-slate-200"></th>
+                  <th class="p-1 border-r border-slate-200"><input type="text" id="fCombPerm" oninput="renderCombustible()" placeholder="Lím..." class="w-14 px-1 py-1 text-[11px] font-normal border rounded bg-white"></th>
                   <th class="p-1 border-r border-slate-200">
                     <select id="fCombDesvio" onchange="renderCombustible()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="TODOS">Todos</option>
-                      <option value="ALTO">🔴 Desvío &gt; +3</option>
-                      <option value="POSITIVO">Exceso (&gt; 0)</option>
-                      <option value="NEGATIVO">Ahorro (≤ 0)</option>
+                      <option value="TODOS">Todos</option><option value="ALTO">🔴 Desvío &gt; +3</option><option value="POSITIVO">Exceso (&gt; 0)</option><option value="NEGATIVO">Ahorro (≤ 0)</option>
                     </select>
                   </th>
                   <th class="p-1 border-r border-slate-200"></th>
                   <th class="p-1 border-r border-slate-200">
                     <select id="fCombEstado" onchange="renderCombustible()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="TODOS">Todos</option>
-                      <option value="EXCEDIDO">🔴 Excedido</option>
-                      <option value="OK">🟢 OK - En rango</option>
-                      <option value="GRUA">🏗️ Grúa / Horómetro</option>
-                      <option value="SIN_DATOS">⚪ Sin datos</option>
+                      <option value="TODOS">Todos</option><option value="EXCEDIDO">🔴 Excedido</option><option value="OK">🟢 OK - En rango</option><option value="GRUA">🏗️ Grúa / Horómetro</option><option value="SIN_DATOS">⚪ Sin datos</option>
                     </select>
                   </th>
-                  <th class="p-1 border-r border-slate-200"></th>
-                  <th class="p-1 border-r border-slate-200"></th>
+                  <th class="p-1 border-r border-slate-200"></th><th class="p-1 border-r border-slate-200"></th>
                   <th class="p-1 border-r border-slate-200">
                     <select id="fCombOrden" onchange="renderCombustible()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="MES_MOVIL">Orden: Mes / Móvil</option>
-                      <option value="MAYOR_EXCESO">Mayor Sobrecosto Gs.</option>
-                      <option value="MAYOR_AHORRO">Mayor Ahorro Gs.</option>
-                      <option value="MAYOR_GASTO">Mayor Gasto Total</option>
+                      <option value="MES_MOVIL">Orden: Mes / Móvil</option><option value="MAYOR_EXCESO">Mayor Sobrecosto Gs.</option><option value="MAYOR_AHORRO">Mayor Ahorro Gs.</option><option value="MAYOR_GASTO">Mayor Gasto Total</option>
                     </select>
                   </th>
                   <th class="p-1"></th>
@@ -706,7 +528,6 @@
           </div>
         </div>
 
-        <!-- VISTA 2: RESUMEN EJECUTIVO POR MÓVIL -->
         <div id="view-comb-resumen" class="hidden glass-panel rounded-md overflow-hidden border border-slate-300">
           <div class="overflow-x-auto max-h-[60vh]">
             <table class="w-full text-left border-collapse text-xs">
@@ -732,23 +553,19 @@
           </div>
         </div>
 
-        <!-- VISTA 3: PARÁMETROS DE FLOTA (LIMITES L/100 KM) -->
         <div id="view-comb-parametros" class="hidden space-y-3">
           <div class="glass-panel p-4 rounded-lg border border-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h3 class="text-sm font-bold text-[#04218a]">Catálogo Oficial de Móviles y Consumo Permitido (L/100 km)</h3>
-              <p class="text-xs text-slate-600 mt-0.5">Cuando importes un reporte del surtidor (<b>consumos-....xls</b>), el sistema buscará automáticamente aquí el límite permitido de cada móvil y calculará todo al instante.</p>
+              <p class="text-xs text-slate-600 mt-0.5">Cuando importes un reporte del surtidor, el sistema buscará aquí el límite permitido de cada móvil.</p>
             </div>
             <div class="flex flex-wrap gap-2 items-center">
               <input type="text" id="nuevoParamMovil" placeholder="Móvil N°" class="w-20 px-2.5 py-1.5 text-xs border rounded bg-white">
               <input type="text" id="nuevoParamDesc" placeholder="Chapa y Modelo" class="w-48 px-2.5 py-1.5 text-xs border rounded bg-white">
               <input type="number" step="any" id="nuevoParamPerm" placeholder="L/100 km" class="w-24 px-2.5 py-1.5 text-xs border rounded bg-white">
-              <button type="button" onclick="agregarParametroFlota()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-bold px-3 py-1.5 rounded shadow">
-                + Agregar Móvil
-              </button>
+              <button type="button" onclick="agregarParametroFlota()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-bold px-3 py-1.5 rounded shadow">+ Agregar Móvil</button>
             </div>
           </div>
-
           <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
             <div class="overflow-x-auto max-h-[55vh]">
               <table class="w-full text-left border-collapse text-xs">
@@ -767,20 +584,14 @@
         </div>
       </div>
 
-      <!-- ========================================================= -->
-      <!-- MÓDULO 4: RESUMEN GERENCIAL                               -->
-      <!-- ========================================================= -->
+      <!-- MÓDULO 4: RESUMEN GERENCIAL -->
       <div id="modulo-gerencia" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-[#04218a]">
-            Tablero Ejecutivo de Control Interno
-          </h2>
+          <h2 class="mv-serif text-2xl sm:text-3xl font-bold text-[#04218a]">Tablero Ejecutivo de Control Interno</h2>
           <div class="no-print flex items-center gap-2">
             <label class="text-xs font-bold text-slate-700">Mes de reporte:</label>
             <input type="month" id="filtroMesGerencia" onchange="renderResumenGerencial()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white">
-            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">
-              Imprimir Informe Gerencia
-            </button>
+            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Imprimir Informe Gerencia</button>
           </div>
         </div>
 
@@ -809,9 +620,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="glass-panel rounded-xl p-5 border border-slate-300 space-y-3">
-            <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide border-b pb-2">
-              Desempeño de Remisiones por Departamento (Mes)
-            </h3>
+            <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide border-b pb-2">Desempeño de Remisiones por Departamento (Mes)</h3>
             <table class="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr class="bg-slate-100 text-slate-700 font-bold">
@@ -827,9 +636,7 @@
           </div>
 
           <div class="glass-panel rounded-xl p-5 border border-slate-300 space-y-3">
-            <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide border-b pb-2">
-              Ranking: Personas / Choferes con Remisiones Sin Devolver
-            </h3>
+            <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide border-b pb-2">Ranking: Personas / Choferes con Remisiones Sin Devolver</h3>
             <div class="overflow-y-auto max-h-60">
               <table class="w-full text-left text-xs sm:text-sm">
                 <thead>
@@ -856,16 +663,55 @@
       <p class="text-xs text-slate-600">Encabezados reconocidos: <b>Codigo, Descripción de Producto, UM, Unidades, Stock F9, Cantidad Fisica, Ubicación</b></p>
       <input type="file" id="inputArchivo" accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0275d8] hover:file:bg-blue-100">
       <div class="space-y-2 text-xs">
-        <label class="flex items-center gap-2">
-          <input type="radio" name="modoCarga" value="combinar" checked> Actualizar existentes y agregar nuevos
-        </label>
-        <label id="lblModoReemplazar" class="flex items-center gap-2">
-          <input type="radio" name="modoCarga" id="radioReemplazar" value="reemplazar"> Reemplazar todo el inventario actual (Solo Admin)
-        </label>
+        <label class="flex items-center gap-2"><input type="radio" name="modoCarga" value="combinar" checked> Actualizar existentes y agregar nuevos</label>
+        <label id="lblModoReemplazar" class="flex items-center gap-2"><input type="radio" name="modoCarga" id="radioReemplazar" value="reemplazar"> Reemplazar todo el inventario actual (Solo Admin)</label>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="cerrarModalCarga()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
         <button type="button" onclick="procesarArchivo()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Importar Datos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IMPORTAR PDFs DE REMISIONES EN LOTE -->
+  <div id="modalImportarPdfRem" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Importar Notas de Remisión PDF en Lote</h3>
+      <p class="text-xs text-slate-600">
+        Selecciona todos los archivos <b>.pdf</b> de tu carpeta. El sistema extraerá automáticamente <b>Nº REMISION</b>, <b>Nº REG.</b>, <b>FECHA</b> y clasificará cada documento según su <b>Dirección del punto de partida</b>.
+      </p>
+
+      <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Asignación de Sector:</label>
+          <select id="pdfRemModoSector" class="w-full px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded bg-white">
+            <option value="AUTO">🤖 Detectar automáticamente desde "Punto de partida" del PDF</option>
+            <option value="ACTUAL">📌 Cargar todos en la pestaña actual</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Cant. Arch. por defecto:</label>
+            <input type="number" id="pdfRemCantArchDefault" value="2" min="0" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Estado inicial de firma:</label>
+            <select id="pdfRemFirmaDefault" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white">
+              <option value="false">⏳ Pendiente firma</option>
+              <option value="true">✅ Ya firmada</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <input type="file" id="inputArchivosPdfRem" accept=".pdf" multiple class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100">
+
+      <div id="progresoPdfRem" class="hidden text-xs font-semibold text-[#04218a] bg-blue-50 p-2.5 rounded border border-blue-200"></div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalImportarPdfRem()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" id="btnProcesarPdfRem" onclick="procesarArchivosPdfRemisiones()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Extraer y Cargar PDFs</button>
       </div>
     </div>
   </div>
@@ -883,40 +729,25 @@
     </div>
   </div>
 
-  <!-- MODAL IMPORTAR EXCEL COMBUSTIBLE (INTELIGENTE: SURTIDOR O HISTORIAL) -->
+  <!-- MODAL IMPORTAR EXCEL COMBUSTIBLE -->
   <div id="modalImportarComb" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-bold text-[#04218a]">Importar Reporte de Combustible</h3>
-      <p class="text-xs text-slate-600">Acepta automáticamente:<br>1) <b>Reporte directo del Surtidor</b> (<code>consumos-202611...xls</code>): detecta el mes del archivo, cruza cada móvil con su límite permitido y calcula todo.<br>2) <b>Planilla Histórica Anual</b> (<code>Historial Combustible2026.xlsx</code>).</p>
-
+      <p class="text-xs text-slate-600">Acepta automáticamente reporte directo del Surtidor o Planilla Histórica Anual.</p>
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Mes al que corresponde el archivo (si es reporte del surtidor):</label>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Mes al que corresponde el archivo:</label>
         <select id="importCombMesSelector" class="w-full px-3 py-2 text-xs font-semibold border border-slate-300 rounded-md bg-white">
           <option value="AUTO">🔍 Detectar automáticamente desde el nombre del archivo</option>
-          <option value="Enero">Enero</option>
-          <option value="Febrero">Febrero</option>
-          <option value="Marzo">Marzo</option>
-          <option value="Abril">Abril</option>
-          <option value="Mayo">Mayo</option>
-          <option value="Junio">Junio</option>
-          <option value="Julio">Julio</option>
-          <option value="Agosto">Agosto</option>
-          <option value="Septiembre">Septiembre</option>
-          <option value="Octubre">Octubre</option>
-          <option value="Noviembre">Noviembre</option>
-          <option value="Diciembre">Diciembre</option>
+          <option value="Enero">Enero</option><option value="Febrero">Febrero</option><option value="Marzo">Marzo</option>
+          <option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option>
+          <option value="Julio">Julio</option><option value="Agosto">Agosto</option><option value="Septiembre">Septiembre</option>
+          <option value="Octubre">Octubre</option><option value="Noviembre">Noviembre</option><option value="Diciembre">Diciembre</option>
         </select>
       </div>
-
       <input type="file" id="inputArchivoComb" accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0275d8] hover:file:bg-blue-100">
-
       <div class="space-y-2 text-xs">
-        <label class="flex items-center gap-2">
-          <input type="radio" name="modoComb" value="agregar" checked> Agregar registros al historial actual
-        </label>
-        <label class="flex items-center gap-2">
-          <input type="radio" name="modoComb" id="radioReemplazarComb" value="reemplazar"> Reemplazar todo el historial de combustible (Solo Admin)
-        </label>
+        <label class="flex items-center gap-2"><input type="radio" name="modoComb" value="agregar" checked> Agregar registros al historial actual</label>
+        <label class="flex items-center gap-2"><input type="radio" name="modoComb" id="radioReemplazarComb" value="reemplazar"> Reemplazar todo el historial de combustible (Solo Admin)</label>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="cerrarModalCombustible()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
@@ -960,1610 +791,11 @@
     </div>
   </div>
 
-  <script>
-    const SUPABASE_URL = "https://oryzlwnwgmeupqwnfwjo.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_GWJFYyLYMlMElI6zcjLT_g_RiCJ69Ap";
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const USUARIOS_PERMITIDOS = {
-      "guillermo": { nombre: "Guillermo", pass: "0961", rol: "ADMIN", sectorFijo: null },
-      "lucass":    { nombre: "LucasS",    pass: "4616", rol: "CONTROL_TOTAL", sectorFijo: null },
-      "luisd":     { nombre: "LuisD",     pass: "4690", rol: "CONTROL_TOTAL", sectorFijo: null },
-      "rociom":    { nombre: "RocioM",    pass: "2800", rol: "CONTROL_TOTAL", sectorFijo: null },
-      "teresitar": { nombre: "TeresitaR", pass: "4600", rol: "SECTOR", sectorFijo: "LOGISTICA" },
-      "edgarl":    { nombre: "EdgarL",    pass: "3388", rol: "SECTOR", sectorFijo: "MANTENIMIENTO" },
-      "pedro":     { nombre: "Pedro",     pass: "2026", rol: "SECTOR", sectorFijo: "DEPOSITO" }
-    };
-
-    // CATÁLOGO OFICIAL DE FLOTA METALÚRGICA VERA S.A.E. (L/100 KM PERMITIDO)
-    const CATALOGO_FLOTA_BASE = {
-      "13": { desc: "BGG-840 SCANIA 113-360 ROJO/BLANCO", permitido: 41, tipo: "RUTA" },
-      "24": { desc: "BNF-905 MAZDA BT-50 BLANCO", permitido: 13, tipo: "RUTA" },
-      "25": { desc: "BOC-356 MAZDA BT-50 BLANCO", permitido: 13, tipo: "RUTA" },
-      "33": { desc: "CAMIONETA / UTILITARIO", permitido: 10, tipo: "RUTA" },
-      "40": { desc: "A/D BIGGE EQUIPEMENT GROVE CRANE RT635C", permitido: 0, tipo: "GRUA" },
-      "41": { desc: "SCANIA / CAMIÓN PESADO", permitido: 41, tipo: "RUTA" },
-      "43": { desc: "CEC-265 SCANIA CELESTE/BLANCO", permitido: 41, tipo: "RUTA" },
-      "53": { desc: "HBD-911 ISUZU NPL71 BLANCO", permitido: 18, tipo: "RUTA" },
-      "54": { desc: "HAE-976 ISUZU TFS BLANCO", permitido: 14, tipo: "RUTA" },
-      "63": { desc: "BTJ-960 MITSUBISHI CANTER BLANCO", permitido: 15, tipo: "RUTA" },
-      "70": { desc: "HCF-865 KIA RIO BLANCO", permitido: 10, tipo: "RUTA" },
-      "71": { desc: "AGGB-875 ISUZU NQR71L BLANCO", permitido: 18, tipo: "RUTA" },
-      "72": { desc: "AAGR-101 HYUNDAI H100 BLANCO", permitido: 10, tipo: "RUTA" },
-      "73": { desc: "HDB-619 VOLKSWAGEN BLANCO", permitido: 10, tipo: "RUTA" },
-      "74": { desc: "AANH-467 HYUNDAI H 100 BLANCO", permitido: 10, tipo: "RUTA" },
-      "75": { desc: "AATC-955 VOLKSWAGEN SAVEIRO ROBUST", permitido: 10, tipo: "RUTA" },
-      "76": { desc: "AATC-957 VOLKSWAGEN SAVEIRO ROBUST", permitido: 10, tipo: "RUTA" },
-      "77": { desc: "AATD-059 HYUNDAI H-100 PORTER BLANCO", permitido: 10, tipo: "RUTA" },
-      "78": { desc: "AATD-062 HYUNDAI H-100 PORTER BLANCO", permitido: 10, tipo: "RUTA" },
-      "83": { desc: "AAVV-681 ISUZU NQR71L BLANCO", permitido: 18, tipo: "RUTA" },
-      "84": { desc: "AAYO-808 ISUZU NQR71L BLANCO", permitido: 20.875, tipo: "RUTA" },
-      "85": { desc: "AAVV-728 SCANIA R440 BLANCO", permitido: 41, tipo: "RUTA" },
-      "86": { desc: "AAVV-723 SCANIA R440 BLANCO", permitido: 41, tipo: "RUTA" },
-      "87": { desc: "AAVV-724 SCANIA R440 BLANCO", permitido: 41, tipo: "RUTA" },
-      "88": { desc: "AAVX-157 SCANIA R440 BLANCO", permitido: 41, tipo: "RUTA" },
-      "89": { desc: "AAVX-158 SCANIA R440 BLANCO", permitido: 41, tipo: "RUTA" },
-      "90": { desc: "AAVX-167 SCANIA R440 BLANCO", permitido: 41, tipo: "RUTA" }
-    };
-
-    let catalogoFlota = JSON.parse(localStorage.getItem("mv_catalogo_flota") || "null") || { ...CATALOGO_FLOTA_BASE };
-
-    let inventario = [];
-    let movimientos = [];
-    let remisiones = [];
-    let registrosCombustible = [];
-    let sectorRemActual = "LOGISTICA";
-    let usuarioActual = "";
-    let rolActual = "SECTOR";
-    let sectorAsignado = null;
-    let ordenarPorUbicacion = false;
-    let canalRealtime = null;
-
-    const NOMBRES_SECTOR = {
-      "LOGISTICA": "Logística",
-      "MANTENIMIENTO": "Mantenimiento",
-      "DEPOSITO": "Depósito"
-    };
-
-    const ORDEN_MESES = {
-      "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
-      "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12
-    };
-
-    const NUM_A_MES = {
-      "01": "Enero", "02": "Febrero", "03": "Marzo", "04": "Abril", "05": "Mayo", "06": "Junio",
-      "07": "Julio", "08": "Agosto", "09": "Septiembre", "10": "Octubre", "11": "Noviembre", "12": "Diciembre"
-    };
-
-    const syncEl = document.getElementById("syncStatus");
-    const btnLogin = document.getElementById("btnLogin");
-    const inputUser = document.getElementById("loginUser");
-    const inputPass = document.getElementById("loginPass");
-
-    const hoyISO = new Date().toISOString().slice(0, 10);
-    document.getElementById("remFecha").value = hoyISO;
-    document.getElementById("filtroMesRem").value = hoyISO.slice(0, 7);
-    document.getElementById("filtroMesGerencia").value = hoyISO.slice(0, 7);
-
-    function esAdmin() { return rolActual === "ADMIN"; }
-    function tieneAccesoTotal() { return rolActual === "ADMIN" || rolActual === "CONTROL_TOTAL"; }
-
-    function ejecutarLogin() {
-      const userRaw = inputUser.value.trim().toLowerCase().split("@")[0];
-      const pass = inputPass.value.trim();
-      const errEl = document.getElementById("loginError");
-
-      if (!userRaw || !pass) {
-        errEl.textContent = "Completa usuario y contraseña.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      if (USUARIOS_PERMITIDOS[userRaw] && USUARIOS_PERMITIDOS[userRaw].pass === pass) {
-        errEl.classList.add("hidden");
-        sessionStorage.setItem("mv_usuario", userRaw);
-        iniciarSesionUI(userRaw);
-      } else {
-        errEl.textContent = "Usuario o contraseña incorrectos.";
-        errEl.classList.remove("hidden");
-      }
-    }
-
-    function iniciarSesionUI(userKey) {
-      const perfil = USUARIOS_PERMITIDOS[userKey];
-      usuarioActual = perfil.nombre;
-      rolActual = perfil.rol;
-      sectorAsignado = perfil.sectorFijo;
-
-      let etiquetaRol = "";
-      if (rolActual === "ADMIN") etiquetaRol = "Admin";
-      else if (rolActual === "CONTROL_TOTAL") etiquetaRol = "Control Interno";
-      else etiquetaRol = NOMBRES_SECTOR[sectorAsignado];
-
-      document.getElementById("usuarioActivoBadge").textContent = `${usuarioActual} (${etiquetaRol})`;
-
-      const btnAjustes = document.getElementById("btnAplicarAjustes");
-      const radioReemplazar = document.getElementById("radioReemplazar");
-      const radioReemplazarComb = document.getElementById("radioReemplazarComb");
-      const btnBackup = document.getElementById("btnRespaldoTotal");
-      const barraModulos = document.getElementById("barraModulosPrincipales");
-      const selectorSectores = document.getElementById("selectorSectoresRem");
-
-      if (!esAdmin()) {
-        btnAjustes.classList.add("opacity-50", "cursor-not-allowed");
-        radioReemplazar.disabled = true;
-        radioReemplazarComb.disabled = true;
-      } else {
-        btnAjustes.classList.remove("opacity-50", "cursor-not-allowed");
-        radioReemplazar.disabled = false;
-        radioReemplazarComb.disabled = false;
-      }
-
-      if (tieneAccesoTotal()) {
-        btnBackup.classList.remove("hidden");
-        barraModulos.classList.remove("hidden");
-        selectorSectores.classList.remove("hidden");
-        cambiarModulo("inventario");
-      } else {
-        btnBackup.classList.add("hidden");
-        barraModulos.classList.add("hidden");
-        selectorSectores.classList.add("hidden");
-        cambiarModulo("remisiones");
-        cambiarSectorRem(sectorAsignado);
-      }
-
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appContainer").classList.remove("hidden");
-      iniciarEscuchaDatos();
-    }
-
-    btnLogin.addEventListener("click", ejecutarLogin);
-    inputPass.addEventListener("keydown", (e) => { if (e.key === "Enter") ejecutarLogin(); });
-    inputUser.addEventListener("keydown", (e) => { if (e.key === "Enter") inputPass.focus(); });
-
-    window.cerrarSesion = () => {
-      sessionStorage.removeItem("mv_usuario");
-      usuarioActual = "";
-      rolActual = "SECTOR";
-      sectorAsignado = null;
-      if (canalRealtime) supabaseClient.removeChannel(canalRealtime);
-      document.getElementById("appContainer").classList.add("hidden");
-      document.getElementById("loginScreen").classList.remove("hidden");
-      inputPass.value = "";
-    };
-
-    const sesionGuardada = sessionStorage.getItem("mv_usuario");
-    if (sesionGuardada && USUARIOS_PERMITIDOS[sesionGuardada]) {
-      iniciarSesionUI(sesionGuardada);
-    }
-
-    window.cambiarModulo = (mod) => {
-      if (!tieneAccesoTotal() && mod !== "remisiones") return;
-
-      ["inventario", "remisiones", "combustible", "gerencia"].forEach(m => {
-        document.getElementById("modulo-" + m).classList.toggle("hidden", m !== mod);
-        document.getElementById("mod-" + m).className = m === mod
-          ? "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition"
-          : "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition";
-      });
-
-      if (mod === "remisiones") {
-        actualizarSiguienteItemRem();
-        renderTablaRemisiones();
-      } else if (mod === "combustible") {
-        renderCombustible();
-        renderParametrosFlota();
-      } else if (mod === "gerencia") {
-        renderResumenGerencial();
-      }
-    };
-
-    function mapearFilaDesdeDB(row) {
-      return {
-        codigo: row.codigo,
-        descripcion: row.descripcion,
-        um: row.um,
-        unidades: row.unidades,
-        stockF9: row.stock_f9,
-        cantidadFisica: row.cantidad_fisica === null ? "" : row.cantidad_fisica,
-        ubicacion: row.ubicacion || ""
-      };
-    }
-
-    async function cargarDatosDesdeSupabase() {
-      if (tieneAccesoTotal()) {
-        const { data: invData, error: invErr } = await supabaseClient.from("inventario").select("*");
-        if (invErr) {
-          syncEl.innerHTML = "● Error BD: " + invErr.message;
-          syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
-          return;
-        }
-
-        inventario = (invData || [])
-          .map(mapearFilaDesdeDB)
-          .sort((a, b) => String(a.codigo).localeCompare(String(b.codigo), undefined, { numeric: true }));
-
-        actualizarTodo();
-
-        const { data: movData } = await supabaseClient
-          .from("movimientos")
-          .select("*")
-          .order("timestamp", { ascending: false })
-          .limit(300);
-
-        if (movData) {
-          movimientos = movData;
-          renderKardex();
-        }
-
-        const { data: combData } = await supabaseClient
-          .from("combustible")
-          .select("*")
-          .order("id", { ascending: true });
-
-        if (combData) {
-          registrosCombustible = combData;
-          renderCombustible();
-        }
-      }
-
-      const { data: remData, error: remErr } = await supabaseClient
-        .from("remisiones")
-        .select("*")
-        .order("item", { ascending: true });
-
-      if (remErr) {
-        syncEl.innerHTML = "● Error BD: " + remErr.message;
-        syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
-        return;
-      }
-
-      syncEl.innerHTML = "● En vivo (Supabase)";
-      syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-emerald-500/25 text-emerald-200 border border-emerald-400/40";
-
-      if (remData) {
-        remisiones = remData;
-        actualizarSiguienteItemRem();
-        renderTablaRemisiones();
-        if (tieneAccesoTotal()) renderResumenGerencial();
-      }
-    }
-
-    function iniciarEscuchaDatos() {
-      cargarDatosDesdeSupabase();
-
-      if (canalRealtime) supabaseClient.removeChannel(canalRealtime);
-      canalRealtime = supabaseClient
-        .channel("cambios-generales-vera")
-        .on("postgres_changes", { event: "*", schema: "public", table: "inventario" }, () => cargarDatosDesdeSupabase())
-        .on("postgres_changes", { event: "*", schema: "public", table: "movimientos" }, () => cargarDatosDesdeSupabase())
-        .on("postgres_changes", { event: "*", schema: "public", table: "remisiones" }, () => cargarDatosDesdeSupabase())
-        .on("postgres_changes", { event: "*", schema: "public", table: "combustible" }, () => cargarDatosDesdeSupabase())
-        .subscribe();
-    }
-
-    // =========================================================
-    // CÁLCULOS Y LÓGICA MÓDULO 3: CONSUMO DE COMBUSTIBLE
-    // =========================================================
-    function limpiarNumeroMovil(raw) {
-      return String(raw || "").replace(/movil/i, "").replace(/móvil/i, "").trim();
-    }
-
-    function calcularMetricasCombustible(r) {
-      const movNum = limpiarNumeroMovil(r.movil);
-      const infoCat = catalogoFlota[movNum] || { desc: "", permitido: 0, tipo: "RUTA" };
-
-      const km = Number(r.distancia_km || 0);
-      const litros = Number(r.combustible_l || 0);
-      const permitido = Number(r.promedio_permitido || infoCat.permitido || 0);
-      const importe = Number(r.importe_gs || 0);
-      const desc = (r.descripcion || infoCat.desc || "").trim();
-
-      const esGrua = infoCat.tipo === "GRUA" || desc.toUpperCase().includes("CRANE") || desc.toUpperCase().includes("GRUA");
-
-      const rendReal = km > 0 ? (litros / km) * 100 : 0;
-      const precioProm = litros > 0 ? importe / litros : 0;
-
-      if (esGrua) {
-        return {
-          movNum, desc, km, litros, permitido: 0, importe,
-          rendReal, desvioRend: 0, litrosDesvio: 0, precioProm, impactoGs: 0,
-          estado: "Grúa / Horómetro"
-        };
-      }
-
-      const desvioRend = (km > 0 && permitido > 0) ? rendReal - permitido : 0;
-      const litrosDesvio = (km > 0 && permitido > 0) ? litros - (km * permitido / 100) : 0;
-      const impactoGs = litrosDesvio * precioProm;
-
-      let estado = "Sin datos";
-      if (km > 0 && litros > 0) {
-        if (permitido <= 0) estado = "Sin límite";
-        else estado = litrosDesvio > 0.001 ? "Excedido" : "OK - En rango";
-      }
-
-      return { movNum, desc, km, litros, permitido, importe, rendReal, desvioRend, litrosDesvio, precioProm, impactoGs, estado };
-    }
-
-    window.autocompletarDatosMovilForm = () => {
-      const movNum = limpiarNumeroMovil(document.getElementById("combMovil").value);
-      const info = catalogoFlota[movNum];
-      if (info) {
-        document.getElementById("combDescripcion").value = info.desc;
-        document.getElementById("combPermitido").value = info.permitido;
-      }
-    };
-
-    window.cambiarTabCombustible = (tab) => {
-      ["detalle", "resumen", "parametros"].forEach(t => {
-        document.getElementById("view-comb-" + t).classList.toggle("hidden", t !== tab);
-        document.getElementById("tab-comb-" + t).className = t === tab
-          ? "px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm"
-          : "px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100";
-      });
-      document.getElementById("formCargaCombustible").classList.toggle("hidden", tab === "parametros");
-      if (tab === "parametros") renderParametrosFlota();
-    };
-
-    window.limpiarFiltrosCombustible = () => {
-      document.getElementById("fCombMovil").value = "";
-      document.getElementById("fCombDesc").value = "";
-      document.getElementById("fCombMes").value = "TODOS";
-      document.getElementById("fCombKm").value = "TODOS";
-      document.getElementById("fCombPerm").value = "";
-      document.getElementById("fCombDesvio").value = "TODOS";
-      document.getElementById("fCombEstado").value = "TODOS";
-      document.getElementById("fCombOrden").value = "MES_MOVIL";
-      renderCombustible();
-    };
-
-    window.actualizarPermitidoFila = async (id, nuevoPerm) => {
-      const val = Number(nuevoPerm) || 0;
-      const { error } = await supabaseClient
-        .from("combustible")
-        .update({ promedio_permitido: val })
-        .eq("id", id);
-
-      if (error) return alert("Error actualizando límite permitido: " + error.message);
-      await cargarDatosDesdeSupabase();
-    };
-
-    window.agregarCombustible = async () => {
-      const movil = limpiarNumeroMovil(document.getElementById("combMovil").value);
-      const descripcion = document.getElementById("combDescripcion").value.trim().toUpperCase();
-      const mes = document.getElementById("combMes").value;
-      const distancia_km = Number(document.getElementById("combKm").value) || 0;
-      const combustible_l = Number(document.getElementById("combLitros").value) || 0;
-      const promedio_permitido = Number(document.getElementById("combPermitido").value) || (catalogoFlota[movil]?.permitido || 0);
-      const importe_gs = Number(document.getElementById("combImporte").value) || 0;
-
-      if (!movil || !mes) return alert("Completa al menos el N° de Móvil y el Mes.");
-
-      const { error } = await supabaseClient.from("combustible").insert([{
-        movil,
-        descripcion,
-        mes,
-        distancia_km,
-        combustible_l,
-        promedio_permitido,
-        importe_gs,
-        cargado_por: usuarioActual
-      }]);
-
-      if (error) return alert("Error guardando combustible: " + error.message);
-
-      document.getElementById("combMovil").value = "";
-      document.getElementById("combDescripcion").value = "";
-      document.getElementById("combKm").value = "";
-      document.getElementById("combLitros").value = "";
-      document.getElementById("combImporte").value = "";
-      await cargarDatosDesdeSupabase();
-    };
-
-    window.eliminarCombustible = async (id, movil, mes) => {
-      if (!esAdmin()) {
-        return alert("Permiso denegado: Solo el Administrador (Guillermo) puede eliminar registros de combustible.");
-      }
-      if (!confirm(`¿Eliminar registro de combustible del Móvil ${movil} (${mes})?`)) return;
-
-      const { error } = await supabaseClient.from("combustible").delete().eq("id", id);
-      if (error) return alert("Error al eliminar: " + error.message);
-      await cargarDatosDesdeSupabase();
-    };
-
-    window.renderCombustible = () => {
-      const fMovil = document.getElementById("fCombMovil").value.trim().toLowerCase();
-      const fDesc = document.getElementById("fCombDesc").value.trim().toLowerCase();
-      const fMes = document.getElementById("fCombMes").value;
-      const fKm = document.getElementById("fCombKm").value;
-      const fPerm = document.getElementById("fCombPerm").value.trim();
-      const fDesvio = document.getElementById("fCombDesvio").value;
-      const fEstado = document.getElementById("fCombEstado").value;
-      const fOrden = document.getElementById("fCombOrden").value;
-
-      const fmtGs = (n) => Math.round(n || 0).toLocaleString("es-PY");
-      const fmtDec = (n, d = 2) => Number(n || 0).toLocaleString("es-PY", { minimumFractionDigits: d, maximumFractionDigits: d });
-
-      let filtrados = registrosCombustible.map(r => ({ raw: r, m: calcularMetricasCombustible(r) })).filter(({ raw, m }) => {
-        if (fMovil && !m.movNum.toLowerCase().includes(fMovil)) return false;
-        if (fDesc && !m.desc.toLowerCase().includes(fDesc)) return false;
-        if (fMes !== "TODOS" && String(raw.mes || "").toLowerCase() !== fMes.toLowerCase()) return false;
-        if (fKm === "CON_KM" && m.km <= 0) return false;
-        if (fKm === "SIN_KM" && m.km > 0) return false;
-        if (fPerm && !String(m.permitido).includes(fPerm)) return false;
-        if (fDesvio === "ALTO" && m.desvioRend <= 3) return false;
-        if (fDesvio === "POSITIVO" && m.desvioRend <= 0) return false;
-        if (fDesvio === "NEGATIVO" && m.desvioRend > 0) return false;
-        if (fEstado === "EXCEDIDO" && m.estado !== "Excedido") return false;
-        if (fEstado === "OK" && m.estado !== "OK - En rango") return false;
-        if (fEstado === "GRUA" && m.estado !== "Grúa / Horómetro") return false;
-        if (fEstado === "SIN_DATOS" && m.estado !== "Sin datos") return false;
-        return true;
-      });
-
-      filtrados.sort((a, b) => {
-        if (fOrden === "MAYOR_EXCESO") return b.m.impactoGs - a.m.impactoGs;
-        if (fOrden === "MAYOR_AHORRO") return a.m.impactoGs - b.m.impactoGs;
-        if (fOrden === "MAYOR_GASTO") return b.m.importe - a.m.importe;
-        const mesA = ORDEN_MESES[String(a.raw.mes || "").toLowerCase()] || 99;
-        const mesB = ORDEN_MESES[String(b.raw.mes || "").toLowerCase()] || 99;
-        if (mesA !== mesB) return mesA - mesB;
-        return String(a.m.movNum).localeCompare(String(b.m.movNum), undefined, { numeric: true });
-      });
-
-      document.getElementById("kpiCombReg").textContent = filtrados.length;
-
-      let totKm = 0, totL = 0, totLitrosDesvio = 0, totGasto = 0, totImpacto = 0;
-      filtrados.forEach(({ m }) => {
-        totKm += m.km;
-        totL += m.litros;
-        totLitrosDesvio += m.litrosDesvio;
-        totGasto += m.importe;
-        totImpacto += m.impactoGs;
-      });
-
-      document.getElementById("kpiCombKm").textContent = fmtGs(totKm) + " km";
-      document.getElementById("kpiCombLitros").textContent = fmtDec(totL, 2) + " L";
-
-      const lDesvEl = document.getElementById("kpiCombLitrosDesvio");
-      lDesvEl.textContent = (totLitrosDesvio > 0 ? "+" : "") + fmtDec(totLitrosDesvio, 2) + " L";
-      lDesvEl.className = totLitrosDesvio > 0 ? "text-lg sm:text-xl font-bold text-red-600 mt-0.5" : "text-lg sm:text-xl font-bold text-emerald-700 mt-0.5";
-
-      document.getElementById("kpiCombGasto").textContent = "Gs. " + fmtGs(totGasto);
-      const impEl = document.getElementById("kpiCombImpacto");
-      impEl.textContent = (totImpacto > 0 ? "+Gs. " : "Gs. ") + fmtGs(totImpacto);
-      impEl.className = totImpacto > 0 ? "text-lg sm:text-xl font-bold text-red-600 mt-0.5" : "text-lg sm:text-xl font-bold text-emerald-700 mt-0.5";
-
-      const tbodyDet = document.getElementById("tablaCombustibleDetalle");
-      if (filtrados.length === 0) {
-        tbodyDet.innerHTML = `<tr><td colspan="14" class="py-6 text-center text-xs text-slate-500">No hay registros de combustible para los filtros seleccionados. Usa <b>"📤 Importar Excel Surtidor / Historial"</b> para cargar el reporte mensual.</td></tr>`;
-      } else {
-        tbodyDet.innerHTML = filtrados.map(({ raw, m }) => {
-          const esExc = m.estado === "Excedido";
-          const esOk = m.estado === "OK - En rango";
-          const esGrua = m.estado === "Grúa / Horómetro";
-
-          let badgeEstado = `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">${m.estado}</span>`;
-          if (esExc) badgeEstado = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-300">Excedido</span>`;
-          else if (esOk) badgeEstado = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">OK - En rango</span>`;
-          else if (esGrua) badgeEstado = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">Grúa / Horóm.</span>`;
-
-          const btnBorrar = esAdmin()
-            ? `<button type="button" onclick="eliminarCombustible(${raw.id}, '${m.movNum}', '${raw.mes}')" class="text-red-600 hover:text-red-800 font-bold px-1.5 py-0.5 rounded hover:bg-red-50">✕</button>`
-            : `<span class="text-slate-300">🔒</span>`;
-
-          return `
-            <tr class="hover:bg-blue-50/50 ${esExc ? 'bg-red-50/25' : ''}">
-              <td class="py-1.5 px-2 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">${m.movNum}</td>
-              <td class="py-1.5 px-2.5 text-[11px] font-medium text-slate-700 border-r border-slate-200 whitespace-nowrap">${m.desc || "-"}</td>
-              <td class="py-1.5 px-2 font-medium border-r border-slate-200">${raw.mes}</td>
-              <td class="py-1.5 px-2 text-right border-r border-slate-200">${fmtGs(m.km)}</td>
-              <td class="py-1.5 px-2 text-right font-semibold border-r border-slate-200">${fmtDec(m.litros, 3)}</td>
-              <td class="py-1.5 px-2 text-right font-bold border-r border-slate-200">${fmtDec(m.rendReal, 2)}</td>
-              <td class="py-1 px-1.5 text-center border-r border-slate-200">
-                <input type="number" step="any" value="${m.permitido}" onchange="actualizarPermitidoFila(${raw.id}, this.value)"
-                  class="cream-input w-16 px-1.5 py-0.5 text-right rounded text-xs font-semibold">
-              </td>
-              <td class="py-1.5 px-2 text-right font-semibold border-r border-slate-200 ${m.desvioRend > 0 ? 'text-red-700' : 'text-emerald-700'}">${m.desvioRend > 0 ? '+' : ''}${fmtDec(m.desvioRend, 2)}</td>
-              <td class="py-1.5 px-2 text-right font-bold border-r border-slate-200 ${m.litrosDesvio > 0 ? 'text-red-700' : 'text-emerald-700'}">${m.litrosDesvio > 0 ? '+' : ''}${fmtDec(m.litrosDesvio, 2)}</td>
-              <td class="py-1.5 px-2 text-center border-r border-slate-200 whitespace-nowrap">${badgeEstado}</td>
-              <td class="py-1.5 px-2 text-right text-slate-600 border-r border-slate-200">${fmtGs(m.precioProm)}</td>
-              <td class="py-1.5 px-2 text-right font-semibold border-r border-slate-200">${fmtGs(m.importe)}</td>
-              <td class="py-1.5 px-2 text-right font-bold border-r border-slate-200 ${m.impactoGs > 0 ? 'bg-red-50 text-red-700' : (m.impactoGs < 0 ? 'bg-emerald-50 text-emerald-700' : '')}">${m.impactoGs > 0 ? '+' : ''}${fmtGs(m.impactoGs)}</td>
-              <td class="no-print py-1.5 px-1.5 text-center">${btnBorrar}</td>
-            </tr>`;
-        }).join("");
-      }
-
-      // Resumen Ejecutivo por Móvil
-      const mapaMoviles = new Map();
-      registrosCombustible.forEach(r => {
-        const m = calcularMetricasCombustible(r);
-        if (fMovil && !m.movNum.toLowerCase().includes(fMovil)) return;
-        if (fDesc && !m.desc.toLowerCase().includes(fDesc)) return;
-
-        if (!mapaMoviles.has(m.movNum)) {
-          mapaMoviles.set(m.movNum, {
-            movil: m.movNum, desc: m.desc, meses: 0, km: 0, litros: 0, permitidoSum: 0, permitidoCount: 0,
-            balanceLitros: 0, mesesExcedidos: 0, gastoTotal: 0, sobrecostoGs: 0, ahorroGs: 0, impactoNetoGs: 0
-          });
-        }
-        const acc = mapaMoviles.get(m.movNum);
-        if (!acc.desc && m.desc) acc.desc = m.desc;
-        if (m.km > 0 || m.litros > 0) acc.meses += 1;
-        acc.km += m.km;
-        acc.litros += m.litros;
-        if (m.permitido > 0) { acc.permitidoSum += m.permitido; acc.permitidoCount += 1; }
-        acc.balanceLitros += m.litrosDesvio;
-        if (m.estado === "Excedido") acc.mesesExcedidos += 1;
-        acc.gastoTotal += m.importe;
-        if (m.impactoGs > 0) acc.sobrecostoGs += m.impactoGs;
-        if (m.impactoGs < 0) acc.ahorroGs += m.impactoGs;
-        acc.impactoNetoGs += m.impactoGs;
-      });
-
-      const listaResumen = Array.from(mapaMoviles.values()).sort((a, b) => String(a.movil).localeCompare(String(b.movil), undefined, { numeric: true }));
-      const tbodyRes = document.getElementById("tablaCombustibleResumen");
-
-      tbodyRes.innerHTML = listaResumen.map(v => {
-        const rendProm = v.km > 0 ? (v.litros / v.km) * 100 : 0;
-        const permProm = v.permitidoCount > 0 ? (v.permitidoSum / v.permitidoCount) : 0;
-        return `
-          <tr class="hover:bg-blue-50/50">
-            <td class="py-2 px-2.5 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">${v.movil}</td>
-            <td class="py-2 px-2.5 text-[11px] font-medium text-slate-700 border-r border-slate-200">${v.desc || "-"}</td>
-            <td class="py-2 px-2 text-center border-r border-slate-200">${v.meses}</td>
-            <td class="py-2 px-2.5 text-right border-r border-slate-200">${fmtGs(v.km)}</td>
-            <td class="py-2 px-2.5 text-right font-semibold border-r border-slate-200">${fmtDec(v.litros, 2)}</td>
-            <td class="py-2 px-2.5 text-right font-bold border-r border-slate-200">${fmtDec(rendProm, 2)}</td>
-            <td class="py-2 px-2.5 text-right text-slate-600 border-r border-slate-200">${fmtDec(permProm, 2)}</td>
-            <td class="py-2 px-2.5 text-right font-bold border-r border-slate-200 ${v.balanceLitros > 0 ? 'text-red-700' : 'text-emerald-700'}">${v.balanceLitros > 0 ? '+' : ''}${fmtDec(v.balanceLitros, 2)}</td>
-            <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${v.mesesExcedidos}</td>
-            <td class="py-2 px-2.5 text-right font-semibold border-r border-slate-200">${fmtGs(v.gastoTotal)}</td>
-            <td class="py-2 px-2.5 text-right text-red-700 border-r border-slate-200">${fmtGs(v.sobrecostoGs)}</td>
-            <td class="py-2 px-2.5 text-right text-emerald-700 border-r border-slate-200">${fmtGs(v.ahorroGs)}</td>
-            <td class="py-2 px-2.5 text-right font-extrabold ${v.impactoNetoGs > 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}">${v.impactoNetoGs > 0 ? '+' : ''}${fmtGs(v.impactoNetoGs)}</td>
-          </tr>`;
-      }).join("");
-    };
-
-    // GESTIÓN DEL CATÁLOGO DE PARÁMETROS DE FLOTA
-    window.renderParametrosFlota = () => {
-      const tbody = document.getElementById("tablaParametrosFlota");
-      const entradas = Object.entries(catalogoFlota).sort((a, b) => String(a[0]).localeCompare(String(b[0]), undefined, { numeric: true }));
-
-      tbody.innerHTML = entradas.map(([mov, info]) => `
-        <tr class="hover:bg-blue-50/40">
-          <td class="py-2 px-3 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">${mov}</td>
-          <td class="py-2 px-3 font-medium text-slate-800 border-r border-slate-200">${info.desc}</td>
-          <td class="py-2 px-3 text-center border-r border-slate-200">
-            <select onchange="editarParametroFlota('${mov}', 'tipo', this.value)" class="px-2 py-1 text-xs border rounded bg-white">
-              <option value="RUTA" ${info.tipo === 'RUTA' ? 'selected' : ''}>🚚 Ruta (L/100 km)</option>
-              <option value="GRUA" ${info.tipo === 'GRUA' ? 'selected' : ''}>🏗️ Grúa / Horómetro</option>
-            </select>
-          </td>
-          <td class="py-2 px-3 text-center">
-            <input type="number" step="any" value="${info.permitido}" onchange="editarParametroFlota('${mov}', 'permitido', this.value)"
-              class="cream-input w-24 px-2 py-1 text-right rounded font-bold text-xs">
-          </td>
-        </tr>
-      `).join("");
-    };
-
-    window.editarParametroFlota = (mov, campo, val) => {
-      if (!catalogoFlota[mov]) return;
-      if (campo === "permitido") catalogoFlota[mov].permitido = Number(val) || 0;
-      else catalogoFlota[mov].tipo = val;
-      localStorage.setItem("mv_catalogo_flota", JSON.stringify(catalogoFlota));
-      renderCombustible();
-    };
-
-    window.agregarParametroFlota = () => {
-      const mov = limpiarNumeroMovil(document.getElementById("nuevoParamMovil").value);
-      const desc = document.getElementById("nuevoParamDesc").value.trim().toUpperCase();
-      const perm = Number(document.getElementById("nuevoParamPerm").value) || 0;
-      if (!mov) return alert("Ingresa el N° de Móvil.");
-
-      catalogoFlota[mov] = { desc: desc || `MÓVIL ${mov}`, permitido: perm, tipo: "RUTA" };
-      localStorage.setItem("mv_catalogo_flota", JSON.stringify(catalogoFlota));
-      document.getElementById("nuevoParamMovil").value = "";
-      document.getElementById("nuevoParamDesc").value = "";
-      document.getElementById("nuevoParamPerm").value = "";
-      renderParametrosFlota();
-      renderCombustible();
-    };
-
-    window.abrirModalCombustible = () => document.getElementById("modalImportarComb").classList.replace("hidden", "flex");
-    window.cerrarModalCombustible = () => document.getElementById("modalImportarComb").classList.replace("flex", "hidden");
-
-    function detectarMesDesdeArchivo(fileName) {
-      const match = fileName.match(/20\d{2}(0[1-9]|1[0-2])/);
-      if (match && NUM_A_MES[match[1]]) return NUM_A_MES[match[1]];
-
-      const lower = fileName.toLowerCase();
-      for (const mesKey of Object.keys(ORDEN_MESES)) {
-        if (lower.includes(mesKey)) return mesKey.charAt(0).toUpperCase() + mesKey.slice(1);
-      }
-      return NUM_A_MES[String(new Date().getMonth() + 1).padStart(2, "0")];
-    }
-
-    window.procesarArchivoCombustible = () => {
-      const file = document.getElementById("inputArchivoComb").files[0];
-      if (!file) return alert("Selecciona el archivo Excel de combustible.");
-      const modo = document.querySelector('input[name="modoComb"]:checked').value;
-      const mesSelector = document.getElementById("importCombMesSelector").value;
-
-      if (modo === "reemplazar" && !esAdmin()) {
-        return alert("Solo el Administrador (Guillermo) puede reemplazar el historial completo.");
-      }
-
-      const mesDetectado = mesSelector === "AUTO" ? detectarMesDesdeArchivo(file.name) : mesSelector;
-
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const wb = XLSX.read(e.target.result, { type: "binary" });
-        const sheetName = wb.SheetNames.includes("Control de Combustible") ? "Control de Combustible" : wb.SheetNames[0];
-        const rawMatrix = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
-
-        let headerRowIdx = rawMatrix.findIndex(row => row.some(cell => {
-          const s = String(cell).toLowerCase();
-          return s.includes("móvil") || s.includes("movil");
-        }));
-        if (headerRowIdx === -1) headerRowIdx = 0;
-
-        const headers = rawMatrix[headerRowIdx].map(h => String(h).trim().toLowerCase());
-        const esFormatoSurtidor = headers.some(h => h.includes("descrip")) && !headers.some(h => h === "mes");
-
-        const nuevas = [];
-
-        for (let i = headerRowIdx + 1; i < rawMatrix.length; i++) {
-          const row = rawMatrix[i];
-          const movilRaw = String(row[0] ?? "").trim();
-          if (!movilRaw || movilRaw.toUpperCase().includes("TOTAL")) continue;
-
-          const movNum = limpiarNumeroMovil(movilRaw);
-          const catInfo = catalogoFlota[movNum] || { desc: "", permitido: 0, tipo: "RUTA" };
-
-          if (esFormatoSurtidor) {
-            const descExcel = String(row[1] ?? "").trim().toUpperCase();
-            const km = Number(row[2]) || 0;
-            const litros = Number(row[3]) || 0;
-            const importe = Number(row[4]) || 0;
-
-            if (descExcel && !catalogoFlota[movNum]) {
-              catalogoFlota[movNum] = { desc: descExcel, permitido: 0, tipo: descExcel.includes("CRANE") ? "GRUA" : "RUTA" };
-              localStorage.setItem("mv_catalogo_flota", JSON.stringify(catalogoFlota));
-            } else if (descExcel && catalogoFlota[movNum]) {
-              catalogoFlota[movNum].desc = descExcel;
-              localStorage.setItem("mv_catalogo_flota", JSON.stringify(catalogoFlota));
-            }
-
-            nuevas.push({
-              movil: movNum,
-              descripcion: descExcel || catInfo.desc,
-              mes: mesDetectado,
-              distancia_km: km,
-              combustible_l: litros,
-              promedio_permitido: catInfo.permitido || 0,
-              importe_gs: importe,
-              cargado_por: usuarioActual
-            });
-          } else {
-            const mesRaw = String(row[1] ?? "").trim();
-            if (!mesRaw) continue;
-
-            nuevas.push({
-              movil: movNum,
-              descripcion: catInfo.desc,
-              mes: mesRaw,
-              distancia_km: Number(row[2]) || 0,
-              combustible_l: Number(row[3]) || 0,
-              promedio_permitido: Number(row[5]) || catInfo.permitido || 0,
-              importe_gs: Number(row[10]) || 0,
-              cargado_por: usuarioActual
-            });
-          }
-        }
-
-        if (nuevas.length === 0) return alert("No se encontraron filas válidas en el archivo Excel.");
-
-        if (modo === "reemplazar") {
-          await supabaseClient.from("combustible").delete().neq("id", 0);
-        }
-
-        const { error } = await supabaseClient.from("combustible").insert(nuevas);
-        if (error) return alert("Error importando combustible: " + error.message);
-
-        await cargarDatosDesdeSupabase();
-        cerrarModalCombustible();
-        alert(`¡Cálculo completado! Se importaron ${nuevas.length} móviles para el mes de ${esFormatoSurtidor ? mesDetectado : 'la planilla'}.`);
-      };
-      reader.readAsBinaryString(file);
-    };
-
-    window.exportarCombustibleExcel = () => {
-      const ws = XLSX.utils.json_to_sheet(registrosCombustible.map(r => {
-        const m = calcularMetricasCombustible(r);
-        return {
-          "Móvil N°": m.movNum,
-          "Vehículo / Chapa": m.desc,
-          "Mes": r.mes,
-          "Distancia Recorrida (km)": m.km,
-          "Combustible Cargado (L)": Number(m.litros.toFixed(3)),
-          "Rendimiento Real (L/100 km)": Number(m.rendReal.toFixed(2)),
-          "Promedio Permitido (L/100 km)": m.permitido,
-          "Desvío Consumo (L/100 km)": Number(m.desvioRend.toFixed(2)),
-          "Litros Excedidos / Ahorrados (L)": Number(m.litrosDesvio.toFixed(3)),
-          "Estado de Rendimiento": m.estado,
-          "Precio Promedio (Gs./L)": Math.round(m.precioProm),
-          "Importe Total (Gs.)": Math.round(m.importe),
-          "Impacto Desvío (Gs.)": Math.round(m.impactoGs)
-        };
-      }));
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Control_Combustible");
-      XLSX.writeFile(wb, `Combustible_Flota_MV_${new Date().toISOString().slice(0,10)}.xlsx`);
-    };
-
-    // =========================================================
-    // RESPALDO TOTAL (CONSOLIDA LOS 4 MÓDULOS EN 1 EXCEL)
-    // =========================================================
-    window.descargarBackupCompleto = () => {
-      if (!tieneAccesoTotal()) return;
-      const wb = XLSX.utils.book_new();
-
-      const wsInv = XLSX.utils.json_to_sheet(inventario.map(i => {
-        const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
-        return {
-          "Codigo": i.codigo,
-          "Descripción de Producto": i.descripcion,
-          "UM": i.um,
-          "Unidades": i.unidades,
-          "Stock F9": i.stockF9,
-          "Diferencia": tieneFisico ? (Number(i.cantidadFisica) - Number(i.stockF9 || 0)) : "",
-          "Cantidad Fisica": tieneFisico ? i.cantidadFisica : "",
-          "Ubicación": i.ubicacion || ""
-        };
-      }));
-      XLSX.utils.book_append_sheet(wb, wsInv, "Inventario");
-
-      const wsKar = XLSX.utils.json_to_sheet(movimientos.map(m => ({
-        "Fecha": m.fecha,
-        "Tipo": m.tipo,
-        "Codigo": m.codigo,
-        "Descripcion": m.descripcion,
-        "Cantidad": m.cantidad,
-        "Saldo": m.saldo,
-        "Motivo": m.motivo || "",
-        "Responsable": m.responsable || ""
-      })));
-      XLSX.utils.book_append_sheet(wb, wsKar, "Kardex_Movimientos");
-
-      ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].forEach(sec => {
-        const listaSec = remisiones.filter(r => r.sector === sec).map(r => ({
-          "ITEM": r.item,
-          "Nº REMISION": r.nro_remision,
-          "Nº REG.": r.nro_reg || "",
-          "FECHA": formatearFechaPY(r.fecha),
-          "CANT. REM. ARCH.": r.cant_arch ?? 0,
-          "OBSERVACION": r.observacion || "",
-          "ESTADO FIRMA": r.devuelta_firmada ? `DEVUELTA (${r.confirmado_por || 'OK'})` : "PENDIENTE",
-          "CARGADO POR": r.cargado_por || ""
-        }));
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(listaSec), "Rem_" + NOMBRES_SECTOR[sec]);
-      });
-
-      const wsComb = XLSX.utils.json_to_sheet(registrosCombustible.map(r => {
-        const m = calcularMetricasCombustible(r);
-        return {
-          "Móvil N°": m.movNum,
-          "Vehículo / Chapa": m.desc,
-          "Mes": r.mes,
-          "Distancia (km)": m.km,
-          "Combustible (L)": Number(m.litros.toFixed(3)),
-          "Rendimiento Real": Number(m.rendReal.toFixed(2)),
-          "Permitido": m.permitido,
-          "Litros Desvio": Number(m.litrosDesvio.toFixed(3)),
-          "Estado": m.estado,
-          "Importe Total (Gs.)": Math.round(m.importe),
-          "Impacto Desvio (Gs.)": Math.round(m.impactoGs)
-        };
-      }));
-      XLSX.utils.book_append_sheet(wb, wsComb, "Combustible_Flota");
-
-      const fechaStamp = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `RESPALDO_TOTAL_ControlInterno_MV_${fechaStamp}.xlsx`);
-    };
-
-    // =========================================================
-    // LÓGICA MÓDULO 2: REMISIONES + CORRELATIVIDAD + SEMÁFORO
-    // =========================================================
-    window.cambiarSectorRem = (sector) => {
-      if (!tieneAccesoTotal() && sectorAsignado && sector !== sectorAsignado) return;
-
-      sectorRemActual = sector;
-      document.getElementById("tituloSectorRem").textContent = NOMBRES_SECTOR[sector];
-      document.getElementById("lblSectorForm").textContent = NOMBRES_SECTOR[sector];
-      document.getElementById("modalRemSectorNombre").textContent = NOMBRES_SECTOR[sector];
-
-      ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].forEach(s => {
-        document.getElementById("sec-" + s).className = s === sector
-          ? "px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow"
-          : "px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100";
-      });
-
-      actualizarSiguienteItemRem();
-      renderTablaRemisiones();
-    };
-
-    function actualizarSiguienteItemRem() {
-      const delSector = remisiones.filter(r => r.sector === sectorRemActual);
-      const maxItem = delSector.reduce((max, r) => Math.max(max, Number(r.item || 0)), 0);
-      document.getElementById("remItem").value = maxItem + 1;
-    }
-
-    window.verTodosLosMesesRem = () => {
-      document.getElementById("filtroMesRem").value = "";
-      renderTablaRemisiones();
-    };
-
-    window.limpiarFiltrosRem = () => {
-      ["fRemItem", "fRemNro", "fRemReg", "fRemFecha", "fRemArch", "fRemObs", "fRemUsuario"].forEach(id => {
-        document.getElementById(id).value = "";
-      });
-      document.getElementById("fRemFirma").value = "TODOS";
-      document.getElementById("fRemSemaforo").value = "TODOS";
-      renderTablaRemisiones();
-    };
-
-    function formatearFechaPY(fechaISO) {
-      if (!fechaISO) return "";
-      const partes = fechaISO.split("-");
-      if (partes.length !== 3) return fechaISO;
-      return `${Number(partes[2])}/${Number(partes[1])}/${partes[0]}`;
-    }
-
-    function calcularDiasTranscurridos(fechaISO) {
-      if (!fechaISO) return 0;
-      const fEmision = new Date(fechaISO + "T00:00:00");
-      const fHoy = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00");
-      const diffMs = fHoy - fEmision;
-      return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-    }
-
-    function verificarSaltosCorrelatividad(listaSector) {
-      const alertaBox = document.getElementById("alertaCorrelatividad");
-      const textoBox = document.getElementById("textoCorrelatividad");
-
-      const numeros = listaSector
-        .map(r => Number(String(r.nro_remision || "").replace(/\D/g, "")))
-        .filter(n => !isNaN(n) && n > 0)
-        .sort((a, b) => a - b);
-
-      const unicos = [...new Set(numeros)];
-      const faltantes = [];
-
-      for (let i = 1; i < unicos.length; i++) {
-        const diff = unicos[i] - unicos[i - 1];
-        if (diff > 1 && diff <= 50) {
-          for (let faltante = unicos[i - 1] + 1; faltante < unicos[i]; faltante++) {
-            faltantes.push(faltante);
-          }
-        }
-      }
-
-      if (faltantes.length > 0) {
-        const muestra = faltantes.slice(0, 12).join(", ") + (faltantes.length > 12 ? ` ... (+${faltantes.length - 12} más)` : "");
-        textoBox.textContent = `En ${NOMBRES_SECTOR[sectorRemActual]} faltan registrar las siguientes remisiones intermedias: Nº ${muestra}. Verifica si fueron anuladas o extraviadas.`;
-        alertaBox.classList.remove("hidden");
-      } else {
-        alertaBox.classList.add("hidden");
-      }
-    }
-
-    window.agregarRemision = async () => {
-      const sectorDestino = tieneAccesoTotal() ? sectorRemActual : sectorAsignado;
-      const item = Number(document.getElementById("remItem").value) || 1;
-      const nro_remision = document.getElementById("remNro").value.trim();
-      const nro_reg = document.getElementById("remReg").value.trim();
-      const fecha = document.getElementById("remFecha").value;
-      const cant_arch = Number(document.getElementById("remCantArch").value) || 0;
-      const observacion = document.getElementById("remObs").value.trim().toUpperCase();
-      const devuelta_firmada = document.getElementById("remFirmadaInit").value === "true";
-
-      if (!nro_remision || !fecha) {
-        return alert("Completa al menos el Nº de Remisión y la Fecha.");
-      }
-
-      const { error } = await supabaseClient.from("remisiones").insert([{
-        sector: sectorDestino,
-        item,
-        nro_remision,
-        nro_reg,
-        fecha,
-        cant_arch,
-        observacion,
-        devuelta_firmada,
-        confirmado_por: devuelta_firmada ? usuarioActual : null,
-        cargado_por: usuarioActual
-      }]);
-
-      if (error) return alert("Error al guardar remisión: " + error.message);
-
-      document.getElementById("remNro").value = "";
-      document.getElementById("remReg").value = "";
-      document.getElementById("remObs").value = "";
-      await cargarDatosDesdeSupabase();
-    };
-
-    window.alternarFirmaRem = async (id, estadoActual) => {
-      const nuevoEstado = !estadoActual;
-      const { error } = await supabaseClient
-        .from("remisiones")
-        .update({
-          devuelta_firmada: nuevoEstado,
-          confirmado_por: nuevoEstado ? usuarioActual : null
-        })
-        .eq("id", id);
-
-      if (error) return alert("Error actualizando firma: " + error.message);
-      await cargarDatosDesdeSupabase();
-    };
-
-    window.eliminarRemision = async (id, nro) => {
-      if (!esAdmin()) {
-        return alert("Permiso denegado: Solo el Administrador (Guillermo) puede eliminar remisiones registradas.");
-      }
-      if (!confirm(`¿Seguro que deseas eliminar la remisión Nº ${nro}? Esta acción quedará auditada en el historial.`)) return;
-
-      const { error } = await supabaseClient.from("remisiones").delete().eq("id", id);
-      if (error) return alert("Error al eliminar: " + error.message);
-
-      await supabaseClient.from("movimientos").insert([{
-        timestamp: Date.now(),
-        fecha: new Date().toLocaleString("es-PY"),
-        tipo: "ELIMINACIÓN REM.",
-        codigo: "REM-" + nro,
-        descripcion: `Remisión Nº ${nro} (${NOMBRES_SECTOR[sectorRemActual]})`,
-        cantidad: 0,
-        saldo: 0,
-        motivo: "Registro eliminado por Administrador",
-        responsable: usuarioActual
-      }]);
-
-      await cargarDatosDesdeSupabase();
-    };
-
-    window.renderTablaRemisiones = () => {
-      const mesFiltro = document.getElementById("filtroMesRem").value;
-      const hoy = new Date().toISOString().slice(0, 10);
-
-      const delSector = remisiones.filter(r => r.sector === sectorRemActual);
-      verificarSaltosCorrelatividad(delSector);
-
-      const cantHoy = delSector.filter(r => r.fecha === hoy).length;
-      const delMes = mesFiltro ? delSector.filter(r => String(r.fecha || "").startsWith(mesFiltro)) : delSector;
-      const pendientes = delMes.filter(r => !r.devuelta_firmada).length;
-      const firmadas = delMes.filter(r => r.devuelta_firmada).length;
-
-      document.getElementById("kpiRemHoy").textContent = cantHoy;
-      document.getElementById("kpiRemMes").textContent = delMes.length;
-      document.getElementById("kpiRemPendientes").textContent = pendientes;
-      document.getElementById("kpiRemFirmadas").textContent = firmadas;
-
-      const fItem = document.getElementById("fRemItem").value.trim().toLowerCase();
-      const fNro = document.getElementById("fRemNro").value.trim().toLowerCase();
-      const fReg = document.getElementById("fRemReg").value.trim().toLowerCase();
-      const fFecha = document.getElementById("fRemFecha").value.trim().toLowerCase();
-      const fArch = document.getElementById("fRemArch").value.trim().toLowerCase();
-      const fObs = document.getElementById("fRemObs").value.trim().toLowerCase();
-      const fFirma = document.getElementById("fRemFirma").value;
-      const fSemaforo = document.getElementById("fRemSemaforo").value;
-      const fUsuario = document.getElementById("fRemUsuario").value.trim().toLowerCase();
-
-      const filtrados = delMes.filter(r => {
-        const fechaVisual = formatearFechaPY(r.fecha);
-        const dias = calcularDiasTranscurridos(r.fecha);
-        let colorSem = "VERDE";
-        if (!r.devuelta_firmada) {
-          if (dias > 5) colorSem = "ROJO";
-          else if (dias >= 3) colorSem = "AMARILLO";
-        }
-
-        if (fItem && !String(r.item || "").toLowerCase().includes(fItem)) return false;
-        if (fNro && !String(r.nro_remision || "").toLowerCase().includes(fNro)) return false;
-        if (fReg && !String(r.nro_reg || "").toLowerCase().includes(fReg)) return false;
-        if (fFecha && !fechaVisual.includes(fFecha)) return false;
-        if (fArch && !String(r.cant_arch ?? "").toLowerCase().includes(fArch)) return false;
-        if (fObs && !String(r.observacion || "").toLowerCase().includes(fObs)) return false;
-        if (fUsuario && !String(r.cargado_por || "").toLowerCase().includes(fUsuario)) return false;
-        if (fFirma === "PENDIENTE" && r.devuelta_firmada) return false;
-        if (fFirma === "FIRMADA" && !r.devuelta_firmada) return false;
-        if (fSemaforo !== "TODOS") {
-          if (r.devuelta_firmada) return false;
-          if (colorSem !== fSemaforo) return false;
-        }
-        return true;
-      });
-
-      const tbody = document.getElementById("tablaRemisiones");
-      if (filtrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-xs text-slate-500">No hay remisiones registradas para los filtros seleccionados en ${NOMBRES_SECTOR[sectorRemActual]}.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtrados.map(r => {
-        const dias = calcularDiasTranscurridos(r.fecha);
-        let semaforoHtml = `<span class="text-xs text-slate-400">Archivada</span>`;
-        if (!r.devuelta_firmada) {
-          if (dias > 5) {
-            semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800 border border-red-300">🔴 ${dias} días</span>`;
-          } else if (dias >= 3) {
-            semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">🟡 ${dias} días</span>`;
-          } else {
-            semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ${dias} d</span>`;
-          }
-        }
-
-        const badgeFirma = r.devuelta_firmada
-          ? `<button type="button" onclick="alternarFirmaRem(${r.id}, true)" title="Confirmado por ${r.confirmado_por || '-'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition">✅ Devuelta (${r.confirmado_por || 'OK'})</button>`
-          : `<button type="button" onclick="alternarFirmaRem(${r.id}, false)" title="Clic para marcar como devuelta firmada" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">⏳ Pendiente firma</button>`;
-
-        const btnBorrarHtml = esAdmin()
-          ? `<button type="button" onclick="eliminarRemision(${r.id}, '${r.nro_remision}')" class="text-red-600 hover:text-red-800 font-bold text-xs px-2 py-0.5 rounded hover:bg-red-50">✕</button>`
-          : `<span title="Solo Administrador puede eliminar" class="text-slate-300 text-xs">🔒</span>`;
-
-        return `
-          <tr class="hover:bg-blue-50/50 ${!r.devuelta_firmada && dias > 5 ? 'bg-red-50/35' : (!r.devuelta_firmada ? 'bg-amber-50/30' : '')}">
-            <td class="py-2 px-2 text-center font-mono font-bold text-slate-800 border-r border-slate-200">${r.item || "-"}</td>
-            <td class="py-2 px-2.5 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">${r.nro_remision}</td>
-            <td class="py-2 px-2.5 text-center font-mono text-slate-800 border-r border-slate-200">${r.nro_reg || "-"}</td>
-            <td class="py-2 px-2.5 text-center text-slate-800 border-r border-slate-200">${formatearFechaPY(r.fecha)}</td>
-            <td class="py-2 px-2 text-center font-semibold border-r border-slate-200">${r.cant_arch ?? 0}</td>
-            <td class="py-2 px-3 font-medium text-slate-900 border-r border-slate-200">${r.observacion || "-"}</td>
-            <td class="py-2 px-2.5 text-center border-r border-slate-200">${semaforoHtml}</td>
-            <td class="py-2 px-2.5 text-center border-r border-slate-200">${badgeFirma}</td>
-            <td class="py-2 px-2 text-center text-xs font-medium text-slate-600 border-r border-slate-200">${r.cargado_por || "-"}</td>
-            <td class="no-print py-2 px-2 text-center">${btnBorrarHtml}</td>
-          </tr>`;
-      }).join("");
-    };
-
-    window.abrirModalImportarRem = () => document.getElementById("modalImportarRem").classList.replace("hidden", "flex");
-    window.cerrarModalImportarRem = () => document.getElementById("modalImportarRem").classList.replace("flex", "hidden");
-
-    function parsearFechaExcel(val) {
-      if (!val) return new Date().toISOString().slice(0, 10);
-      if (typeof val === "number") {
-        const d = XLSX.SSF.parse_date_code(val);
-        if (d) return `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
-      }
-      const str = String(val).trim();
-      const partes = str.split(/[\/\-]/);
-      if (partes.length === 3) {
-        if (partes[0].length === 4) return `${partes[0]}-${partes[1].padStart(2, "0")}-${partes[2].padStart(2, "0")}`;
-        return `${partes[2]}-${partes[1].padStart(2, "0")}-${partes[0].padStart(2, "0")}`;
-      }
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    window.procesarArchivoRemisiones = () => {
-      const file = document.getElementById("inputArchivoRem").files[0];
-      if (!file) return alert("Selecciona un archivo Excel.");
-      const sectorDestino = tieneAccesoTotal() ? sectorRemActual : sectorAsignado;
-
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const wb = XLSX.read(e.target.result, { type: "binary" });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-        const nuevas = [];
-
-        rows.forEach((r, idx) => {
-          const nroRem = obtenerCol(r, ["nº remision", "nro remision", "remision", "n remision"]);
-          if (!nroRem && nroRem !== 0) return;
-
-          const itemVal = obtenerCol(r, ["item"]);
-          const nroReg = obtenerCol(r, ["nº reg.", "nº reg", "nro reg", "registro"]);
-          const fechaVal = obtenerCol(r, ["fecha"]);
-          const cantArch = obtenerCol(r, ["cant. rem. arch.", "cant. rem. arch", "cant rem arch", "arch"]);
-          const obsVal = obtenerCol(r, ["observacion", "observaciones"]);
-
-          nuevas.push({
-            sector: sectorDestino,
-            item: Number(itemVal) || (idx + 1),
-            nro_remision: String(nroRem).trim(),
-            nro_reg: String(nroReg ?? "").trim(),
-            fecha: parsearFechaExcel(fechaVal),
-            cant_arch: Number(cantArch) || 0,
-            observacion: String(obsVal || "").trim().toUpperCase(),
-            devuelta_firmada: false,
-            cargado_por: usuarioActual
-          });
-        });
-
-        if (nuevas.length === 0) return alert("No se encontraron filas válidas con columna 'Nº REMISION'.");
-
-        const { error } = await supabaseClient.from("remisiones").insert(nuevas);
-        if (error) return alert("Error importando remisiones: " + error.message);
-
-        await cargarDatosDesdeSupabase();
-        cerrarModalImportarRem();
-        alert(`Se importaron ${nuevas.length} remisiones en ${NOMBRES_SECTOR[sectorDestino]}.`);
-      };
-      reader.readAsBinaryString(file);
-    };
-
-    window.exportarRemisionesExcel = () => {
-      const mesFiltro = document.getElementById("filtroMesRem").value;
-      const delSector = remisiones.filter(r => r.sector === sectorRemActual);
-      const lista = mesFiltro ? delSector.filter(r => String(r.fecha || "").startsWith(mesFiltro)) : delSector;
-
-      const ws = XLSX.utils.json_to_sheet(lista.map(r => ({
-        "ITEM": r.item,
-        "Nº REMISION": r.nro_remision,
-        "Nº REG.": r.nro_reg || "",
-        "FECHA": formatearFechaPY(r.fecha),
-        "CANT. REM. ARCH.": r.cant_arch ?? 0,
-        "OBSERVACION": r.observacion || "",
-        "ESTADO FIRMA": r.devuelta_firmada ? `DEVUELTA FIRMADA (${r.confirmado_por || 'OK'})` : `PENDIENTE (${calcularDiasTranscurridos(r.fecha)} días)`,
-        "CARGADO POR": r.cargado_por || ""
-      })));
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, NOMBRES_SECTOR[sectorRemActual]);
-      XLSX.writeFile(wb, `Remisiones_${NOMBRES_SECTOR[sectorRemActual]}_${mesFiltro || 'Historial'}.xlsx`);
-    };
-
-    // =========================================================
-    // TABLERO RESUMEN GERENCIAL
-    // =========================================================
-    window.renderResumenGerencial = () => {
-      if (!tieneAccesoTotal()) return;
-      const mesGer = document.getElementById("filtroMesGerencia").value;
-
-      const totalItems = inventario.length;
-      const contados = inventario.filter(i => i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined);
-      const sinDiferencia = contados.filter(i => Number(i.cantidadFisica) === Number(i.stockF9 || 0));
-      const conDiferencia = contados.length - sinDiferencia.length;
-
-      const exactitudPct = contados.length > 0 ? ((sinDiferencia.length / contados.length) * 100).toFixed(1) : "100.0";
-      const avancePct = totalItems > 0 ? ((contados.length / totalItems) * 100).toFixed(1) : "0.0";
-
-      document.getElementById("gerExactitud").textContent = exactitudPct + "%";
-      document.getElementById("gerExactitudSub").textContent = `${conDiferencia} ítems con diferencia sobre ${contados.length} auditados`;
-      document.getElementById("gerAvanceConteo").textContent = avancePct + "%";
-      document.getElementById("gerAvanceSub").textContent = `${contados.length} de ${totalItems} ítems totales`;
-
-      const remMes = mesGer ? remisiones.filter(r => String(r.fecha || "").startsWith(mesGer)) : remisiones;
-      const pendGlobal = remisiones.filter(r => !r.devuelta_firmada);
-      const atrasadas5d = pendGlobal.filter(r => calcularDiasTranscurridos(r.fecha) > 5);
-
-      document.getElementById("gerTotalRemMes").textContent = remMes.length;
-      document.getElementById("gerRemAtrasadas").textContent = atrasadas5d.length;
-      document.getElementById("gerRemPendGlobal").textContent = `${pendGlobal.length} pendientes de firma en total`;
-
-      const tbodySec = document.getElementById("tablaGerenciaSectores");
-      tbodySec.innerHTML = ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].map(sec => {
-        const lista = remMes.filter(r => r.sector === sec);
-        const dev = lista.filter(r => r.devuelta_firmada).length;
-        const pend = lista.length - dev;
-        const pct = lista.length > 0 ? Math.round((dev / lista.length) * 100) : 100;
-        return `
-          <tr>
-            <td class="py-2.5 px-3 font-bold text-slate-800">${NOMBRES_SECTOR[sec]}</td>
-            <td class="py-2.5 px-3 text-center font-semibold">${lista.length}</td>
-            <td class="py-2.5 px-3 text-center text-emerald-700 font-bold">${dev}</td>
-            <td class="py-2.5 px-3 text-center text-amber-600 font-bold">${pend}</td>
-            <td class="py-2.5 px-3 text-right font-extrabold text-[#04218a]">${pct}%</td>
-          </tr>`;
-      }).join("");
-
-      const conteoPersonas = {};
-      pendGlobal.forEach(r => {
-        const nombre = (r.observacion || "SIN ESPECIFICAR").trim();
-        const clave = `${nombre}|||${r.sector}`;
-        conteoPersonas[clave] = (conteoPersonas[clave] || 0) + 1;
-      });
-
-      const ranking = Object.entries(conteoPersonas)
-        .map(([k, count]) => {
-          const [persona, sec] = k.split("|||");
-          return { persona, sector: NOMBRES_SECTOR[sec] || sec, count };
-        })
-        .sort((a, b) => b.count - a.count);
-
-      const tbodyRank = document.getElementById("tablaGerenciaRanking");
-      if (ranking.length === 0) {
-        tbodyRank.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-xs text-emerald-700 font-semibold">✅ No hay remisiones pendientes de devolución.</td></tr>`;
-      } else {
-        tbodyRank.innerHTML = ranking.map(item => `
-          <tr>
-            <td class="py-2 px-3 font-medium text-slate-800">${item.persona}</td>
-            <td class="py-2 px-3 text-center text-xs text-slate-600">${item.sector}</td>
-            <td class="py-2 px-3 text-center font-bold text-red-600">${item.count}</td>
-          </tr>`).join("");
-      }
-    };
-
-    // =========================================================
-    // LÓGICA MÓDULO 1: CONTROL DE INVENTARIO
-    // =========================================================
-    const fmtNum = (n) => Number(n || 0).toLocaleString("es-PY", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
-
-    function actualizarTodo() {
-      document.getElementById("kpiItems").textContent = inventario.length;
-      document.getElementById("kpiDiferencias").textContent = inventario.filter(i => {
-        if (i.cantidadFisica === "" || i.cantidadFisica === null || i.cantidadFisica === undefined) return false;
-        return Number(i.cantidadFisica) !== Number(i.stockF9 || 0);
-      }).length;
-      renderTabla();
-      renderAuditoria();
-      renderResumenGerencial();
-    }
-
-    window.guardarCampoDirecto = async (codigo, campo, valor) => {
-      if (!tieneAccesoTotal()) return;
-      const item = inventario.find(i => String(i.codigo) === String(codigo));
-      if (!item) return;
-
-      const updateObj = {
-        actualizado_por: usuarioActual,
-        updated_at: new Date().toISOString()
-      };
-
-      if (campo === "cantidadFisica") {
-        const numVal = valor === "" ? null : Number(valor);
-        item.cantidadFisica = valor === "" ? "" : numVal;
-        updateObj.cantidad_fisica = numVal;
-      } else if (campo === "ubicacion") {
-        const strVal = String(valor).trim();
-        item.ubicacion = strVal;
-        updateObj.ubicacion = strVal;
-      }
-
-      actualizarTodo();
-
-      const { error } = await supabaseClient
-        .from("inventario")
-        .update(updateObj)
-        .eq("codigo", String(codigo));
-
-      if (error) alert("Error al guardar cambio: " + error.message);
-    };
-
-    window.renderTabla = () => {
-      const q = document.getElementById("buscador").value.toLowerCase();
-      const est = document.getElementById("filtroEstado").value;
-      const tbody = document.getElementById("tablaInventario");
-
-      let filtrados = inventario.filter(i => {
-        const matchTexto = [i.codigo, i.descripcion, i.um, i.ubicacion].some(v => String(v || "").toLowerCase().includes(q));
-        const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
-        const conDiff = tieneFisico && Number(i.cantidadFisica) !== Number(i.stockF9 || 0);
-
-        if (est === "PENDIENTE" && tieneFisico) return false;
-        if (est === "CONTADO" && !tieneFisico) return false;
-        if (est === "DIFERENCIA" && !conDiff) return false;
-        return matchTexto;
-      });
-
-      if (ordenarPorUbicacion) {
-        filtrados = [...filtrados].sort((a, b) => String(a.ubicacion || "ZZZ").localeCompare(String(b.ubicacion || "ZZZ")));
-      }
-
-      tbody.innerHTML = filtrados.map(i => {
-        const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
-        const valFisica = tieneFisico ? i.cantidadFisica : "";
-        const diff = tieneFisico ? (Number(i.cantidadFisica) - Number(i.stockF9 || 0)) : null;
-
-        let diffHtml = `<span class="text-slate-400">-</span>`;
-        let diffClass = "";
-        if (diff !== null) {
-          if (diff !== 0) {
-            diffClass = "bg-[#fef08a] text-slate-900 font-bold";
-            diffHtml = diff > 0 ? `+${fmtNum(diff)}` : fmtNum(diff);
-          } else {
-            diffClass = "bg-emerald-50 text-emerald-700 font-semibold";
-            diffHtml = "0,00";
-          }
-        }
-
-        return `
-          <tr class="hover:bg-blue-50/50">
-            <td class="py-2 px-3 font-mono font-semibold text-xs border-r border-slate-200">${i.codigo}</td>
-            <td class="py-2 px-3 font-medium text-slate-900 border-r border-slate-200">${i.descripcion}</td>
-            <td class="py-2 px-3 text-slate-700 border-r border-slate-200">${i.um || "Unid"}</td>
-            <td class="py-2 px-3 text-right border-r border-slate-200">${fmtNum(i.unidades)}</td>
-            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.stockF9)}</td>
-            <td class="py-2 px-3 text-right border-r border-slate-200 ${diffClass}">${diffHtml}</td>
-            <td class="py-1.5 px-3 text-center border-r border-slate-200">
-              <input type="number" step="any" value="${valFisica}" placeholder="0.00"
-                onchange="guardarCampoDirecto('${i.codigo}', 'cantidadFisica', this.value)"
-                class="cream-input w-28 px-2 py-1 text-right rounded text-sm">
-            </td>
-            <td class="py-1.5 px-3 border-r border-slate-200">
-              <input type="text" value="${i.ubicacion || ""}" placeholder=""
-                onchange="guardarCampoDirecto('${i.codigo}', 'ubicacion', this.value)"
-                class="cream-input w-36 px-2 py-1 rounded text-sm">
-            </td>
-            <td class="no-print py-2 px-3 text-center">
-              <button type="button" onclick="abrirModalMov('${i.codigo}')" class="bg-[#0275d8] hover:bg-[#025aa5] text-white font-semibold text-xs px-2.5 py-1 rounded shadow-sm">
-                Mover
-              </button>
-            </td>
-          </tr>`;
-      }).join("");
-    };
-
-    window.renderAuditoria = () => {
-      const tbody = document.getElementById("tablaAuditoria");
-      const contados = inventario.filter(i => i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined);
-
-      tbody.innerHTML = contados.map(i => {
-        const diff = Number(i.cantidadFisica) - Number(i.stockF9 || 0);
-        const diffBg = diff !== 0 ? "bg-[#fef08a] text-slate-900" : "bg-emerald-50 text-emerald-700";
-        return `
-          <tr class="hover:bg-blue-50/50">
-            <td class="py-2 px-3 font-mono text-xs border-r border-slate-200">${i.codigo}</td>
-            <td class="py-2 px-3 border-r border-slate-200">${i.descripcion}</td>
-            <td class="py-2 px-3 border-r border-slate-200">${i.um || "Unid"}</td>
-            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.stockF9)}</td>
-            <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(i.cantidadFisica)}</td>
-            <td class="py-2 px-3 text-right font-bold border-r border-slate-200 ${diffBg}">
-              ${diff > 0 ? '+' + fmtNum(diff) : fmtNum(diff)}
-            </td>
-            <td class="py-2 px-3 text-slate-600">${i.ubicacion || "-"}</td>
-          </tr>`;
-      }).join("");
-    };
-
-    window.aplicarAjustesAuditoria = async () => {
-      if (!esAdmin()) {
-        return alert("Acceso restringido: Solo el Administrador (Guillermo) puede aplicar ajustes masivos sobre el Stock F9.");
-      }
-
-      const actualizaciones = [];
-      const nuevosMovs = [];
-
-      for (const item of inventario) {
-        const tieneFisico = item.cantidadFisica !== "" && item.cantidadFisica !== null && item.cantidadFisica !== undefined;
-        if (tieneFisico && Number(item.cantidadFisica) !== Number(item.stockF9 || 0)) {
-          const nuevoStock = Number(item.cantidadFisica);
-          const diff = nuevoStock - Number(item.stockF9 || 0);
-          actualizaciones.push({
-            codigo: String(item.codigo),
-            descripcion: item.descripcion,
-            um: item.um,
-            unidades: nuevoStock,
-            stock_f9: nuevoStock,
-            cantidad_fisica: nuevoStock,
-            ubicacion: item.ubicacion || "",
-            actualizado_por: usuarioActual,
-            updated_at: new Date().toISOString()
-          });
-          nuevosMovs.push({
-            timestamp: Date.now(),
-            fecha: new Date().toLocaleString("es-PY"),
-            tipo: "AUDITORIA",
-            codigo: String(item.codigo),
-            descripcion: item.descripcion,
-            cantidad: diff,
-            saldo: nuevoStock,
-            motivo: "Ajuste masivo por Cantidad Física",
-            responsable: usuarioActual
-          });
-        }
-      }
-
-      if (actualizaciones.length === 0) return alert("No hay diferencias entre Cantidad Fisica y Stock F9 para ajustar.");
-
-      const { error } = await supabaseClient.from("inventario").upsert(actualizaciones, { onConflict: "codigo" });
-      if (error) return alert("Error aplicando ajustes: " + error.message);
-
-      await supabaseClient.from("movimientos").insert(nuevosMovs);
-      await cargarDatosDesdeSupabase();
-      alert(`Se actualizaron ${actualizaciones.length} ítems registrados a nombre de ${usuarioActual}.`);
-    };
-
-    function renderKardex() {
-      const tbody = document.getElementById("tablaKardex");
-      tbody.innerHTML = movimientos.map(m => `
-        <tr class="hover:bg-slate-50 text-xs">
-          <td class="py-2 px-3 text-slate-500 border-r border-slate-200">${m.fecha}</td>
-          <td class="py-2 px-3 font-semibold border-r border-slate-200">${m.tipo}</td>
-          <td class="py-2 px-3 font-mono border-r border-slate-200">${m.codigo}</td>
-          <td class="py-2 px-3 border-r border-slate-200">${m.descripcion}</td>
-          <td class="py-2 px-3 text-right font-bold border-r border-slate-200">${m.cantidad > 0 ? '+' + fmtNum(m.cantidad) : fmtNum(m.cantidad)}</td>
-          <td class="py-2 px-3 text-right font-semibold border-r border-slate-200">${fmtNum(m.saldo)}</td>
-          <td class="py-2 px-3 border-r border-slate-200">${m.motivo || "-"}</td>
-          <td class="py-2 px-3 font-medium text-[#04218a]">${m.responsable || "-"}</td>
-        </tr>
-      `).join("");
-    }
-
-    window.cambiarTab = (tab) => {
-      ["inventario", "auditoria", "kardex"].forEach(t => {
-        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
-        const btn = document.getElementById("tab-" + t);
-        btn.className = t === tab
-          ? "px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#0275d8] text-white shadow-sm"
-          : "px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100";
-      });
-    };
-
-    window.imprimirReporte = (ordenado) => {
-      ordenarPorUbicacion = ordenado;
-      renderTabla();
-      setTimeout(() => {
-        window.print();
-        ordenarPorUbicacion = false;
-        renderTabla();
-      }, 150);
-    };
-
-    window.abrirModalCarga = () => document.getElementById("modalCarga").classList.replace("hidden", "flex");
-    window.cerrarModalCarga = () => document.getElementById("modalCarga").classList.replace("flex", "hidden");
-
-    function obtenerCol(fila, posiblesNombres) {
-      const keys = Object.keys(fila);
-      for (const nombre of posiblesNombres) {
-        const found = keys.find(k => k.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === nombre);
-        if (found !== undefined) return fila[found];
-      }
-      return undefined;
-    }
-
-    window.procesarArchivo = () => {
-      if (!tieneAccesoTotal()) return;
-      const file = document.getElementById("inputArchivo").files[0];
-      if (!file) return alert("Selecciona un archivo Excel o CSV.");
-      const modo = document.querySelector('input[name="modoCarga"]:checked').value;
-
-      if (modo === "reemplazar" && !esAdmin()) {
-        return alert("Solo el Administrador (Guillermo) puede reemplazar todo el inventario.");
-      }
-
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const wb = XLSX.read(e.target.result, { type: "binary" });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-
-        if (modo === "reemplazar") {
-          await supabaseClient.from("inventario").delete().neq("id", 0);
-        }
-
-        const mapaUnico = new Map();
-        rows.forEach(r => {
-          const codRaw = obtenerCol(r, ["codigo", "cod"]);
-          const codigo = String(codRaw ?? "").trim();
-          if (!codigo) return;
-
-          const descRaw = obtenerCol(r, ["descripcion de producto", "descripcion", "producto"]);
-          const umRaw = obtenerCol(r, ["um", "unidad", "medida"]);
-          const unidRaw = obtenerCol(r, ["unidades", "unidad_cant"]);
-          const stockF9Raw = obtenerCol(r, ["stock f9", "stockf9", "stock"]);
-          const fisicaRaw = obtenerCol(r, ["cantidad fisica", "cantidadfisica", "fisico"]);
-          const ubicRaw = obtenerCol(r, ["ubicacion", "sector"]);
-
-          const stockF9Num = Number(stockF9Raw !== "" && stockF9Raw !== undefined ? stockF9Raw : (unidRaw || 0));
-          const unidNum = Number(unidRaw !== "" && unidRaw !== undefined ? unidRaw : stockF9Num);
-          const fisicaVal = (fisicaRaw === "" || fisicaRaw === undefined || fisicaRaw === null) ? null : Number(fisicaRaw);
-
-          mapaUnico.set(codigo, {
-            codigo,
-            descripcion: String(descRaw || "Sin descripción").trim(),
-            um: String(umRaw || "Unid").trim(),
-            unidades: unidNum,
-            stock_f9: stockF9Num,
-            cantidad_fisica: fisicaVal,
-            ubicacion: String(ubicRaw || "").trim(),
-            actualizado_por: usuarioActual,
-            updated_at: new Date().toISOString()
-          });
-        });
-
-        const listaFinal = Array.from(mapaUnico.values());
-        if (listaFinal.length === 0) return alert("No se encontraron filas con columna 'Codigo'.");
-
-        const { error } = await supabaseClient
-          .from("inventario")
-          .upsert(listaFinal, { onConflict: "codigo" });
-
-        if (error) {
-          alert("Error importando archivo: " + error.message);
-          return;
-        }
-
-        await cargarDatosDesdeSupabase();
-        cerrarModalCarga();
-        alert(`Importación completada (${listaFinal.length} productos cargados en Supabase).`);
-      };
-      reader.readAsBinaryString(file);
-    };
-
-    window.abrirModalMov = (codigo) => {
-      const item = inventario.find(i => String(i.codigo) === String(codigo));
-      if (!item) return;
-      document.getElementById("movCodigo").value = item.codigo;
-      document.getElementById("movItemInfo").textContent = `${item.codigo} - ${item.descripcion} (Stock F9 actual: ${fmtNum(item.stockF9)} ${item.um})`;
-      document.getElementById("movCantidad").value = "";
-      document.getElementById("movResponsable").value = usuarioActual;
-      document.getElementById("modalMovimiento").classList.replace("hidden", "flex");
-    };
-    window.cerrarModalMov = () => document.getElementById("modalMovimiento").classList.replace("flex", "hidden");
-
-    window.guardarMovimiento = async () => {
-      if (!tieneAccesoTotal()) return;
-      const codigo = document.getElementById("movCodigo").value;
-      const tipo = document.getElementById("movTipo").value;
-      const cant = Number(document.getElementById("movCantidad").value);
-      const motivo = document.getElementById("movMotivo").value.trim();
-
-      if (!cant || cant < 0) return alert("Ingresa una cantidad válida.");
-
-      const item = inventario.find(i => String(i.codigo) === String(codigo));
-      let nuevoStock = Number(item.stockF9 || 0);
-      let delta = cant;
-
-      if (tipo === "ENTRADA") nuevoStock += cant;
-      else if (tipo === "SALIDA") { nuevoStock -= cant; delta = -cant; }
-      else if (tipo === "AJUSTE") { delta = cant - nuevoStock; nuevoStock = cant; }
-
-      const { error: updErr } = await supabaseClient
-        .from("inventario")
-        .update({
-          unidades: nuevoStock,
-          stock_f9: nuevoStock,
-          actualizado_por: usuarioActual,
-          updated_at: new Date().toISOString()
-        })
-        .eq("codigo", String(codigo));
-
-      if (updErr) return alert("Error actualizando stock: " + updErr.message);
-
-      await supabaseClient.from("movimientos").insert([{
-        timestamp: Date.now(),
-        fecha: new Date().toLocaleString("es-PY"),
-        tipo,
-        codigo: String(item.codigo),
-        descripcion: item.descripcion,
-        cantidad: delta,
-        saldo: nuevoStock,
-        motivo,
-        responsable: usuarioActual
-      }]);
-
-      await cargarDatosDesdeSupabase();
-      cerrarModalMov();
-    };
-
-    window.descargarPlantilla = () => {
-      const ws = XLSX.utils.json_to_sheet([
-        { "Codigo": "3661", "Descripción de Producto": "Candado Yale 50mm", "UM": "Unid", "Unidades": 1, "Stock F9": 1, "Cantidad Fisica": "", "Ubicación": "" },
-        { "Codigo": "12001", "Descripción de Producto": "Piola de Vida triple Trezando 13 mm x ml", "UM": "ml", "Unidades": 222, "Stock F9": 222, "Cantidad Fisica": "", "Ubicación": "" }
-      ]);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Inventario");
-      XLSX.writeFile(wb, "Plantilla_Inventario_MetalurgicaVera.xlsx");
-    };
-
-    window.exportarExcel = () => {
-      const ws = XLSX.utils.json_to_sheet(inventario.map(i => {
-        const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
-        return {
-          "Codigo": i.codigo,
-          "Descripción de Producto": i.descripcion,
-          "UM": i.um,
-          "Unidades": i.unidades,
-          "Stock F9": i.stockF9,
-          "Diferencia": tieneFisico ? (Number(i.cantidadFisica) - Number(i.stockF9 || 0)) : "",
-          "Cantidad Fisica": tieneFisico ? i.cantidadFisica : "",
-          "Ubicación": i.ubicacion || ""
-        };
-      }));
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Inventario_Actual");
-      XLSX.writeFile(wb, `Inventario_MetalurgicaVera_${new Date().toISOString().slice(0,10)}.xlsx`);
-    };
-  </script>
+  <!-- SCRIPTS MODULARES DE LA APLICACIÓN -->
+  <script src="app.js"></script>
+  <script src="inventario.js"></script>
+  <script src="remisiones.js"></script>
+  <script src="combustible.js"></script>
+  <script src="gerencia.js"></script>
 </body>
 </html>
