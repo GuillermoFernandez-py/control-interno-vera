@@ -21,16 +21,23 @@ function actualizarSiguienteItemRem() {
   document.getElementById("remItem").value = delSector.length + 1;
 }
 
-// Reordena automáticamente los ítems (1, 2, 3...) de un sector en Supabase
+// Ordena cronológicamente por FECHA y Nº REMISIÓN en Supabase y renumera 1, 2, 3...
 async function reordenarItemsSector(sector) {
   const { data, error } = await supabaseClient
     .from("remisiones")
     .select("id, item, fecha, nro_remision")
-    .eq("sector", sector)
-    .order("item", { ascending: true })
-    .order("id", { ascending: true });
+    .eq("sector", sector);
 
   if (error || !data) return;
+
+  data.sort((a, b) => {
+    const fA = String(a.fecha || "");
+    const fB = String(b.fecha || "");
+    if (fA !== fB) return fA.localeCompare(fB);
+    const nA = Number(String(a.nro_remision || "").replace(/\D/g, "")) || 0;
+    const nB = Number(String(b.nro_remision || "").replace(/\D/g, "")) || 0;
+    return nA - nB;
+  });
 
   for (let i = 0; i < data.length; i++) {
     const nuevoItem = i + 1;
@@ -174,7 +181,6 @@ window.eliminarRemision = async (id, nro) => {
   const { error } = await supabaseClient.from("remisiones").delete().eq("id", id);
   if (error) return alert("Error al eliminar: " + error.message);
 
-  // Reordenar correlativamente los ítems restantes (el 2 pasa a ser 1, el 3 pasa a 2, etc.)
   await reordenarItemsSector(sectorRemActual);
 
   await supabaseClient.from("movimientos").insert([{
@@ -200,11 +206,9 @@ window.verPdfRemision = (url) => {
 window.renderTablaRemisiones = () => {
   const mesFiltro = document.getElementById("filtroMesRem").value;
   const hoy = new Date().toISOString().slice(0, 10);
+  const ordenSeleccionado = document.getElementById("ordenTablaRem")?.value || "ITEM_DESC";
 
-  const delSector = remisiones
-    .filter(r => r.sector === sectorRemActual)
-    .sort((a, b) => Number(a.item || 0) - Number(b.item || 0));
-
+  const delSector = remisiones.filter(r => r.sector === sectorRemActual);
   verificarSaltosCorrelatividad(delSector);
 
   const cantHoy = delSector.filter(r => r.fecha === hoy).length;
@@ -252,6 +256,19 @@ window.renderTablaRemisiones = () => {
     return true;
   });
 
+  // Aplicar orden elegido
+  filtrados.sort((a, b) => {
+    const itemA = Number(a.item || 0);
+    const itemB = Number(b.item || 0);
+    const remA = Number(String(a.nro_remision || "").replace(/\D/g, "")) || 0;
+    const remB = Number(String(b.nro_remision || "").replace(/\D/g, "")) || 0;
+
+    if (ordenSeleccionado === "ITEM_ASC") return itemA - itemB;
+    if (ordenSeleccionado === "REM_DESC") return remB - remA;
+    if (ordenSeleccionado === "REM_ASC") return remA - remB;
+    return itemB - itemA;
+  });
+
   const tbody = document.getElementById("tablaRemisiones");
   if (filtrados.length === 0) {
     tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-xs text-slate-500">No hay remisiones registradas para los filtros seleccionados en ${NOMBRES_SECTOR[sectorRemActual]}.</td></tr>`;
@@ -262,17 +279,17 @@ window.renderTablaRemisiones = () => {
     const dias = calcularDiasTranscurridos(r.fecha);
     let semaforoHtml = `<span class="text-xs text-slate-400">Archivada</span>`;
     if (!r.devuelta_firmada) {
-      if (dias > 5) semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800 border border-red-300">🔴 ${dias} días</span>`;
-      else if (dias >= 3) semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">🟡 ${dias} días</span>`;
-      else semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ${dias} d</span>`;
+      if (dias > 5) semaforoHtml = `<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800 border border-red-300">🔴 ${dias} días</span>`;
+      else if (dias >= 3) semaforoHtml = `<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">🟡 ${dias} días</span>`;
+      else semaforoHtml = `<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ${dias} d</span>`;
     }
 
     const badgeFirma = r.devuelta_firmada
-      ? `<button type="button" onclick="alternarFirmaRem(${r.id}, true)" title="Confirmado por ${r.confirmado_por || '-'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition">✅ Devuelta (${r.confirmado_por || 'OK'})</button>`
-      : `<button type="button" onclick="alternarFirmaRem(${r.id}, false)" title="Clic para marcar como devuelta firmada" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">⏳ Pendiente firma</button>`;
+      ? `<button type="button" onclick="alternarFirmaRem(${r.id}, true)" title="Confirmado por ${r.confirmado_por || '-'}" class="inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition">✅ Devuelta (${r.confirmado_por || 'OK'})</button>`
+      : `<button type="button" onclick="alternarFirmaRem(${r.id}, false)" title="Clic para marcar como devuelta firmada" class="inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">⏳ Pendiente firma</button>`;
 
     const btnPdfHtml = r.pdf_url
-      ? `<button type="button" onclick="verPdfRemision('${r.pdf_url}')" title="Abrir PDF completo de la remisión" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-[#04218a] border border-blue-300 hover:bg-blue-200 transition">📄 Ver PDF</button>`
+      ? `<button type="button" onclick="verPdfRemision('${r.pdf_url}')" title="Abrir PDF completo" class="inline-flex whitespace-nowrap items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-[#04218a] border border-blue-300 hover:bg-blue-200 transition">📄 PDF</button>`
       : ``;
 
     const btnBorrarHtml = esAdmin()
@@ -285,7 +302,7 @@ window.renderTablaRemisiones = () => {
       <tr class="hover:bg-blue-50/50 ${!r.devuelta_firmada && dias > 5 ? 'bg-red-50/35' : (!r.devuelta_firmada ? 'bg-amber-50/30' : '')}">
         <td class="py-1.5 px-2 text-center font-mono font-bold text-slate-800 border-r border-slate-200">${r.item || "-"}</td>
         <td class="py-1.5 px-2.5 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">
-          <div class="flex items-center justify-center gap-1.5">
+          <div class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
             <span>${r.nro_remision}</span>
             ${btnPdfHtml}
           </div>
@@ -300,7 +317,7 @@ window.renderTablaRemisiones = () => {
         <td class="py-1 px-2 border-r border-slate-200">
           <input type="text" value="${obsEscapada}" placeholder="Completar quién retira..."
             onchange="actualizarCampoRemDirecto(${r.id}, 'observacion', this.value)"
-            class="cream-input w-full min-w-[190px] px-2 py-0.5 uppercase font-medium text-slate-900 rounded text-xs">
+            class="cream-input w-full min-w-[180px] px-2 py-0.5 uppercase font-medium text-slate-900 rounded text-xs">
         </td>
         <td class="py-1.5 px-2.5 text-center border-r border-slate-200">${semaforoHtml}</td>
         <td class="py-1.5 px-2.5 text-center border-r border-slate-200">${badgeFirma}</td>
