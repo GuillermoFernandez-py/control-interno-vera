@@ -8,7 +8,8 @@ window.cambiarSectorRem = (sector) => {
 
   sectorRemActual = sector;
   document.getElementById("tituloSectorRem").textContent = NOMBRES_SECTOR[sector];
-  document.getElementById("lblSectorForm").textContent = NOMBRES_SECTOR[sector];
+  const lblForm = document.getElementById("lblSectorForm");
+  if (lblForm) lblForm.textContent = NOMBRES_SECTOR[sector];
   document.getElementById("modalRemSectorNombre").textContent = NOMBRES_SECTOR[sector];
 
   ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].forEach(s => {
@@ -24,8 +25,10 @@ window.cambiarSectorRem = (sector) => {
 };
 
 function actualizarSiguienteItemRem() {
+  const inputItem = document.getElementById("remItem");
+  if (!inputItem) return;
   const delSector = remisiones.filter(r => r.sector === sectorRemActual);
-  document.getElementById("remItem").value = delSector.length + 1;
+  inputItem.value = delSector.length + 1;
 }
 
 // Ordena cronológicamente por FECHA y Nº REMISIÓN en Supabase y renumera 1, 2, 3...
@@ -83,7 +86,6 @@ function calcularDiasTranscurridos(fechaISO) {
   return Math.max(0, Math.floor((fHoy - fEmision) / (1000 * 60 * 60 * 24)));
 }
 
-// Obtiene el texto visible de cada columna para los checkboxes estilo Excel
 function obtenerValorVisibleColRem(r, col) {
   if (col === "item") return String(r.item ?? "-");
   if (col === "nro_remision") return String(r.nro_remision ?? "");
@@ -285,42 +287,6 @@ window.actualizarCampoRemDirecto = async (id, campo, valor) => {
   if (error) alert("Error guardando dato de remisión: " + error.message);
 };
 
-window.agregarRemision = async () => {
-  const sectorDestino = tieneAccesoTotal() ? sectorRemActual : sectorAsignado;
-  const delSector = remisiones.filter(r => r.sector === sectorDestino);
-  const item = delSector.length + 1;
-  const nro_remision = document.getElementById("remNro").value.trim();
-  const nro_reg = document.getElementById("remReg").value.trim();
-  const fecha = document.getElementById("remFecha").value;
-  const cant_arch = Number(document.getElementById("remCantArch").value) || 0;
-  const observacion = document.getElementById("remObs").value.trim().toUpperCase();
-  const devuelta_firmada = document.getElementById("remFirmadaInit").value === "true";
-
-  if (!nro_remision || !fecha) return alert("Completa al menos el Nº de Remisión y la Fecha.");
-
-  const { error } = await supabaseClient.from("remisiones").insert([{
-    sector: sectorDestino,
-    item,
-    nro_remision,
-    nro_reg,
-    fecha,
-    cant_arch,
-    observacion,
-    devuelta_firmada,
-    confirmado_por: devuelta_firmada ? usuarioActual : null,
-    cargado_por: usuarioActual
-  }]);
-
-  if (error) return alert("Error al guardar remisión: " + error.message);
-
-  await reordenarItemsSector(sectorDestino);
-
-  document.getElementById("remNro").value = "";
-  document.getElementById("remReg").value = "";
-  document.getElementById("remObs").value = "";
-  await cargarDatosDesdeSupabase();
-};
-
 window.alternarFirmaRem = async (id, estadoActual) => {
   const nuevoEstado = !estadoActual;
   const { error } = await supabaseClient
@@ -387,7 +353,6 @@ window.renderTablaRemisiones = () => {
     return true;
   });
 
-  // Aplicar ordenamiento desde el encabezado Excel elegido
   filtrados.sort((a, b) => {
     const factor = ordenExcelRem.dir === "ASC" ? 1 : -1;
     const col = ordenExcelRem.col;
