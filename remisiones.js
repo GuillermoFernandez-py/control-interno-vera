@@ -1,0 +1,521 @@
+window.cambiarSectorRem = (sector) => {
+  if (!tieneAccesoTotal() && sectorAsignado && sector !== sectorAsignado) return;
+
+  sectorRemActual = sector;
+  document.getElementById("tituloSectorRem").textContent = NOMBRES_SECTOR[sector];
+  document.getElementById("lblSectorForm").textContent = NOMBRES_SECTOR[sector];
+  document.getElementById("modalRemSectorNombre").textContent = NOMBRES_SECTOR[sector];
+
+  ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].forEach(s => {
+    document.getElementById("sec-" + s).className = s === sector
+      ? "px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow"
+      : "px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100";
+  });
+
+  actualizarSiguienteItemRem();
+  renderTablaRemisiones();
+};
+
+function actualizarSiguienteItemRem() {
+  const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+  const maxItem = delSector.reduce((max, r) => Math.max(max, Number(r.item || 0)), 0);
+  document.getElementById("remItem").value = maxItem + 1;
+}
+
+window.verTodosLosMesesRem = () => {
+  document.getElementById("filtroMesRem").value = "";
+  renderTablaRemisiones();
+};
+
+window.limpiarFiltrosRem = () => {
+  ["fRemItem", "fRemNro", "fRemReg", "fRemFecha", "fRemArch", "fRemObs", "fRemUsuario"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("fRemFirma").value = "TODOS";
+  document.getElementById("fRemSemaforo").value = "TODOS";
+  renderTablaRemisiones();
+};
+
+function formatearFechaPY(fechaISO) {
+  if (!fechaISO) return "";
+  const partes = fechaISO.split("-");
+  if (partes.length !== 3) return fechaISO;
+  return `${Number(partes[2])}/${Number(partes[1])}/${partes[0]}`;
+}
+
+function calcularDiasTranscurridos(fechaISO) {
+  if (!fechaISO) return 0;
+  const fEmision = new Date(fechaISO + "T00:00:00");
+  const fHoy = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00");
+  return Math.max(0, Math.floor((fHoy - fEmision) / (1000 * 60 * 60 * 24)));
+}
+
+function verificarSaltosCorrelatividad(listaSector) {
+  const alertaBox = document.getElementById("alertaCorrelatividad");
+  const textoBox = document.getElementById("textoCorrelatividad");
+
+  const numeros = listaSector
+    .map(r => Number(String(r.nro_remision || "").replace(/\D/g, "")))
+    .filter(n => !isNaN(n) && n > 0)
+    .sort((a, b) => a - b);
+
+  const unicos = [...new Set(numeros)];
+  const faltantes = [];
+
+  for (let i = 1; i < unicos.length; i++) {
+    const diff = unicos[i] - unicos[i - 1];
+    if (diff > 1 && diff <= 50) {
+      for (let faltante = unicos[i - 1] + 1; faltante < unicos[i]; faltante++) {
+        faltantes.push(faltante);
+      }
+    }
+  }
+
+  if (faltantes.length > 0) {
+    const muestra = faltantes.slice(0, 12).join(", ") + (faltantes.length > 12 ? ` ... (+${faltantes.length - 12} más)` : "");
+    textoBox.textContent = `En ${NOMBRES_SECTOR[sectorRemActual]} faltan registrar las siguientes remisiones intermedias: Nº ${muestra}. Verifica si fueron anuladas o extraviadas.`;
+    alertaBox.classList.remove("hidden");
+  } else {
+    alertaBox.classList.add("hidden");
+  }
+}
+
+window.actualizarCampoRemDirecto = async (id, campo, valor) => {
+  const rem = remisiones.find(r => r.id === id);
+  if (!rem) return;
+
+  const updateObj = {};
+  if (campo === "cant_arch") {
+    const numVal = valor === "" ? 0 : Number(valor);
+    rem.cant_arch = numVal;
+    updateObj.cant_arch = numVal;
+  } else if (campo === "observacion") {
+    const strVal = String(valor || "").trim().toUpperCase();
+    rem.observacion = strVal;
+    updateObj.observacion = strVal;
+  }
+
+  const { error } = await supabaseClient.from("remisiones").update(updateObj).eq("id", id);
+  if (error) alert("Error guardando dato de remisión: " + error.message);
+};
+
+window.agregarRemision = async () => {
+  const sectorDestino = tieneAccesoTotal() ? sectorRemActual : sectorAsignado;
+  const item = Number(document.getElementById("remItem").value) || 1;
+  const nro_remision = document.getElementById("remNro").value.trim();
+  const nro_reg = document.getElementById("remReg").value.trim();
+  const fecha = document.getElementById("remFecha").value;
+  const cant_arch = Number(document.getElementById("remCantArch").value) || 0;
+  const observacion = document.getElementById("remObs").value.trim().toUpperCase();
+  const devuelta_firmada = document.getElementById("remFirmadaInit").value === "true";
+
+  if (!nro_remision || !fecha) return alert("Completa al menos el Nº de Remisión y la Fecha.");
+
+  const { error } = await supabaseClient.from("remisiones").insert([{
+    sector: sectorDestino,
+    item,
+    nro_remision,
+    nro_reg,
+    fecha,
+    cant_arch,
+    observacion,
+    devuelta_firmada,
+    confirmado_por: devuelta_firmada ? usuarioActual : null,
+    cargado_por: usuarioActual
+  }]);
+
+  if (error) return alert("Error al guardar remisión: " + error.message);
+
+  document.getElementById("remNro").value = "";
+  document.getElementById("remReg").value = "";
+  document.getElementById("remObs").value = "";
+  await cargarDatosDesdeSupabase();
+};
+
+window.alternarFirmaRem = async (id, estadoActual) => {
+  const nuevoEstado = !estadoActual;
+  const { error } = await supabaseClient
+    .from("remisiones")
+    .update({ devuelta_firmada: nuevoEstado, confirmado_por: nuevoEstado ? usuarioActual : null })
+    .eq("id", id);
+
+  if (error) return alert("Error actualizando firma: " + error.message);
+  await cargarDatosDesdeSupabase();
+};
+
+window.eliminarRemision = async (id, nro) => {
+  if (!esAdmin()) return alert("Permiso denegado: Solo el Administrador (Guillermo) puede eliminar remisiones registradas.");
+  if (!confirm(`¿Seguro que deseas eliminar la remisión Nº ${nro}?`)) return;
+
+  const { error } = await supabaseClient.from("remisiones").delete().eq("id", id);
+  if (error) return alert("Error al eliminar: " + error.message);
+
+  await supabaseClient.from("movimientos").insert([{
+    timestamp: Date.now(),
+    fecha: new Date().toLocaleString("es-PY"),
+    tipo: "ELIMINACIÓN REM.",
+    codigo: "REM-" + nro,
+    descripcion: `Remisión Nº ${nro} (${NOMBRES_SECTOR[sectorRemActual]})`,
+    cantidad: 0,
+    saldo: 0,
+    motivo: "Registro eliminado por Administrador",
+    responsable: usuarioActual
+  }]);
+
+  await cargarDatosDesdeSupabase();
+};
+
+window.renderTablaRemisiones = () => {
+  const mesFiltro = document.getElementById("filtroMesRem").value;
+  const hoy = new Date().toISOString().slice(0, 10);
+
+  const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+  verificarSaltosCorrelatividad(delSector);
+
+  const cantHoy = delSector.filter(r => r.fecha === hoy).length;
+  const delMes = mesFiltro ? delSector.filter(r => String(r.fecha || "").startsWith(mesFiltro)) : delSector;
+  const pendientes = delMes.filter(r => !r.devuelta_firmada).length;
+  const firmadas = delMes.filter(r => r.devuelta_firmada).length;
+
+  document.getElementById("kpiRemHoy").textContent = cantHoy;
+  document.getElementById("kpiRemMes").textContent = delMes.length;
+  document.getElementById("kpiRemPendientes").textContent = pendientes;
+  document.getElementById("kpiRemFirmadas").textContent = firmadas;
+
+  const fItem = document.getElementById("fRemItem").value.trim().toLowerCase();
+  const fNro = document.getElementById("fRemNro").value.trim().toLowerCase();
+  const fReg = document.getElementById("fRemReg").value.trim().toLowerCase();
+  const fFecha = document.getElementById("fRemFecha").value.trim().toLowerCase();
+  const fArch = document.getElementById("fRemArch").value.trim().toLowerCase();
+  const fObs = document.getElementById("fRemObs").value.trim().toLowerCase();
+  const fFirma = document.getElementById("fRemFirma").value;
+  const fSemaforo = document.getElementById("fRemSemaforo").value;
+  const fUsuario = document.getElementById("fRemUsuario").value.trim().toLowerCase();
+
+  const filtrados = delMes.filter(r => {
+    const fechaVisual = formatearFechaPY(r.fecha);
+    const dias = calcularDiasTranscurridos(r.fecha);
+    let colorSem = "VERDE";
+    if (!r.devuelta_firmada) {
+      if (dias > 5) colorSem = "ROJO";
+      else if (dias >= 3) colorSem = "AMARILLO";
+    }
+
+    if (fItem && !String(r.item || "").toLowerCase().includes(fItem)) return false;
+    if (fNro && !String(r.nro_remision || "").toLowerCase().includes(fNro)) return false;
+    if (fReg && !String(r.nro_reg || "").toLowerCase().includes(fReg)) return false;
+    if (fFecha && !fechaVisual.includes(fFecha)) return false;
+    if (fArch && !String(r.cant_arch ?? "").toLowerCase().includes(fArch)) return false;
+    if (fObs && !String(r.observacion || "").toLowerCase().includes(fObs)) return false;
+    if (fUsuario && !String(r.cargado_por || "").toLowerCase().includes(fUsuario)) return false;
+    if (fFirma === "PENDIENTE" && r.devuelta_firmada) return false;
+    if (fFirma === "FIRMADA" && !r.devuelta_firmada) return false;
+    if (fSemaforo !== "TODOS") {
+      if (r.devuelta_firmada) return false;
+      if (colorSem !== fSemaforo) return false;
+    }
+    return true;
+  });
+
+  const tbody = document.getElementById("tablaRemisiones");
+  if (filtrados.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-xs text-slate-500">No hay remisiones registradas para los filtros seleccionados en ${NOMBRES_SECTOR[sectorRemActual]}.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtrados.map(r => {
+    const dias = calcularDiasTranscurridos(r.fecha);
+    let semaforoHtml = `<span class="text-xs text-slate-400">Archivada</span>`;
+    if (!r.devuelta_firmada) {
+      if (dias > 5) semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800 border border-red-300">🔴 ${dias} días</span>`;
+      else if (dias >= 3) semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">🟡 ${dias} días</span>`;
+      else semaforoHtml = `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ${dias} d</span>`;
+    }
+
+    const badgeFirma = r.devuelta_firmada
+      ? `<button type="button" onclick="alternarFirmaRem(${r.id}, true)" title="Confirmado por ${r.confirmado_por || '-'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition">✅ Devuelta (${r.confirmado_por || 'OK'})</button>`
+      : `<button type="button" onclick="alternarFirmaRem(${r.id}, false)" title="Clic para marcar como devuelta firmada" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">⏳ Pendiente firma</button>`;
+
+    const btnBorrarHtml = esAdmin()
+      ? `<button type="button" onclick="eliminarRemision(${r.id}, '${r.nro_remision}')" class="text-red-600 hover:text-red-800 font-bold text-xs px-2 py-0.5 rounded hover:bg-red-50">✕</button>`
+      : `<span title="Solo Administrador puede eliminar" class="text-slate-300 text-xs">🔒</span>`;
+
+    const obsEscapada = String(r.observacion || "").replace(/"/g, "&quot;");
+
+    return `
+      <tr class="hover:bg-blue-50/50 ${!r.devuelta_firmada && dias > 5 ? 'bg-red-50/35' : (!r.devuelta_firmada ? 'bg-amber-50/30' : '')}">
+        <td class="py-1.5 px-2 text-center font-mono font-bold text-slate-800 border-r border-slate-200">${r.item || "-"}</td>
+        <td class="py-1.5 px-2.5 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">${r.nro_remision}</td>
+        <td class="py-1.5 px-2.5 text-center font-mono text-slate-800 border-r border-slate-200">${r.nro_reg || "-"}</td>
+        <td class="py-1.5 px-2.5 text-center text-slate-800 border-r border-slate-200">${formatearFechaPY(r.fecha)}</td>
+        <td class="py-1 px-1.5 text-center border-r border-slate-200">
+          <input type="number" min="0" value="${r.cant_arch ?? 0}"
+            onchange="actualizarCampoRemDirecto(${r.id}, 'cant_arch', this.value)"
+            class="cream-input w-14 px-1.5 py-0.5 text-center font-semibold rounded text-xs">
+        </td>
+        <td class="py-1 px-2 border-r border-slate-200">
+          <input type="text" value="${obsEscapada}" placeholder="Completar quién retira..."
+            onchange="actualizarCampoRemDirecto(${r.id}, 'observacion', this.value)"
+            class="cream-input w-full min-w-[190px] px-2 py-0.5 uppercase font-medium text-slate-900 rounded text-xs">
+        </td>
+        <td class="py-1.5 px-2.5 text-center border-r border-slate-200">${semaforoHtml}</td>
+        <td class="py-1.5 px-2.5 text-center border-r border-slate-200">${badgeFirma}</td>
+        <td class="py-1.5 px-2 text-center text-xs font-medium text-slate-600 border-r border-slate-200">${r.cargado_por || "-"}</td>
+        <td class="no-print py-1.5 px-2 text-center">${btnBorrarHtml}</td>
+      </tr>`;
+  }).join("");
+};
+
+// =========================================================
+// LECTOR AUTOMÁTICO DE PDFs CON DETECCIÓN DE SECTOR
+// =========================================================
+window.abrirModalImportarPdfRem = () => {
+  document.getElementById("inputArchivosPdfRem").value = "";
+  document.getElementById("progresoPdfRem").classList.add("hidden");
+  document.getElementById("modalImportarPdfRem").classList.replace("hidden", "flex");
+};
+window.cerrarModalImportarPdfRem = () => document.getElementById("modalImportarPdfRem").classList.replace("flex", "hidden");
+
+function parsearFechaTextoEspanol(texto) {
+  const mesesMap = {
+    "enero": "01", "febrero": "02", "marzo": "03", "abril": "04",
+    "mayo": "05", "junio": "06", "julio": "07", "agosto": "08",
+    "septiembre": "09", "setiembre": "09", "octubre": "10", "noviembre": "11", "diciembre": "12"
+  };
+
+  const mTexto = texto.match(/Fecha\s+de\s+Emisi[oó]n\s*:?\s*(\d{1,2})\s+de\s+([a-zA-ZáéíóúÁÉÍÓÚ]+)\s+de\s+(\d{4})/i)
+    || texto.match(/(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\s+de\s+(\d{4})/i);
+
+  if (mTexto) {
+    const dia = String(mTexto[1]).padStart(2, "0");
+    const mesNombre = mTexto[2].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return `${mTexto[3]}-${mesesMap[mesNombre] || "01"}-${dia}`;
+  }
+
+  const mSlash = texto.match(/Fecha\s+de\s+Emisi[oó]n\s*:?\s*(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/i);
+  if (mSlash) {
+    return `${mSlash[3]}-${String(mSlash[2]).padStart(2, "0")}-${String(mSlash[1]).padStart(2, "0")}`;
+  }
+
+  return new Date().toISOString().slice(0, 10);
+}
+
+function detectarSectorDesdeTextoPdf(texto) {
+  const norm = texto.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const mPartida = norm.match(/PUNTO\s+DE\s+PARTIDA\s*:?\s*([A-Z0-9\s\-\.]{3,35})/);
+  const zona = mPartida ? mPartida[1] : norm;
+
+  if (zona.includes("MANTENIMIENTO")) return "MANTENIMIENTO";
+  if (zona.includes("DEPOSITO")) return "DEPOSITO";
+  if (zona.includes("LOGISTICA") || zona.includes("EXPEDICION") || zona.includes("PLANTA")) return "LOGISTICA";
+  return null;
+}
+
+function extraerDatosPaginaRemision(textoPagina) {
+  let nroRem = "";
+  const matchRem = textoPagina.match(/\b\d{3}-\d{3}-0*(\d+)\b/);
+  if (matchRem) nroRem = matchRem[1];
+
+  let nroReg = "";
+  const matchReg = textoPagina.match(/Reg\.?\s*Nro\.?\s*:?\s*(\d+)/i);
+  if (matchReg) nroReg = matchReg[1];
+
+  const fechaISO = parsearFechaTextoEspanol(textoPagina);
+  const sectorDetectado = detectarSectorDesdeTextoPdf(textoPagina);
+
+  return { nroRem, nroReg, fechaISO, sectorDetectado };
+}
+
+window.procesarArchivosPdfRemisiones = async () => {
+  const inputFiles = document.getElementById("inputArchivosPdfRem").files;
+  if (!inputFiles || inputFiles.length === 0) return alert("Selecciona al menos un archivo PDF de remisión.");
+
+  const modoSector = document.getElementById("pdfRemModoSector").value;
+  const cantArchDefault = Number(document.getElementById("pdfRemCantArchDefault").value) || 0;
+  const firmadaDefault = document.getElementById("pdfRemFirmaDefault").value === "true";
+
+  const progEl = document.getElementById("progresoPdfRem");
+  const btnProcesar = document.getElementById("btnProcesarPdfRem");
+  progEl.classList.remove("hidden");
+  btnProcesar.disabled = true;
+
+  const mapaUnicas = new Map();
+  let archivosSinDatos = 0;
+
+  for (let fIdx = 0; fIdx < inputFiles.length; fIdx++) {
+    const file = inputFiles[fIdx];
+    progEl.textContent = `Leyendo PDF ${fIdx + 1} de ${inputFiles.length}: ${file.name}...`;
+
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let encontroEnArchivo = false;
+
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const textoPagina = textContent.items.map(it => it.str).join(" ");
+
+        const datos = extraerDatosPaginaRemision(textoPagina);
+        if (datos.nroRem) {
+          encontroEnArchivo = true;
+          if (!mapaUnicas.has(datos.nroRem)) {
+            mapaUnicas.set(datos.nroRem, datos);
+          } else {
+            const prev = mapaUnicas.get(datos.nroRem);
+            if (!prev.nroReg && datos.nroReg) prev.nroReg = datos.nroReg;
+            if (!prev.sectorDetectado && datos.sectorDetectado) prev.sectorDetectado = datos.sectorDetectado;
+          }
+        }
+      }
+
+      if (!encontroEnArchivo) archivosSinDatos++;
+    } catch (err) {
+      console.error("Error leyendo PDF:", file.name, err);
+      archivosSinDatos++;
+    }
+  }
+
+  if (mapaUnicas.size === 0) {
+    btnProcesar.disabled = false;
+    progEl.textContent = "No se detectaron números de remisión válidos en los PDFs seleccionados.";
+    return;
+  }
+
+  const listaOrdenada = Array.from(mapaUnicas.values()).sort((a, b) => {
+    if (a.fechaISO !== b.fechaISO) return a.fechaISO.localeCompare(b.fechaISO);
+    return Number(a.nroRem) - Number(b.nroRem);
+  });
+
+  // Calcular siguiente ITEM independiente por cada sector
+  const contadoresItem = {
+    LOGISTICA: remisiones.filter(r => r.sector === "LOGISTICA").reduce((m, r) => Math.max(m, Number(r.item || 0)), 0) + 1,
+    MANTENIMIENTO: remisiones.filter(r => r.sector === "MANTENIMIENTO").reduce((m, r) => Math.max(m, Number(r.item || 0)), 0) + 1,
+    DEPOSITO: remisiones.filter(r => r.sector === "DEPOSITO").reduce((m, r) => Math.max(m, Number(r.item || 0)), 0) + 1
+  };
+
+  const resumenPorSector = { LOGISTICA: 0, MANTENIMIENTO: 0, DEPOSITO: 0 };
+
+  const registrosInsertar = listaOrdenada.map(d => {
+    let secFinal = sectorRemActual;
+    if (!tieneAccesoTotal() && sectorAsignado) {
+      secFinal = sectorAsignado;
+    } else if (modoSector === "AUTO") {
+      secFinal = d.sectorDetectado || sectorRemActual;
+    }
+
+    resumenPorSector[secFinal]++;
+
+    return {
+      sector: secFinal,
+      item: contadoresItem[secFinal]++,
+      nro_remision: d.nroRem,
+      nro_reg: d.nroReg,
+      fecha: d.fechaISO,
+      cant_arch: cantArchDefault,
+      observacion: "",
+      devuelta_firmada: firmadaDefault,
+      confirmado_por: firmadaDefault ? usuarioActual : null,
+      cargado_por: usuarioActual
+    };
+  });
+
+  progEl.textContent = `Guardando ${registrosInsertar.length} remisiones únicas en Supabase...`;
+
+  const { error } = await supabaseClient.from("remisiones").insert(registrosInsertar);
+  btnProcesar.disabled = false;
+
+  if (error) {
+    progEl.textContent = "Error al guardar en Supabase: " + error.message;
+    return;
+  }
+
+  await cargarDatosDesdeSupabase();
+  cerrarModalImportarPdfRem();
+
+  const detalleConteo = Object.entries(resumenPorSector)
+    .filter(([, cant]) => cant > 0)
+    .map(([sec, cant]) => `• ${NOMBRES_SECTOR[sec]}: ${cant}`)
+    .join("\n");
+
+  const avisoExtra = archivosSinDatos > 0 ? `\n(${archivosSinDatos} archivo(s) sin texto seleccionable).` : "";
+  alert(`¡Carga masiva completada! (${registrosInsertar.length} remisiones únicas)\n\nDistribución por sector:\n${detalleConteo}\n\nAhora completa "CANT. ARCH." y "OBSERVACION" directo en la tabla.${avisoExtra}`);
+};
+
+window.abrirModalImportarRem = () => document.getElementById("modalImportarRem").classList.replace("hidden", "flex");
+window.cerrarModalImportarRem = () => document.getElementById("modalImportarRem").classList.replace("flex", "hidden");
+
+function parsearFechaExcel(val) {
+  if (!val) return new Date().toISOString().slice(0, 10);
+  if (typeof val === "number") {
+    const d = XLSX.SSF.parse_date_code(val);
+    if (d) return `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
+  }
+  const str = String(val).trim();
+  const partes = str.split(/[\/\-]/);
+  if (partes.length === 3) {
+    if (partes[0].length === 4) return `${partes[0]}-${partes[1].padStart(2, "0")}-${partes[2].padStart(2, "0")}`;
+    return `${partes[2]}-${partes[1].padStart(2, "0")}-${partes[0].padStart(2, "0")}`;
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+window.procesarArchivoRemisiones = () => {
+  const file = document.getElementById("inputArchivoRem").files[0];
+  if (!file) return alert("Selecciona un archivo Excel.");
+  const sectorDestino = tieneAccesoTotal() ? sectorRemActual : sectorAsignado;
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const wb = XLSX.read(e.target.result, { type: "binary" });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+    const nuevas = [];
+
+    rows.forEach((r, idx) => {
+      const nroRem = obtenerCol(r, ["nº remision", "nro remision", "remision", "n remision"]);
+      if (!nroRem && nroRem !== 0) return;
+
+      nuevas.push({
+        sector: sectorDestino,
+        item: Number(obtenerCol(r, ["item"])) || (idx + 1),
+        nro_remision: String(nroRem).trim(),
+        nro_reg: String(obtenerCol(r, ["nº reg.", "nº reg", "nro reg", "registro"]) ?? "").trim(),
+        fecha: parsearFechaExcel(obtenerCol(r, ["fecha"])),
+        cant_arch: Number(obtenerCol(r, ["cant. rem. arch.", "cant. rem. arch", "cant rem arch", "arch"])) || 0,
+        observacion: String(obtenerCol(r, ["observacion", "observaciones"]) || "").trim().toUpperCase(),
+        devuelta_firmada: false,
+        cargado_por: usuarioActual
+      });
+    });
+
+    if (nuevas.length === 0) return alert("No se encontraron filas válidas con columna 'Nº REMISION'.");
+
+    const { error } = await supabaseClient.from("remisiones").insert(nuevas);
+    if (error) return alert("Error importando remisiones: " + error.message);
+
+    await cargarDatosDesdeSupabase();
+    cerrarModalImportarRem();
+    alert(`Se importaron ${nuevas.length} remisiones en ${NOMBRES_SECTOR[sectorDestino]}.`);
+  };
+  reader.readAsBinaryString(file);
+};
+
+window.exportarRemisionesExcel = () => {
+  const mesFiltro = document.getElementById("filtroMesRem").value;
+  const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+  const lista = mesFiltro ? delSector.filter(r => String(r.fecha || "").startsWith(mesFiltro)) : delSector;
+
+  const ws = XLSX.utils.json_to_sheet(lista.map(r => ({
+    "ITEM": r.item,
+    "Nº REMISION": r.nro_remision,
+    "Nº REG.": r.nro_reg || "",
+    "FECHA": formatearFechaPY(r.fecha),
+    "CANT. REM. ARCH.": r.cant_arch ?? 0,
+    "OBSERVACION": r.observacion || "",
+    "ESTADO FIRMA": r.devuelta_firmada ? `DEVUELTA FIRMADA (${r.confirmado_por || 'OK'})` : `PENDIENTE (${calcularDiasTranscurridos(r.fecha)} días)`,
+    "CARGADO POR": r.cargado_por || ""
+  })));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, NOMBRES_SECTOR[sectorRemActual]);
+  XLSX.writeFile(wb, `Remisiones_${NOMBRES_SECTOR[sectorRemActual]}_${mesFiltro || 'Historial'}.xlsx`);
+};
