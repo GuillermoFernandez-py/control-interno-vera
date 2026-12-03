@@ -18,8 +18,29 @@ window.cambiarSectorRem = (sector) => {
 
 function actualizarSiguienteItemRem() {
   const delSector = remisiones.filter(r => r.sector === sectorRemActual);
-  const maxItem = delSector.reduce((max, r) => Math.max(max, Number(r.item || 0)), 0);
-  document.getElementById("remItem").value = maxItem + 1;
+  document.getElementById("remItem").value = delSector.length + 1;
+}
+
+// Reordena automáticamente los ítems (1, 2, 3...) de un sector en Supabase
+async function reordenarItemsSector(sector) {
+  const { data, error } = await supabaseClient
+    .from("remisiones")
+    .select("id, item, fecha, nro_remision")
+    .eq("sector", sector)
+    .order("item", { ascending: true })
+    .order("id", { ascending: true });
+
+  if (error || !data) return;
+
+  for (let i = 0; i < data.length; i++) {
+    const nuevoItem = i + 1;
+    if (Number(data[i].item) !== nuevoItem) {
+      await supabaseClient
+        .from("remisiones")
+        .update({ item: nuevoItem })
+        .eq("id", data[i].id);
+    }
+  }
 }
 
 window.verTodosLosMesesRem = () => {
@@ -101,7 +122,8 @@ window.actualizarCampoRemDirecto = async (id, campo, valor) => {
 
 window.agregarRemision = async () => {
   const sectorDestino = tieneAccesoTotal() ? sectorRemActual : sectorAsignado;
-  const item = Number(document.getElementById("remItem").value) || 1;
+  const delSector = remisiones.filter(r => r.sector === sectorDestino);
+  const item = delSector.length + 1;
   const nro_remision = document.getElementById("remNro").value.trim();
   const nro_reg = document.getElementById("remReg").value.trim();
   const fecha = document.getElementById("remFecha").value;
@@ -125,6 +147,8 @@ window.agregarRemision = async () => {
   }]);
 
   if (error) return alert("Error al guardar remisión: " + error.message);
+
+  await reordenarItemsSector(sectorDestino);
 
   document.getElementById("remNro").value = "";
   document.getElementById("remReg").value = "";
@@ -150,6 +174,9 @@ window.eliminarRemision = async (id, nro) => {
   const { error } = await supabaseClient.from("remisiones").delete().eq("id", id);
   if (error) return alert("Error al eliminar: " + error.message);
 
+  // Reordenar correlativamente los ítems restantes (el 2 pasa a ser 1, el 3 pasa a 2, etc.)
+  await reordenarItemsSector(sectorRemActual);
+
   await supabaseClient.from("movimientos").insert([{
     timestamp: Date.now(),
     fecha: new Date().toLocaleString("es-PY"),
@@ -165,11 +192,19 @@ window.eliminarRemision = async (id, nro) => {
   await cargarDatosDesdeSupabase();
 };
 
+window.verPdfRemision = (url) => {
+  if (!url) return alert("Esta remisión no tiene un archivo PDF adjunto.");
+  window.open(url, "_blank", "noopener,noreferrer");
+};
+
 window.renderTablaRemisiones = () => {
   const mesFiltro = document.getElementById("filtroMesRem").value;
   const hoy = new Date().toISOString().slice(0, 10);
 
-  const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+  const delSector = remisiones
+    .filter(r => r.sector === sectorRemActual)
+    .sort((a, b) => Number(a.item || 0) - Number(b.item || 0));
+
   verificarSaltosCorrelatividad(delSector);
 
   const cantHoy = delSector.filter(r => r.fecha === hoy).length;
@@ -236,6 +271,10 @@ window.renderTablaRemisiones = () => {
       ? `<button type="button" onclick="alternarFirmaRem(${r.id}, true)" title="Confirmado por ${r.confirmado_por || '-'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition">✅ Devuelta (${r.confirmado_por || 'OK'})</button>`
       : `<button type="button" onclick="alternarFirmaRem(${r.id}, false)" title="Clic para marcar como devuelta firmada" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">⏳ Pendiente firma</button>`;
 
+    const btnPdfHtml = r.pdf_url
+      ? `<button type="button" onclick="verPdfRemision('${r.pdf_url}')" title="Abrir PDF completo de la remisión" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-[#04218a] border border-blue-300 hover:bg-blue-200 transition">📄 Ver PDF</button>`
+      : ``;
+
     const btnBorrarHtml = esAdmin()
       ? `<button type="button" onclick="eliminarRemision(${r.id}, '${r.nro_remision}')" class="text-red-600 hover:text-red-800 font-bold text-xs px-2 py-0.5 rounded hover:bg-red-50">✕</button>`
       : `<span title="Solo Administrador puede eliminar" class="text-slate-300 text-xs">🔒</span>`;
@@ -245,7 +284,12 @@ window.renderTablaRemisiones = () => {
     return `
       <tr class="hover:bg-blue-50/50 ${!r.devuelta_firmada && dias > 5 ? 'bg-red-50/35' : (!r.devuelta_firmada ? 'bg-amber-50/30' : '')}">
         <td class="py-1.5 px-2 text-center font-mono font-bold text-slate-800 border-r border-slate-200">${r.item || "-"}</td>
-        <td class="py-1.5 px-2.5 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">${r.nro_remision}</td>
+        <td class="py-1.5 px-2.5 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">
+          <div class="flex items-center justify-center gap-1.5">
+            <span>${r.nro_remision}</span>
+            ${btnPdfHtml}
+          </div>
+        </td>
         <td class="py-1.5 px-2.5 text-center font-mono text-slate-800 border-r border-slate-200">${r.nro_reg || "-"}</td>
         <td class="py-1.5 px-2.5 text-center text-slate-800 border-r border-slate-200">${formatearFechaPY(r.fecha)}</td>
         <td class="py-1 px-1.5 text-center border-r border-slate-200">
@@ -267,7 +311,7 @@ window.renderTablaRemisiones = () => {
 };
 
 // =========================================================
-// LECTOR AUTOMÁTICO DE PDFs CON DETECCIÓN DE SECTOR Y RESPALDO
+// LECTOR AUTOMÁTICO DE PDFs + SUBIDA A SUPABASE STORAGE
 // =========================================================
 window.abrirModalImportarPdfRem = () => {
   document.getElementById("inputArchivosPdfRem").value = "";
@@ -297,11 +341,8 @@ function parsearFechaTextoEspanol(texto) {
     return `${mSlash[3]}-${String(mSlash[2]).padStart(2, "0")}-${String(mSlash[1]).padStart(2, "0")}`;
   }
 
-  // Respaldo: extraer fecha desde el CDC de 44 dígitos (posiciones 25..32 = AAAAMMDD)
   const mCdc = texto.replace(/\s+/g, "").match(/07800135512\d{13}(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{9}/);
-  if (mCdc) {
-    return `${mCdc[1]}-${mCdc[2]}-${mCdc[3]}`;
-  }
+  if (mCdc) return `${mCdc[1]}-${mCdc[2]}-${mCdc[3]}`;
 
   return new Date().toISOString().slice(0, 10);
 }
@@ -321,17 +362,14 @@ function extraerDatosPaginaRemision(textoPagina, nombreArchivo = "") {
   const compacto = textoPagina.replace(/\s+/g, "");
   let nroRem = "";
 
-  // 1. Buscar formato 001-002-0005978 incluso si pdf.js separó los guiones con espacios
   const matchRemTexto = textoPagina.match(/\b\d{3}\s*-\s*\d{3}\s*-\s*0*(\d+)\b/);
   if (matchRemTexto) {
     nroRem = matchRemTexto[1];
   } else {
-    // 2. Buscar dentro del número de CDC (07 + RUC 800135512 + 001 + 002 + 0005978)
     const matchCdcRem = compacto.match(/07800135512\d{6}0*(\d{1,7})\d{18}/);
     if (matchCdcRem) {
       nroRem = matchCdcRem[1];
     } else if (nombreArchivo) {
-      // 3. Respaldo desde el nombre del archivo (ej: 001-002-0005978.pdf)
       const matchFile = nombreArchivo.match(/\d{3}-\d{3}-0*(\d+)/);
       if (matchFile) nroRem = matchFile[1];
     }
@@ -347,6 +385,26 @@ function extraerDatosPaginaRemision(textoPagina, nombreArchivo = "") {
   return { nroRem, nroReg, fechaISO, sectorDetectado };
 }
 
+async function subirPdfASupabaseStorage(file, nroRem, fechaISO) {
+  try {
+    const nombreSeguro = `${fechaISO}_REM-${nroRem}_${Date.now()}.pdf`;
+    const { error } = await supabaseClient.storage
+      .from("remisiones-pdf")
+      .upload(nombreSeguro, file, { contentType: "application/pdf", upsert: true });
+
+    if (error) {
+      console.warn("No se pudo subir PDF al bucket:", error.message);
+      return null;
+    }
+
+    const { data } = supabaseClient.storage.from("remisiones-pdf").getPublicUrl(nombreSeguro);
+    return data?.publicUrl || null;
+  } catch (e) {
+    console.warn("Error subiendo archivo PDF:", e);
+    return null;
+  }
+}
+
 window.procesarArchivosPdfRemisiones = async () => {
   const inputFiles = document.getElementById("inputArchivosPdfRem").files;
   if (!inputFiles || inputFiles.length === 0) return alert("Selecciona al menos un archivo PDF de remisión.");
@@ -360,17 +418,17 @@ window.procesarArchivosPdfRemisiones = async () => {
   progEl.classList.remove("hidden");
   btnProcesar.disabled = true;
 
+  const existentesSet = new Set(remisiones.map(r => String(r.nro_remision || "").trim()));
   const mapaUnicas = new Map();
-  let archivosSinDatos = 0;
+  let duplicadosOmitidos = 0;
 
   for (let fIdx = 0; fIdx < inputFiles.length; fIdx++) {
     const file = inputFiles[fIdx];
-    progEl.textContent = `Leyendo PDF ${fIdx + 1} de ${inputFiles.length}: ${file.name}...`;
+    progEl.textContent = `Procesando PDF ${fIdx + 1} de ${inputFiles.length}: ${file.name}...`;
 
     try {
       const arrayBuffer = await file.arrayBuffer();
       const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let encontroEnArchivo = false;
 
       for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
         const page = await pdfDoc.getPage(pageNum);
@@ -379,9 +437,12 @@ window.procesarArchivosPdfRemisiones = async () => {
 
         const datos = extraerDatosPaginaRemision(textoPagina, file.name);
         if (datos.nroRem) {
-          encontroEnArchivo = true;
+          if (existentesSet.has(datos.nroRem)) {
+            duplicadosOmitidos++;
+            continue;
+          }
           if (!mapaUnicas.has(datos.nroRem)) {
-            mapaUnicas.set(datos.nroRem, datos);
+            mapaUnicas.set(datos.nroRem, { ...datos, fileObj: file });
           } else {
             const prev = mapaUnicas.get(datos.nroRem);
             if (!prev.nroReg && datos.nroReg) prev.nroReg = datos.nroReg;
@@ -389,17 +450,16 @@ window.procesarArchivosPdfRemisiones = async () => {
           }
         }
       }
-
-      if (!encontroEnArchivo) archivosSinDatos++;
     } catch (err) {
       console.error("Error leyendo PDF:", file.name, err);
-      archivosSinDatos++;
     }
   }
 
   if (mapaUnicas.size === 0) {
     btnProcesar.disabled = false;
-    progEl.textContent = "No se detectaron números de remisión válidos en los PDFs seleccionados.";
+    progEl.textContent = duplicadosOmitidos > 0
+      ? "Todas las remisiones seleccionadas ya estaban registradas previamente en el sistema."
+      : "No se detectaron números de remisión válidos en los PDFs seleccionados.";
     return;
   }
 
@@ -409,14 +469,20 @@ window.procesarArchivosPdfRemisiones = async () => {
   });
 
   const contadoresItem = {
-    LOGISTICA: remisiones.filter(r => r.sector === "LOGISTICA").reduce((m, r) => Math.max(m, Number(r.item || 0)), 0) + 1,
-    MANTENIMIENTO: remisiones.filter(r => r.sector === "MANTENIMIENTO").reduce((m, r) => Math.max(m, Number(r.item || 0)), 0) + 1,
-    DEPOSITO: remisiones.filter(r => r.sector === "DEPOSITO").reduce((m, r) => Math.max(m, Number(r.item || 0)), 0) + 1
+    LOGISTICA: remisiones.filter(r => r.sector === "LOGISTICA").length + 1,
+    MANTENIMIENTO: remisiones.filter(r => r.sector === "MANTENIMIENTO").length + 1,
+    DEPOSITO: remisiones.filter(r => r.sector === "DEPOSITO").length + 1
   };
 
   const resumenPorSector = { LOGISTICA: 0, MANTENIMIENTO: 0, DEPOSITO: 0 };
+  const registrosInsertar = [];
 
-  const registrosInsertar = listaOrdenada.map(d => {
+  for (let i = 0; i < listaOrdenada.length; i++) {
+    const d = listaOrdenada[i];
+    progEl.textContent = `Subiendo PDF ${i + 1} de ${listaOrdenada.length} (Remisión Nº ${d.nroRem})...`;
+
+    const pdfUrl = await subirPdfASupabaseStorage(d.fileObj, d.nroRem, d.fechaISO);
+
     let secFinal = sectorRemActual;
     if (!tieneAccesoTotal() && sectorAsignado) {
       secFinal = sectorAsignado;
@@ -426,7 +492,7 @@ window.procesarArchivosPdfRemisiones = async () => {
 
     resumenPorSector[secFinal]++;
 
-    return {
+    registrosInsertar.push({
       sector: secFinal,
       item: contadoresItem[secFinal]++,
       nro_remision: d.nroRem,
@@ -436,11 +502,12 @@ window.procesarArchivosPdfRemisiones = async () => {
       observacion: "",
       devuelta_firmada: firmadaDefault,
       confirmado_por: firmadaDefault ? usuarioActual : null,
-      cargado_por: usuarioActual
-    };
-  });
+      cargado_por: usuarioActual,
+      pdf_url: pdfUrl
+    });
+  }
 
-  progEl.textContent = `Guardando ${registrosInsertar.length} remisiones únicas en Supabase...`;
+  progEl.textContent = `Guardando ${registrosInsertar.length} remisiones en base de datos...`;
 
   const { error } = await supabaseClient.from("remisiones").insert(registrosInsertar);
   btnProcesar.disabled = false;
@@ -448,6 +515,10 @@ window.procesarArchivosPdfRemisiones = async () => {
   if (error) {
     progEl.textContent = "Error al guardar en Supabase: " + error.message;
     return;
+  }
+
+  for (const [sec, cant] of Object.entries(resumenPorSector)) {
+    if (cant > 0) await reordenarItemsSector(sec);
   }
 
   await cargarDatosDesdeSupabase();
@@ -458,8 +529,8 @@ window.procesarArchivosPdfRemisiones = async () => {
     .map(([sec, cant]) => `• ${NOMBRES_SECTOR[sec]}: ${cant}`)
     .join("\n");
 
-  const avisoExtra = archivosSinDatos > 0 ? `\n(${archivosSinDatos} archivo(s) sin texto seleccionable).` : "";
-  alert(`¡Carga masiva completada! (${registrosInsertar.length} remisiones únicas)\n\nDistribución por sector:\n${detalleConteo}\n\nAhora completa "CANT. ARCH." y "OBSERVACION" directo en la tabla.${avisoExtra}`);
+  const avisoDup = duplicadosOmitidos > 0 ? `\n(${duplicadosOmitidos} ya existían y se omitieron para no duplicar).` : "";
+  alert(`¡Carga masiva completada! (${registrosInsertar.length} remisiones cargadas)\n\nDistribución por sector:\n${detalleConteo}${avisoDup}`);
 };
 
 window.abrirModalImportarRem = () => document.getElementById("modalImportarRem").classList.replace("hidden", "flex");
@@ -513,6 +584,7 @@ window.procesarArchivoRemisiones = () => {
     const { error } = await supabaseClient.from("remisiones").insert(nuevas);
     if (error) return alert("Error importando remisiones: " + error.message);
 
+    await reordenarItemsSector(sectorDestino);
     await cargarDatosDesdeSupabase();
     cerrarModalImportarRem();
     alert(`Se importaron ${nuevas.length} remisiones en ${NOMBRES_SECTOR[sectorDestino]}.`);
@@ -522,7 +594,9 @@ window.procesarArchivoRemisiones = () => {
 
 window.exportarRemisionesExcel = () => {
   const mesFiltro = document.getElementById("filtroMesRem").value;
-  const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+  const delSector = remisiones
+    .filter(r => r.sector === sectorRemActual)
+    .sort((a, b) => Number(a.item || 0) - Number(b.item || 0));
   const lista = mesFiltro ? delSector.filter(r => String(r.fecha || "").startsWith(mesFiltro)) : delSector;
 
   const ws = XLSX.utils.json_to_sheet(lista.map(r => ({
