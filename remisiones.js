@@ -1,3 +1,8 @@
+// Estado del Autofiltro estilo Excel para Remisiones
+let filtrosExcelRem = {}; // { columna: Set([...valoresPermitidos]) }
+let ordenExcelRem = { col: "item", dir: "DESC" }; // Orden por defecto: más recientes arriba
+let colExcelActiva = null;
+
 window.cambiarSectorRem = (sector) => {
   if (!tieneAccesoTotal() && sectorAsignado && sector !== sectorAsignado) return;
 
@@ -12,6 +17,8 @@ window.cambiarSectorRem = (sector) => {
       : "px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100";
   });
 
+  filtrosExcelRem = {};
+  cerrarFiltroExcelRem();
   actualizarSiguienteItemRem();
   renderTablaRemisiones();
 };
@@ -56,11 +63,9 @@ window.verTodosLosMesesRem = () => {
 };
 
 window.limpiarFiltrosRem = () => {
-  ["fRemItem", "fRemNro", "fRemReg", "fRemFecha", "fRemArch", "fRemObs", "fRemUsuario"].forEach(id => {
-    document.getElementById(id).value = "";
-  });
-  document.getElementById("fRemFirma").value = "TODOS";
-  document.getElementById("fRemSemaforo").value = "TODOS";
+  filtrosExcelRem = {};
+  ordenExcelRem = { col: "item", dir: "DESC" };
+  cerrarFiltroExcelRem();
   renderTablaRemisiones();
 };
 
@@ -77,6 +82,159 @@ function calcularDiasTranscurridos(fechaISO) {
   const fHoy = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00");
   return Math.max(0, Math.floor((fHoy - fEmision) / (1000 * 60 * 60 * 24)));
 }
+
+// Obtiene el texto visible de cada columna para los checkboxes estilo Excel
+function obtenerValorVisibleColRem(r, col) {
+  if (col === "item") return String(r.item ?? "-");
+  if (col === "nro_remision") return String(r.nro_remision ?? "");
+  if (col === "nro_reg") return String(r.nro_reg || "(Vacío)");
+  if (col === "fecha") return formatearFechaPY(r.fecha) || "(Sin fecha)";
+  if (col === "cant_arch") return String(r.cant_arch ?? 0);
+  if (col === "observacion") return String(r.observacion || "(Vacío)");
+  if (col === "antiguedad") {
+    if (r.devuelta_firmada) return "Archivada";
+    const dias = calcularDiasTranscurridos(r.fecha);
+    if (dias > 5) return `🔴 Atrasada (+5 días)`;
+    if (dias >= 3) return `🟡 En seguimiento (3-5 días)`;
+    return `🟢 Reciente (0-2 días)`;
+  }
+  if (col === "devuelta_firmada") return r.devuelta_firmada ? "✅ Devuelta firmada" : "⏳ Pendiente firma";
+  if (col === "cargado_por") return String(r.cargado_por || "-");
+  return "";
+}
+
+function actualizarIconosFiltroExcelRem() {
+  const cols = ["item", "nro_remision", "nro_reg", "fecha", "cant_arch", "observacion", "antiguedad", "devuelta_firmada", "cargado_por"];
+  cols.forEach(c => {
+    const btn = document.getElementById("btnFilter-" + c);
+    if (!btn) return;
+    const tieneFiltro = Boolean(filtrosExcelRem[c]);
+    const tieneOrden = ordenExcelRem.col === c;
+
+    if (tieneFiltro) {
+      btn.textContent = "🔽";
+      btn.className = "no-print px-1 py-0.5 rounded bg-[#0275d8] text-white border border-blue-700 text-[10px] leading-none shadow-sm";
+    } else if (tieneOrden) {
+      btn.textContent = ordenExcelRem.dir === "ASC" ? "▲" : "▼";
+      btn.className = "no-print px-1 py-0.5 rounded bg-amber-200 hover:bg-white border border-amber-500 text-[10px] leading-none text-[#04218a] font-bold";
+    } else {
+      btn.textContent = "▼";
+      btn.className = "no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700";
+    }
+  });
+}
+
+window.abrirFiltroExcelRem = (event, col, titulo) => {
+  event.stopPropagation();
+  const pop = document.getElementById("excelFilterPopover");
+
+  if (colExcelActiva === col && !pop.classList.contains("hidden")) {
+    cerrarFiltroExcelRem();
+    return;
+  }
+
+  colExcelActiva = col;
+  document.getElementById("excelFilterTitle").textContent = titulo;
+  document.getElementById("excelFilterSearch").value = "";
+
+  const mesFiltro = document.getElementById("filtroMesRem").value;
+  const delSector = remisiones.filter(r => r.sector === sectorRemActual);
+  const delMes = mesFiltro ? delSector.filter(r => String(r.fecha || "").startsWith(mesFiltro)) : delSector;
+
+  const valoresUnicos = Array.from(new Set(delMes.map(r => obtenerValorVisibleColRem(r, col)))).sort((a, b) => {
+    const nA = Number(a.replace(/\D/g, ""));
+    const nB = Number(b.replace(/\D/g, ""));
+    if (!isNaN(nA) && !isNaN(nB) && /^\d+$/.test(a) && /^\d+$/.test(b)) return nA - nB;
+    return a.localeCompare(b, "es");
+  });
+
+  const seleccionadosActuales = filtrosExcelRem[col];
+  const listEl = document.getElementById("excelFilterList");
+
+  listEl.innerHTML = valoresUnicos.map(val => {
+    const checked = !seleccionadosActuales || seleccionadosActuales.has(val) ? "checked" : "";
+    const esc = val.replace(/"/g, "&quot;");
+    return `
+      <label class="excel-filter-item flex items-center gap-1.5 py-0.5 px-1 rounded hover:bg-slate-100 cursor-pointer" data-val="${esc.toLowerCase()}">
+        <input type="checkbox" class="excel-filter-cb" value="${esc}" ${checked} onchange="actualizarEstadoSelectAllExcelRem()">
+        <span class="truncate">${val}</span>
+      </label>`;
+  }).join("");
+
+  actualizarEstadoSelectAllExcelRem();
+
+  const rect = event.currentTarget.getBoundingClientRect();
+  pop.classList.remove("hidden");
+  const popWidth = 256;
+  const leftPos = Math.min(window.innerWidth - popWidth - 12, Math.max(12, rect.left - popWidth + 28));
+  pop.style.top = `${rect.bottom + 4}px`;
+  pop.style.left = `${leftPos}px`;
+};
+
+window.cerrarFiltroExcelRem = () => {
+  document.getElementById("excelFilterPopover").classList.add("hidden");
+  colExcelActiva = null;
+};
+
+window.filtrarCheckboxesExcelRem = () => {
+  const q = document.getElementById("excelFilterSearch").value.trim().toLowerCase();
+  document.querySelectorAll(".excel-filter-item").forEach(el => {
+    const txt = el.getAttribute("data-val") || "";
+    el.style.display = txt.includes(q) ? "flex" : "none";
+  });
+};
+
+window.toggleSelectAllExcelRem = (checked) => {
+  document.querySelectorAll(".excel-filter-item").forEach(el => {
+    if (el.style.display !== "none") {
+      const cb = el.querySelector(".excel-filter-cb");
+      if (cb) cb.checked = checked;
+    }
+  });
+};
+
+window.actualizarEstadoSelectAllExcelRem = () => {
+  const cbs = Array.from(document.querySelectorAll(".excel-filter-cb"));
+  const allChecked = cbs.length > 0 && cbs.every(cb => cb.checked);
+  document.getElementById("excelFilterSelectAll").checked = allChecked;
+};
+
+window.ordenarDesdeExcelRem = (dir) => {
+  if (!colExcelActiva) return;
+  ordenExcelRem = { col: colExcelActiva, dir };
+  cerrarFiltroExcelRem();
+  renderTablaRemisiones();
+};
+
+window.aplicarFiltroExcelRem = () => {
+  if (!colExcelActiva) return;
+  const cbs = Array.from(document.querySelectorAll(".excel-filter-cb"));
+  const marcados = cbs.filter(cb => cb.checked).map(cb => cb.value);
+
+  if (marcados.length === cbs.length) {
+    delete filtrosExcelRem[colExcelActiva];
+  } else {
+    filtrosExcelRem[colExcelActiva] = new Set(marcados);
+  }
+
+  cerrarFiltroExcelRem();
+  renderTablaRemisiones();
+};
+
+window.limpiarColumnaExcelRem = () => {
+  if (!colExcelActiva) return;
+  delete filtrosExcelRem[colExcelActiva];
+  cerrarFiltroExcelRem();
+  renderTablaRemisiones();
+};
+
+document.addEventListener("click", (e) => {
+  const pop = document.getElementById("excelFilterPopover");
+  if (!pop || pop.classList.contains("hidden")) return;
+  if (!pop.contains(e.target) && !e.target.closest("[id^='btnFilter-']")) {
+    cerrarFiltroExcelRem();
+  }
+});
 
 function verificarSaltosCorrelatividad(listaSector) {
   const alertaBox = document.getElementById("alertaCorrelatividad");
@@ -206,7 +364,6 @@ window.verPdfRemision = (url) => {
 window.renderTablaRemisiones = () => {
   const mesFiltro = document.getElementById("filtroMesRem").value;
   const hoy = new Date().toISOString().slice(0, 10);
-  const ordenSeleccionado = document.getElementById("ordenTablaRem")?.value || "ITEM_DESC";
 
   const delSector = remisiones.filter(r => r.sector === sectorRemActual);
   verificarSaltosCorrelatividad(delSector);
@@ -221,53 +378,48 @@ window.renderTablaRemisiones = () => {
   document.getElementById("kpiRemPendientes").textContent = pendientes;
   document.getElementById("kpiRemFirmadas").textContent = firmadas;
 
-  const fItem = document.getElementById("fRemItem").value.trim().toLowerCase();
-  const fNro = document.getElementById("fRemNro").value.trim().toLowerCase();
-  const fReg = document.getElementById("fRemReg").value.trim().toLowerCase();
-  const fFecha = document.getElementById("fRemFecha").value.trim().toLowerCase();
-  const fArch = document.getElementById("fRemArch").value.trim().toLowerCase();
-  const fObs = document.getElementById("fRemObs").value.trim().toLowerCase();
-  const fFirma = document.getElementById("fRemFirma").value;
-  const fSemaforo = document.getElementById("fRemSemaforo").value;
-  const fUsuario = document.getElementById("fRemUsuario").value.trim().toLowerCase();
-
+  const columnasFiltradas = Object.keys(filtrosExcelRem);
   const filtrados = delMes.filter(r => {
-    const fechaVisual = formatearFechaPY(r.fecha);
-    const dias = calcularDiasTranscurridos(r.fecha);
-    let colorSem = "VERDE";
-    if (!r.devuelta_firmada) {
-      if (dias > 5) colorSem = "ROJO";
-      else if (dias >= 3) colorSem = "AMARILLO";
-    }
-
-    if (fItem && !String(r.item || "").toLowerCase().includes(fItem)) return false;
-    if (fNro && !String(r.nro_remision || "").toLowerCase().includes(fNro)) return false;
-    if (fReg && !String(r.nro_reg || "").toLowerCase().includes(fReg)) return false;
-    if (fFecha && !fechaVisual.includes(fFecha)) return false;
-    if (fArch && !String(r.cant_arch ?? "").toLowerCase().includes(fArch)) return false;
-    if (fObs && !String(r.observacion || "").toLowerCase().includes(fObs)) return false;
-    if (fUsuario && !String(r.cargado_por || "").toLowerCase().includes(fUsuario)) return false;
-    if (fFirma === "PENDIENTE" && r.devuelta_firmada) return false;
-    if (fFirma === "FIRMADA" && !r.devuelta_firmada) return false;
-    if (fSemaforo !== "TODOS") {
-      if (r.devuelta_firmada) return false;
-      if (colorSem !== fSemaforo) return false;
+    for (const col of columnasFiltradas) {
+      const val = obtenerValorVisibleColRem(r, col);
+      if (!filtrosExcelRem[col].has(val)) return false;
     }
     return true;
   });
 
-  // Aplicar orden elegido
+  // Aplicar ordenamiento desde el encabezado Excel elegido
   filtrados.sort((a, b) => {
-    const itemA = Number(a.item || 0);
-    const itemB = Number(b.item || 0);
-    const remA = Number(String(a.nro_remision || "").replace(/\D/g, "")) || 0;
-    const remB = Number(String(b.nro_remision || "").replace(/\D/g, "")) || 0;
+    const factor = ordenExcelRem.dir === "ASC" ? 1 : -1;
+    const col = ordenExcelRem.col;
 
-    if (ordenSeleccionado === "ITEM_ASC") return itemA - itemB;
-    if (ordenSeleccionado === "REM_DESC") return remB - remA;
-    if (ordenSeleccionado === "REM_ASC") return remA - remB;
-    return itemB - itemA;
+    if (col === "item") return (Number(a.item || 0) - Number(b.item || 0)) * factor;
+    if (col === "nro_remision") {
+      const nA = Number(String(a.nro_remision || "").replace(/\D/g, "")) || 0;
+      const nB = Number(String(b.nro_remision || "").replace(/\D/g, "")) || 0;
+      return (nA - nB) * factor;
+    }
+    if (col === "nro_reg") {
+      const rA = Number(String(a.nro_reg || "").replace(/\D/g, "")) || 0;
+      const rB = Number(String(b.nro_reg || "").replace(/\D/g, "")) || 0;
+      return (rA - rB) * factor;
+    }
+    if (col === "fecha") return String(a.fecha || "").localeCompare(String(b.fecha || "")) * factor;
+    if (col === "cant_arch") return (Number(a.cant_arch || 0) - Number(b.cant_arch || 0)) * factor;
+    if (col === "antiguedad") {
+      const dA = a.devuelta_firmada ? -1 : calcularDiasTranscurridos(a.fecha);
+      const dB = b.devuelta_firmada ? -1 : calcularDiasTranscurridos(b.fecha);
+      return (dA - dB) * factor;
+    }
+    if (col === "devuelta_firmada") {
+      return ((a.devuelta_firmada ? 1 : 0) - (b.devuelta_firmada ? 1 : 0)) * factor;
+    }
+
+    const sA = obtenerValorVisibleColRem(a, col);
+    const sB = obtenerValorVisibleColRem(b, col);
+    return sA.localeCompare(sB, "es") * factor;
   });
+
+  actualizarIconosFiltroExcelRem();
 
   const tbody = document.getElementById("tablaRemisiones");
   if (filtrados.length === 0) {
