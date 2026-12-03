@@ -151,9 +151,9 @@
       </div>
 
       <div id="barraModulosPrincipales" class="no-print max-w-7xl mx-auto mt-4 pt-3 border-t border-white/15 flex flex-wrap justify-center sm:justify-start gap-2">
-        <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition">📦 Control de Inventario</button>
-        <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">📋 Control de Remisiones (Logística / Mant. / Depósito)</button>
-        <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">⛽ Consumo de Combustible</button>
+        <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition">📦 Inventarios</button>
+        <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">📋 Remisiones</button>
+        <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">⛽ Combustibles</button>
         <button type="button" onclick="cambiarModulo('descuentos')" id="mod-descuentos" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">💸 Descuentos</button>
         <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">📊 Resumen Gerencial</button>
       </div>
@@ -658,17 +658,10 @@
 
         <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" id="fDescNombre" oninput="renderDescuentos()" placeholder="Filtrar funcionario..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+            <input type="text" id="fDescNombre" oninput="renderDescuentos()" placeholder="Buscar funcionario..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
             <input type="text" id="fDescArticulo" oninput="renderDescuentos()" placeholder="Código o artículo..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
-            <select id="fDescEstado" onchange="renderDescuentos()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white">
-              <option value="TODOS">Todos los estados</option>
-              <option value="PENDIENTE">⏳ Pendiente</option>
-              <option value="EN CUOTAS">🔄 En Cuotas</option>
-              <option value="DESCONTADO">✅ Descontado</option>
-              <option value="ANULADO">❌ Anulado</option>
-            </select>
             <input type="month" id="fDescMes" onchange="renderDescuentos()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
-            <button type="button" onclick="limpiarFiltrosDescuentos()" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:underline">Limpiar</button>
+            <button type="button" onclick="limpiarFiltrosDescuentos()" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:underline">Limpiar filtros Excel</button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -736,10 +729,8 @@
               </div>
             </div>
             <div class="lg:col-span-1">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">N° Vale / Obs.</label>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Observación</label>
               <div class="flex gap-1">
-                <input type="hidden" id="descMesRRHH" value="">
-                <input type="hidden" id="descRespaldo" value="">
                 <input type="text" id="descObservacion" placeholder="Obs..." class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
                 <button type="button" onclick="agregarDescuento()" class="bg-[#1e7e34] hover:bg-[#155724] text-white font-bold text-xs px-3 py-1.5 rounded shadow shrink-0">Guardar</button>
               </div>
@@ -751,21 +742,79 @@
           <div class="overflow-x-auto max-h-[62vh]">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="sticky top-0 z-10">
-                <tr class="bg-[#04218a] text-white font-bold">
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Fecha</th>
-                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">Nombre</th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Sector</th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Código</th>
-                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">Artículos</th>
-                  <th class="py-2.5 px-2 border-r border-blue-400/30">Motivo</th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Cant.</th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Precio Un.</th>
-                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Total (Gs.)</th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Cuotas</th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Mes RR.HH.</th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Estado</th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">N° Vale/Acta</th>
-                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">Observación</th>
+                <tr class="bg-[#04218a] text-white font-bold select-none">
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Fecha</span>
+                      <button type="button" id="btnDescFilter-fecha" onclick="abrirFiltroExcelDesc(event, 'fecha', 'Fecha')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">
+                    <div class="flex items-center justify-between gap-1">
+                      <span>Nombre</span>
+                      <button type="button" id="btnDescFilter-nombre" onclick="abrirFiltroExcelDesc(event, 'nombre', 'Nombre')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Sector</span>
+                      <button type="button" id="btnDescFilter-sector" onclick="abrirFiltroExcelDesc(event, 'sector', 'Sector')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Código</span>
+                      <button type="button" id="btnDescFilter-codigo" onclick="abrirFiltroExcelDesc(event, 'codigo', 'Código')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">
+                    <div class="flex items-center justify-between gap-1">
+                      <span>Artículos</span>
+                      <button type="button" id="btnDescFilter-articulo" onclick="abrirFiltroExcelDesc(event, 'articulo', 'Artículos')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Motivo</span>
+                      <button type="button" id="btnDescFilter-motivo" onclick="abrirFiltroExcelDesc(event, 'motivo', 'Motivo')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Cant.</span>
+                      <button type="button" id="btnDescFilter-cantidad" onclick="abrirFiltroExcelDesc(event, 'cantidad', 'Cantidad')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Precio Un.</span>
+                      <button type="button" id="btnDescFilter-precio_un" onclick="abrirFiltroExcelDesc(event, 'precio_un', 'Precio Un.')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Total (Gs.)</span>
+                      <button type="button" id="btnDescFilter-total" onclick="abrirFiltroExcelDesc(event, 'total', 'Total (Gs.)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Cuotas</span>
+                      <button type="button" id="btnDescFilter-cuotas" onclick="abrirFiltroExcelDesc(event, 'cuotas', 'Cuotas')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Estado</span>
+                      <button type="button" id="btnDescFilter-estado" onclick="abrirFiltroExcelDesc(event, 'estado', 'Estado')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">
+                    <div class="flex items-center justify-between gap-1">
+                      <span>Observación</span>
+                      <button type="button" id="btnDescFilter-observacion" onclick="abrirFiltroExcelDesc(event, 'observacion', 'Observación')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
                   <th class="no-print py-2.5 px-1.5 text-center">Borrar</th>
                 </tr>
               </thead>
@@ -790,6 +839,42 @@
               </thead>
               <tbody id="tablaDescuentosResumen" class="divide-y divide-slate-200 bg-white"></tbody>
             </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- POPOVER AUTOFILTRO ESTILO EXCEL PARA DESCUENTOS -->
+      <div id="descExcelFilterPopover" class="hidden fixed z-50 w-64 bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+          <span id="descExcelFilterTitle" class="font-bold text-[#04218a] uppercase">Columna</span>
+          <button type="button" onclick="cerrarFiltroExcelDesc()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+
+        <div class="space-y-1">
+          <button type="button" onclick="ordenarDesdeExcelDesc('ASC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬆</span> Ordenar de Menor a Mayor
+          </button>
+          <button type="button" onclick="ordenarDesdeExcelDesc('DESC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬇</span> Ordenar de Mayor a Menor
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-2 space-y-1.5">
+          <input type="text" id="descExcelFilterSearch" oninput="filtrarCheckboxesExcelDesc()" placeholder="Buscar en esta columna..." class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0275d8]">
+          <div class="max-h-40 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
+            <label class="flex items-center gap-1.5 font-bold text-[#04218a] border-b border-slate-100 pb-1 cursor-pointer">
+              <input type="checkbox" id="descExcelFilterSelectAll" onchange="toggleSelectAllExcelDesc(this.checked)" checked>
+              <span>(Seleccionar todo)</span>
+            </label>
+            <div id="descExcelFilterList" class="space-y-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-slate-200">
+          <button type="button" onclick="limpiarColumnaExcelDesc()" class="text-[11px] font-semibold text-red-600 hover:underline">Borrar filtro</button>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="cerrarFiltroExcelDesc()" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancelar</button>
+            <button type="button" onclick="aplicarFiltroExcelDesc()" class="px-3 py-1 rounded bg-[#0275d8] hover:bg-[#025aa5] text-white font-bold">Aceptar</button>
           </div>
         </div>
       </div>
@@ -907,7 +992,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Estado inicial de firma:</label>
-            <select id="pdfRemFirmaDefault" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white">
+            <select id="pdfRemFirmaDefault" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white">
               <option value="false">⏳ Pendiente firma</option>
               <option value="true">✅ Ya firmada</option>
             </select>
