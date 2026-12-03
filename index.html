@@ -154,6 +154,7 @@
         <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition">📦 Control de Inventario</button>
         <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">📋 Control de Remisiones (Logística / Mant. / Depósito)</button>
         <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">⛽ Consumo de Combustible</button>
+        <button type="button" onclick="cambiarModulo('descuentos')" id="mod-descuentos" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">💸 Descuentos</button>
         <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">📊 Resumen Gerencial</button>
       </div>
     </header>
@@ -626,7 +627,174 @@
         </div>
       </div>
 
-      <!-- MÓDULO 4: RESUMEN GERENCIAL -->
+      <!-- MÓDULO 4: DESCUENTOS AL PERSONAL -->
+      <div id="modulo-descuentos" class="hidden max-w-[96rem] mx-auto space-y-4">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a]">Control de Descuentos al Personal (RR.HH.)</h2>
+          <div class="no-print flex flex-wrap gap-1.5 glass-panel p-1 rounded-lg border border-slate-300">
+            <button type="button" onclick="cambiarTabDescuentos('detalle')" id="tab-desc-detalle" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm">Detalle de Descuentos (<span id="kpiDescItems">0</span>)</button>
+            <button type="button" onclick="cambiarTabDescuentos('resumen')" id="tab-desc-resumen" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">Resumen Consolidado por Funcionario</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-red-600">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Pendiente a Descontar</p>
+            <p id="kpiDescPendiente" class="text-lg sm:text-xl font-bold text-red-700 mt-0.5">Gs. 0</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-amber-500">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">En Plan de Cuotas</p>
+            <p id="kpiDescCuotas" class="text-lg sm:text-xl font-bold text-amber-700 mt-0.5">Gs. 0</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-emerald-600">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Ya Descontado</p>
+            <p id="kpiDescDescontado" class="text-lg sm:text-xl font-bold text-emerald-700 mt-0.5">Gs. 0</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-[#0275d8]">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Funcionarios con Saldo</p>
+            <p id="kpiDescPersonas" class="text-lg sm:text-xl font-bold text-[#04218a] mt-0.5">0</p>
+          </div>
+        </div>
+
+        <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="fDescNombre" oninput="renderDescuentos()" placeholder="Filtrar funcionario..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+            <input type="text" id="fDescArticulo" oninput="renderDescuentos()" placeholder="Código o artículo..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+            <select id="fDescEstado" onchange="renderDescuentos()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white">
+              <option value="TODOS">Todos los estados</option>
+              <option value="PENDIENTE">⏳ Pendiente</option>
+              <option value="EN CUOTAS">🔄 En Cuotas</option>
+              <option value="DESCONTADO">✅ Descontado</option>
+              <option value="ANULADO">❌ Anulado</option>
+            </select>
+            <input type="month" id="fDescMes" onchange="renderDescuentos()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+            <button type="button" onclick="limpiarFiltrosDescuentos()" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:underline">Limpiar</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="abrirModalImportarDesc()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">📤 Importar Excel</button>
+            <button type="button" onclick="exportarDescuentosExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Exportar a Excel</button>
+            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Imprimir Planilla</button>
+          </div>
+        </div>
+
+        <div class="no-print bg-[#fef3e2] border border-amber-300 rounded-lg p-3.5 shadow-sm">
+          <p class="text-xs font-bold text-[#04218a] mb-2 uppercase tracking-wide">➕ Registrar Nuevo Descuento al Personal</p>
+          <div class="grid grid-cols-2 sm:grid-cols-6 lg:grid-cols-12 gap-2 items-end">
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Fecha *</label>
+              <input type="date" id="descFecha" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div class="col-span-2 lg:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Funcionario *</label>
+              <input type="text" id="descNombre" placeholder="Ej: MARCIAL MARTINEZ" class="w-full px-2.5 py-1.5 text-xs uppercase bg-white border border-slate-300 rounded">
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Sector</label>
+              <select id="descSector" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+                <option value="">-</option>
+                <option value="Planta">Planta</option>
+                <option value="Mantenimiento">Mantenimiento</option>
+                <option value="Logística">Logística</option>
+                <option value="Depósito">Depósito</option>
+                <option value="Montaje">Montaje</option>
+              </select>
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Código</label>
+              <input type="text" id="descCodigo" oninput="autocompletarArticuloDescuento()" placeholder="16396" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div class="col-span-2 lg:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Artículo / Herramienta *</label>
+              <input type="text" id="descArticulo" placeholder="Descripción..." class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Motivo</label>
+              <select id="descMotivo" class="w-full px-1.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+                <option value="Extravío / No devolución">Extravío</option>
+                <option value="Mal uso / Rotura">Mal uso / Rotura</option>
+                <option value="Faltante de Inventario">Faltante Inv.</option>
+              </select>
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Cant.</label>
+              <input type="number" id="descCantidad" value="1" min="0" step="any" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Precio Un.</label>
+              <input type="number" id="descPrecioUn" placeholder="31693" min="0" step="any" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Cuotas / Estado</label>
+              <div class="flex gap-1">
+                <input type="text" id="descCuotas" value="1/1" class="w-12 px-1.5 py-1.5 text-xs text-center bg-white border border-slate-300 rounded">
+                <select id="descEstado" class="w-full px-1.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+                  <option value="PENDIENTE">Pend.</option>
+                  <option value="EN CUOTAS">Cuotas</option>
+                  <option value="DESCONTADO">Desc.</option>
+                </select>
+              </div>
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">N° Vale / Obs.</label>
+              <div class="flex gap-1">
+                <input type="hidden" id="descMesRRHH" value="">
+                <input type="hidden" id="descRespaldo" value="">
+                <input type="text" id="descObservacion" placeholder="Obs..." class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+                <button type="button" onclick="agregarDescuento()" class="bg-[#1e7e34] hover:bg-[#155724] text-white font-bold text-xs px-3 py-1.5 rounded shadow shrink-0">Guardar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-desc-detalle" class="glass-panel rounded-md overflow-hidden border border-slate-300">
+          <div class="overflow-x-auto max-h-[62vh]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-[#04218a] text-white font-bold">
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Fecha</th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">Nombre</th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Sector</th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Código</th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">Artículos</th>
+                  <th class="py-2.5 px-2 border-r border-blue-400/30">Motivo</th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Cant.</th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Precio Un.</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Total (Gs.)</th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Cuotas</th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Mes RR.HH.</th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Estado</th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">N° Vale/Acta</th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">Observación</th>
+                  <th class="no-print py-2.5 px-1.5 text-center">Borrar</th>
+                </tr>
+              </thead>
+              <tbody id="tablaDescuentosDetalle" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="view-desc-resumen" class="hidden glass-panel rounded-md overflow-hidden border border-slate-300">
+          <div class="overflow-x-auto max-h-[62vh]">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-[#0275d8] text-white font-bold">
+                  <th class="py-2.5 px-3 border-r border-blue-400/30">Funcionario</th>
+                  <th class="py-2.5 px-3 text-center border-r border-blue-400/30">Sector</th>
+                  <th class="py-2.5 px-3 text-center border-r border-blue-400/30">Cant. Ítems</th>
+                  <th class="py-2.5 px-3 text-right border-r border-blue-400/30">Pendiente (Gs.)</th>
+                  <th class="py-2.5 px-3 text-right border-r border-blue-400/30">En Cuotas (Gs.)</th>
+                  <th class="py-2.5 px-3 text-right border-r border-blue-400/30">Ya Descontado (Gs.)</th>
+                  <th class="py-2.5 px-3 text-right">Total Acumulado (Gs.)</th>
+                </tr>
+              </thead>
+              <tbody id="tablaDescuentosResumen" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÓDULO 5: RESUMEN GERENCIAL -->
       <div id="modulo-gerencia" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
           <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a]">Tablero Ejecutivo de Control Interno</h2>
@@ -798,6 +966,19 @@
     </div>
   </div>
 
+  <!-- MODAL IMPORTAR EXCEL DESCUENTOS -->
+  <div id="modalImportarDesc" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Importar Planilla de Descuentos</h3>
+      <p class="text-xs text-slate-600">Acepta tanto tu planilla editada (<b>Control_Descuentos_Personal_MV.xlsx</b>) como planillas con celdas combinadas en la columna <b>NOMBRE</b>.</p>
+      <input type="file" id="inputArchivoDesc" accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0275d8] hover:file:bg-blue-100">
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalImportarDesc()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" onclick="procesarArchivoDescuentos()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Importar Descuentos</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL MOVIMIENTO INVENTARIO -->
   <div id="modalMovimiento" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
@@ -838,6 +1019,7 @@
   <script src="inventario.js"></script>
   <script src="remisiones.js"></script>
   <script src="combustible.js"></script>
+  <script src="descuentos.js"></script>
   <script src="gerencia.js"></script>
 </body>
 </html>
