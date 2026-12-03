@@ -267,7 +267,7 @@ window.renderTablaRemisiones = () => {
 };
 
 // =========================================================
-// LECTOR AUTOMÁTICO DE PDFs CON DETECCIÓN DE SECTOR
+// LECTOR AUTOMÁTICO DE PDFs CON DETECCIÓN DE SECTOR Y RESPALDO
 // =========================================================
 window.abrirModalImportarPdfRem = () => {
   document.getElementById("inputArchivosPdfRem").value = "";
@@ -292,9 +292,15 @@ function parsearFechaTextoEspanol(texto) {
     return `${mTexto[3]}-${mesesMap[mesNombre] || "01"}-${dia}`;
   }
 
-  const mSlash = texto.match(/Fecha\s+de\s+Emisi[oó]n\s*:?\s*(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/i);
+  const mSlash = texto.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
   if (mSlash) {
     return `${mSlash[3]}-${String(mSlash[2]).padStart(2, "0")}-${String(mSlash[1]).padStart(2, "0")}`;
+  }
+
+  // Respaldo: extraer fecha desde el CDC de 44 dígitos (posiciones 25..32 = AAAAMMDD)
+  const mCdc = texto.replace(/\s+/g, "").match(/07800135512\d{13}(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{9}/);
+  if (mCdc) {
+    return `${mCdc[1]}-${mCdc[2]}-${mCdc[3]}`;
   }
 
   return new Date().toISOString().slice(0, 10);
@@ -302,7 +308,7 @@ function parsearFechaTextoEspanol(texto) {
 
 function detectarSectorDesdeTextoPdf(texto) {
   const norm = texto.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const mPartida = norm.match(/PUNTO\s+DE\s+PARTIDA\s*:?\s*([A-Z0-9\s\-\.]{3,35})/);
+  const mPartida = norm.match(/PUNTO\s+DE\s+PARTIDA\s*:?\s*([A-Z0-9\s\-\.]{3,40})/);
   const zona = mPartida ? mPartida[1] : norm;
 
   if (zona.includes("MANTENIMIENTO")) return "MANTENIMIENTO";
@@ -311,13 +317,28 @@ function detectarSectorDesdeTextoPdf(texto) {
   return null;
 }
 
-function extraerDatosPaginaRemision(textoPagina) {
+function extraerDatosPaginaRemision(textoPagina, nombreArchivo = "") {
+  const compacto = textoPagina.replace(/\s+/g, "");
   let nroRem = "";
-  const matchRem = textoPagina.match(/\b\d{3}-\d{3}-0*(\d+)\b/);
-  if (matchRem) nroRem = matchRem[1];
+
+  // 1. Buscar formato 001-002-0005978 incluso si pdf.js separó los guiones con espacios
+  const matchRemTexto = textoPagina.match(/\b\d{3}\s*-\s*\d{3}\s*-\s*0*(\d+)\b/);
+  if (matchRemTexto) {
+    nroRem = matchRemTexto[1];
+  } else {
+    // 2. Buscar dentro del número de CDC (07 + RUC 800135512 + 001 + 002 + 0005978)
+    const matchCdcRem = compacto.match(/07800135512\d{6}0*(\d{1,7})\d{18}/);
+    if (matchCdcRem) {
+      nroRem = matchCdcRem[1];
+    } else if (nombreArchivo) {
+      // 3. Respaldo desde el nombre del archivo (ej: 001-002-0005978.pdf)
+      const matchFile = nombreArchivo.match(/\d{3}-\d{3}-0*(\d+)/);
+      if (matchFile) nroRem = matchFile[1];
+    }
+  }
 
   let nroReg = "";
-  const matchReg = textoPagina.match(/Reg\.?\s*Nro\.?\s*:?\s*(\d+)/i);
+  const matchReg = textoPagina.match(/Reg\.?\s*Nro\.?\s*:?\s*(\d+)/i) || compacto.match(/Reg\.?Nro\.?:?(\d{5,10})/i);
   if (matchReg) nroReg = matchReg[1];
 
   const fechaISO = parsearFechaTextoEspanol(textoPagina);
@@ -356,7 +377,7 @@ window.procesarArchivosPdfRemisiones = async () => {
         const textContent = await page.getTextContent();
         const textoPagina = textContent.items.map(it => it.str).join(" ");
 
-        const datos = extraerDatosPaginaRemision(textoPagina);
+        const datos = extraerDatosPaginaRemision(textoPagina, file.name);
         if (datos.nroRem) {
           encontroEnArchivo = true;
           if (!mapaUnicas.has(datos.nroRem)) {
@@ -387,7 +408,6 @@ window.procesarArchivosPdfRemisiones = async () => {
     return Number(a.nroRem) - Number(b.nroRem);
   });
 
-  // Calcular siguiente ITEM independiente por cada sector
   const contadoresItem = {
     LOGISTICA: remisiones.filter(r => r.sector === "LOGISTICA").reduce((m, r) => Math.max(m, Number(r.item || 0)), 0) + 1,
     MANTENIMIENTO: remisiones.filter(r => r.sector === "MANTENIMIENTO").reduce((m, r) => Math.max(m, Number(r.item || 0)), 0) + 1,
