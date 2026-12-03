@@ -969,6 +969,7 @@
       "guillermo": { nombre: "Guillermo", pass: "0961", rol: "ADMIN", sectorFijo: null },
       "lucass":    { nombre: "LucasS",    pass: "4616", rol: "CONTROL_TOTAL", sectorFijo: null },
       "luisd":     { nombre: "LuisD",     pass: "4690", rol: "CONTROL_TOTAL", sectorFijo: null },
+      "rociom":    { nombre: "RocioM",    pass: "2800", rol: "CONTROL_TOTAL", sectorFijo: null },
       "teresitar": { nombre: "TeresitaR", pass: "4600", rol: "SECTOR", sectorFijo: "LOGISTICA" },
       "edgarl":    { nombre: "EdgarL",    pass: "3388", rol: "SECTOR", sectorFijo: "MANTENIMIENTO" },
       "pedro":     { nombre: "Pedro",     pass: "2026", rol: "SECTOR", sectorFijo: "DEPOSITO" }
@@ -1604,7 +1605,6 @@
         const sheetName = wb.SheetNames.includes("Control de Combustible") ? "Control de Combustible" : wb.SheetNames[0];
         const rawMatrix = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
 
-        // Detectar fila de encabezados
         let headerRowIdx = rawMatrix.findIndex(row => row.some(cell => {
           const s = String(cell).toLowerCase();
           return s.includes("móvil") || s.includes("movil");
@@ -1625,7 +1625,6 @@
           const catInfo = catalogoFlota[movNum] || { desc: "", permitido: 0, tipo: "RUTA" };
 
           if (esFormatoSurtidor) {
-            // Formato directo del surtidor: ['Móvil', 'Descripción', 'Distancia en Km', 'Litros', 'Importe', 'Lts/100Km']
             const descExcel = String(row[1] ?? "").trim().toUpperCase();
             const km = Number(row[2]) || 0;
             const litros = Number(row[3]) || 0;
@@ -1650,7 +1649,6 @@
               cargado_por: usuarioActual
             });
           } else {
-            // Formato Historial Combustible 2026: ['Móvil N°', 'Mes', 'Distancia', 'Combustible', 'Rend Real', 'Permitido', ...]
             const mesRaw = String(row[1] ?? "").trim();
             if (!mesRaw) continue;
 
