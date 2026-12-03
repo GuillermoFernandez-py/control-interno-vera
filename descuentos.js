@@ -1,4 +1,7 @@
 let descuentos = [];
+let filtrosExcelDesc = {}; // { columna: Set([...valoresPermitidos]) }
+let ordenExcelDesc = { col: "fecha", dir: "DESC" };
+let colExcelDescActiva = null;
 
 window.cambiarTabDescuentos = (tab) => {
   ["detalle", "resumen"].forEach(t => {
@@ -23,10 +26,185 @@ window.autocompletarArticuloDescuento = () => {
 window.limpiarFiltrosDescuentos = () => {
   document.getElementById("fDescNombre").value = "";
   document.getElementById("fDescArticulo").value = "";
-  document.getElementById("fDescEstado").value = "TODOS";
   document.getElementById("fDescMes").value = "";
+  filtrosExcelDesc = {};
+  ordenExcelDesc = { col: "fecha", dir: "DESC" };
+  cerrarFiltroExcelDesc();
   renderDescuentos();
 };
+
+function formatearGs(num) {
+  return Math.round(Number(num || 0)).toLocaleString("es-PY");
+}
+
+function formatearFechaDesc(fechaISO) {
+  if (!fechaISO) return "";
+  const p = String(fechaISO).split("-");
+  if (p.length !== 3) return fechaISO;
+  return `${Number(p[2])}/${Number(p[1])}/${p[0]}`;
+}
+
+function obtenerValorVisibleColDesc(d, col) {
+  if (col === "fecha") return formatearFechaDesc(d.fecha) || "(Sin fecha)";
+  if (col === "nombre") return String(d.nombre || "(Sin nombre)");
+  if (col === "sector") return String(d.sector || "(Vacío)");
+  if (col === "codigo") return String(d.codigo || "(Sin código)");
+  if (col === "articulo") return String(d.articulo || "");
+  if (col === "motivo") return String(d.motivo || "(Vacío)");
+  if (col === "cantidad") return String(d.cantidad ?? 0);
+  if (col === "precio_un") return formatearGs(d.precio_un);
+  if (col === "total") return formatearGs((Number(d.cantidad) || 0) * (Number(d.precio_un) || 0));
+  if (col === "cuotas") return String(d.cuotas || "1/1");
+  if (col === "estado") {
+    if (d.estado === "DESCONTADO") return "✅ DESCONTADO";
+    if (d.estado === "EN CUOTAS") return "🔄 EN CUOTAS";
+    if (d.estado === "ANULADO") return "❌ ANULADO";
+    return "⏳ PENDIENTE";
+  }
+  if (col === "observacion") return String(d.observacion || "(Vacío)");
+  return "";
+}
+
+function actualizarIconosFiltroExcelDesc() {
+  const cols = ["fecha", "nombre", "sector", "codigo", "articulo", "motivo", "cantidad", "precio_un", "total", "cuotas", "estado", "observacion"];
+  cols.forEach(c => {
+    const btn = document.getElementById("btnDescFilter-" + c);
+    if (!btn) return;
+    const tieneFiltro = Boolean(filtrosExcelDesc[c]);
+    const tieneOrden = ordenExcelDesc.col === c;
+
+    if (tieneFiltro) {
+      btn.textContent = "🔽";
+      btn.className = "no-print px-1 py-0.5 rounded bg-amber-400 text-slate-900 text-[10px] leading-none font-bold shadow-sm";
+    } else if (tieneOrden) {
+      btn.textContent = ordenExcelDesc.dir === "ASC" ? "▲" : "▼";
+      btn.className = "no-print px-1 py-0.5 rounded bg-emerald-400 text-slate-900 text-[10px] leading-none font-bold";
+    } else {
+      btn.textContent = "▼";
+      btn.className = "no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white";
+    }
+  });
+}
+
+window.abrirFiltroExcelDesc = (event, col, titulo) => {
+  event.stopPropagation();
+  const pop = document.getElementById("descExcelFilterPopover");
+
+  if (colExcelDescActiva === col && !pop.classList.contains("hidden")) {
+    cerrarFiltroExcelDesc();
+    return;
+  }
+
+  colExcelDescActiva = col;
+  document.getElementById("descExcelFilterTitle").textContent = titulo;
+  document.getElementById("descExcelFilterSearch").value = "";
+
+  const fNombre = (document.getElementById("fDescNombre")?.value || "").trim().toLowerCase();
+  const fArt = (document.getElementById("fDescArticulo")?.value || "").trim().toLowerCase();
+  const fMes = document.getElementById("fDescMes")?.value || "";
+
+  const base = descuentos.filter(d => {
+    if (fNombre && !String(d.nombre || "").toLowerCase().includes(fNombre)) return false;
+    if (fArt && !String(d.articulo || "").toLowerCase().includes(fArt) && !String(d.codigo || "").toLowerCase().includes(fArt)) return false;
+    if (fMes && !String(d.fecha || "").startsWith(fMes)) return false;
+    return true;
+  });
+
+  const valoresUnicos = Array.from(new Set(base.map(d => obtenerValorVisibleColDesc(d, col)))).sort((a, b) => {
+    const nA = Number(a.replace(/\./g, "").replace(/\D/g, ""));
+    const nB = Number(b.replace(/\./g, "").replace(/\D/g, ""));
+    if (!isNaN(nA) && !isNaN(nB) && /^[\d\.]+$/.test(a) && /^[\d\.]+$/.test(b)) return nA - nB;
+    return a.localeCompare(b, "es");
+  });
+
+  const seleccionadosActuales = filtrosExcelDesc[col];
+  const listEl = document.getElementById("descExcelFilterList");
+
+  listEl.innerHTML = valoresUnicos.map(val => {
+    const checked = !seleccionadosActuales || seleccionadosActuales.has(val) ? "checked" : "";
+    const esc = val.replace(/"/g, "&quot;");
+    return `
+      <label class="desc-excel-filter-item flex items-center gap-1.5 py-0.5 px-1 rounded hover:bg-slate-100 cursor-pointer" data-val="${esc.toLowerCase()}">
+        <input type="checkbox" class="desc-excel-filter-cb" value="${esc}" ${checked} onchange="actualizarEstadoSelectAllExcelDesc()">
+        <span class="truncate">${val}</span>
+      </label>`;
+  }).join("");
+
+  actualizarEstadoSelectAllExcelDesc();
+
+  const rect = event.currentTarget.getBoundingClientRect();
+  pop.classList.remove("hidden");
+  const popWidth = 256;
+  const leftPos = Math.min(window.innerWidth - popWidth - 12, Math.max(12, rect.left - popWidth + 28));
+  pop.style.top = `${rect.bottom + 4}px`;
+  pop.style.left = `${leftPos}px`;
+};
+
+window.cerrarFiltroExcelDesc = () => {
+  const pop = document.getElementById("descExcelFilterPopover");
+  if (pop) pop.classList.add("hidden");
+  colExcelDescActiva = null;
+};
+
+window.filtrarCheckboxesExcelDesc = () => {
+  const q = document.getElementById("descExcelFilterSearch").value.trim().toLowerCase();
+  document.querySelectorAll(".desc-excel-filter-item").forEach(el => {
+    const txt = el.getAttribute("data-val") || "";
+    el.style.display = txt.includes(q) ? "flex" : "none";
+  });
+};
+
+window.toggleSelectAllExcelDesc = (checked) => {
+  document.querySelectorAll(".desc-excel-filter-item").forEach(el => {
+    if (el.style.display !== "none") {
+      const cb = el.querySelector(".desc-excel-filter-cb");
+      if (cb) cb.checked = checked;
+    }
+  });
+};
+
+window.actualizarEstadoSelectAllExcelDesc = () => {
+  const cbs = Array.from(document.querySelectorAll(".desc-excel-filter-cb"));
+  const allChecked = cbs.length > 0 && cbs.every(cb => cb.checked);
+  document.getElementById("descExcelFilterSelectAll").checked = allChecked;
+};
+
+window.ordenarDesdeExcelDesc = (dir) => {
+  if (!colExcelDescActiva) return;
+  ordenExcelDesc = { col: colExcelDescActiva, dir };
+  cerrarFiltroExcelDesc();
+  renderDescuentos();
+};
+
+window.aplicarFiltroExcelDesc = () => {
+  if (!colExcelDescActiva) return;
+  const cbs = Array.from(document.querySelectorAll(".desc-excel-filter-cb"));
+  const marcados = cbs.filter(cb => cb.checked).map(cb => cb.value);
+
+  if (marcados.length === cbs.length) {
+    delete filtrosExcelDesc[colExcelDescActiva];
+  } else {
+    filtrosExcelDesc[colExcelDescActiva] = new Set(marcados);
+  }
+
+  cerrarFiltroExcelDesc();
+  renderDescuentos();
+};
+
+window.limpiarColumnaExcelDesc = () => {
+  if (!colExcelDescActiva) return;
+  delete filtrosExcelDesc[colExcelDescActiva];
+  cerrarFiltroExcelDesc();
+  renderDescuentos();
+};
+
+document.addEventListener("click", (e) => {
+  const pop = document.getElementById("descExcelFilterPopover");
+  if (!pop || pop.classList.contains("hidden")) return;
+  if (!pop.contains(e.target) && !e.target.closest("[id^='btnDescFilter-']")) {
+    cerrarFiltroExcelDesc();
+  }
+});
 
 window.agregarDescuento = async () => {
   const fecha = document.getElementById("descFecha").value || new Date().toISOString().slice(0, 10);
@@ -38,9 +216,7 @@ window.agregarDescuento = async () => {
   const cantidad = Number(document.getElementById("descCantidad").value) || 0;
   const precio_un = Number(document.getElementById("descPrecioUn").value) || 0;
   const cuotas = document.getElementById("descCuotas").value.trim() || "1/1";
-  const mes_descuento = document.getElementById("descMesRRHH").value.trim();
   const estado = document.getElementById("descEstado").value;
-  const respaldo = document.getElementById("descRespaldo").value.trim().toUpperCase();
   const observacion = document.getElementById("descObservacion").value.trim();
 
   if (!nombre || !articulo) {
@@ -49,8 +225,8 @@ window.agregarDescuento = async () => {
 
   const { error } = await supabaseClient.from("descuentos").insert([{
     fecha, nombre, sector, codigo, articulo, motivo,
-    cantidad, precio_un, cuotas, mes_descuento, estado,
-    respaldo, observacion, cargado_por: usuarioActual
+    cantidad, precio_un, cuotas, estado,
+    observacion, cargado_por: usuarioActual
   }]);
 
   if (error) return alert("Error guardando descuento: " + error.message);
@@ -59,7 +235,6 @@ window.agregarDescuento = async () => {
   document.getElementById("descArticulo").value = "";
   document.getElementById("descCantidad").value = "1";
   document.getElementById("descPrecioUn").value = "";
-  document.getElementById("descRespaldo").value = "";
   document.getElementById("descObservacion").value = "";
 
   await cargarDatosDesdeSupabase();
@@ -96,21 +271,9 @@ window.eliminarDescuento = async (id, nombre, articulo) => {
   await cargarDatosDesdeSupabase();
 };
 
-function formatearGs(num) {
-  return Math.round(Number(num || 0)).toLocaleString("es-PY");
-}
-
-function formatearFechaDesc(fechaISO) {
-  if (!fechaISO) return "";
-  const p = String(fechaISO).split("-");
-  if (p.length !== 3) return fechaISO;
-  return `${Number(p[2])}/${Number(p[1])}/${p[0]}`;
-}
-
 window.renderDescuentos = () => {
   const fNombre = (document.getElementById("fDescNombre")?.value || "").trim().toLowerCase();
   const fArt = (document.getElementById("fDescArticulo")?.value || "").trim().toLowerCase();
-  const fEstado = document.getElementById("fDescEstado")?.value || "TODOS";
   const fMes = document.getElementById("fDescMes")?.value || "";
 
   let totalPendiente = 0;
@@ -137,17 +300,50 @@ window.renderDescuentos = () => {
   document.getElementById("kpiDescPersonas").textContent = personasPendientes.size;
   document.getElementById("kpiDescItems").textContent = descuentos.length;
 
+  const columnasFiltradas = Object.keys(filtrosExcelDesc);
   const filtrados = descuentos.filter(d => {
     if (fNombre && !String(d.nombre || "").toLowerCase().includes(fNombre)) return false;
     if (fArt && !String(d.articulo || "").toLowerCase().includes(fArt) && !String(d.codigo || "").toLowerCase().includes(fArt)) return false;
-    if (fEstado !== "TODOS" && d.estado !== fEstado) return false;
     if (fMes && !String(d.fecha || "").startsWith(fMes)) return false;
+
+    for (const col of columnasFiltradas) {
+      const val = obtenerValorVisibleColDesc(d, col);
+      if (!filtrosExcelDesc[col].has(val)) return false;
+    }
     return true;
-  }).sort((a, b) => String(b.fecha || "").localeCompare(String(a.fecha || "")) || (b.id - a.id));
+  });
+
+  filtrados.sort((a, b) => {
+    const factor = ordenExcelDesc.dir === "ASC" ? 1 : -1;
+    const col = ordenExcelDesc.col;
+
+    if (col === "fecha") {
+      const cmp = String(a.fecha || "").localeCompare(String(b.fecha || ""));
+      return cmp !== 0 ? cmp * factor : (b.id - a.id);
+    }
+    if (col === "codigo") {
+      const cA = Number(String(a.codigo || "").replace(/\D/g, "")) || 0;
+      const cB = Number(String(b.codigo || "").replace(/\D/g, "")) || 0;
+      return (cA - cB) * factor;
+    }
+    if (col === "cantidad") return ((Number(a.cantidad) || 0) - (Number(b.cantidad) || 0)) * factor;
+    if (col === "precio_un") return ((Number(a.precio_un) || 0) - (Number(b.precio_un) || 0)) * factor;
+    if (col === "total") {
+      const tA = (Number(a.cantidad) || 0) * (Number(a.precio_un) || 0);
+      const tB = (Number(b.cantidad) || 0) * (Number(b.precio_un) || 0);
+      return (tA - tB) * factor;
+    }
+
+    const sA = obtenerValorVisibleColDesc(a, col);
+    const sB = obtenerValorVisibleColDesc(b, col);
+    return sA.localeCompare(sB, "es") * factor;
+  });
+
+  actualizarIconosFiltroExcelDesc();
 
   const tbody = document.getElementById("tablaDescuentosDetalle");
   if (filtrados.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="14" class="py-6 text-center text-xs text-slate-500">No hay registros de descuentos con los filtros actuales.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="13" class="py-6 text-center text-xs text-slate-500">No hay registros de descuentos con los filtros actuales.</td></tr>`;
   } else {
     tbody.innerHTML = filtrados.map(d => {
       const totalFila = (Number(d.cantidad) || 0) * (Number(d.precio_un) || 0);
@@ -161,8 +357,6 @@ window.renderDescuentos = () => {
         : `<span class="text-slate-300 text-xs">🔒</span>`;
 
       const obsEsc = String(d.observacion || "").replace(/"/g, "&quot;");
-      const respEsc = String(d.respaldo || "").replace(/"/g, "&quot;");
-      const mesEsc = String(d.mes_descuento || "").replace(/"/g, "&quot;");
 
       return `
         <tr class="hover:bg-blue-50/50 ${d.estado === 'PENDIENTE' ? 'bg-red-50/20' : ''}">
@@ -188,11 +382,6 @@ window.renderDescuentos = () => {
               onchange="actualizarCampoDescuento(${d.id}, 'cuotas', this.value)"
               class="cream-input w-14 px-1 py-0.5 text-center rounded text-xs">
           </td>
-          <td class="py-1 px-1.5 text-center border-r border-slate-200">
-            <input type="text" value="${mesEsc}" placeholder="Ej: Nov 2026"
-              onchange="actualizarCampoDescuento(${d.id}, 'mes_descuento', this.value)"
-              class="cream-input w-24 px-1.5 py-0.5 text-center rounded text-xs">
-          </td>
           <td class="py-1 px-2 text-center border-r border-slate-200">
             <select onchange="actualizarCampoDescuento(${d.id}, 'estado', this.value)"
               class="px-2 py-1 rounded-full text-[11px] font-bold border ${badgeClass} cursor-pointer">
@@ -202,15 +391,10 @@ window.renderDescuentos = () => {
               <option value="ANULADO" ${d.estado === 'ANULADO' ? 'selected' : ''}>❌ ANULADO</option>
             </select>
           </td>
-          <td class="py-1 px-1.5 text-center border-r border-slate-200">
-            <input type="text" value="${respEsc}" placeholder="Vale / Acta..."
-              onchange="actualizarCampoDescuento(${d.id}, 'respaldo', this.value)"
-              class="cream-input w-24 px-1.5 py-0.5 text-center uppercase rounded text-xs">
-          </td>
           <td class="py-1 px-2 border-r border-slate-200">
             <input type="text" value="${obsEsc}" placeholder="Observación..."
               onchange="actualizarCampoDescuento(${d.id}, 'observacion', this.value)"
-              class="cream-input w-full min-w-[150px] px-2 py-0.5 rounded text-xs">
+              class="cream-input w-full min-w-[160px] px-2 py-0.5 rounded text-xs">
           </td>
           <td class="no-print py-1.5 px-1.5 text-center">${btnBorrar}</td>
         </tr>`;
@@ -288,9 +472,7 @@ window.procesarArchivoDescuentos = () => {
     const idxPrecio = headers.findIndex(h => h.includes("precio"));
     const idxTotal = headers.findIndex(h => h.includes("total"));
     const idxCuotas = headers.findIndex(h => h.includes("cuota"));
-    const idxMes = headers.findIndex(h => h.includes("mes"));
     const idxEstado = headers.findIndex(h => h.includes("estado"));
-    const idxResp = headers.findIndex(h => h.includes("vale") || h.includes("acta") || h.includes("respaldo"));
     const idxObs = headers.findIndex(h => h.includes("observacion"));
 
     const nuevos = [];
@@ -322,9 +504,7 @@ window.procesarArchivoDescuentos = () => {
         cantidad: cant,
         precio_un: precio,
         cuotas: idxCuotas >= 0 && r[idxCuotas] ? String(r[idxCuotas]).trim() : "1/1",
-        mes_descuento: idxMes >= 0 ? String(r[idxMes] || "").trim() : "",
         estado: estadoVal,
-        respaldo: idxResp >= 0 ? String(r[idxResp] || "").trim().toUpperCase() : "",
         observacion: idxObs >= 0 ? String(r[idxObs] || "").trim() : "",
         cargado_por: usuarioActual
       });
@@ -354,9 +534,7 @@ window.exportarDescuentosExcel = () => {
     "PRECIO UN": Number(d.precio_un) || 0,
     "TOTAL": (Number(d.cantidad) || 0) * (Number(d.precio_un) || 0),
     "CUOTAS": d.cuotas || "1/1",
-    "MES DESC. RRHH": d.mes_descuento || "",
     "ESTADO": d.estado,
-    "N° VALE / ACTA": d.respaldo || "",
     "OBSERVACION": d.observacion || ""
   })));
   const wb = XLSX.utils.book_new();
