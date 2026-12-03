@@ -304,13 +304,7 @@
             <label class="text-xs font-bold text-slate-700">Mes de archivo:</label>
             <input type="month" id="filtroMesRem" onchange="renderTablaRemisiones()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white">
             <button type="button" onclick="verTodosLosMesesRem()" class="px-2.5 py-1.5 text-xs font-medium bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Ver todo el historial</button>
-            <select id="ordenTablaRem" onchange="renderTablaRemisiones()" class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white text-[#04218a]">
-              <option value="ITEM_DESC">⬇ Orden: Mayor a Menor (Más recientes)</option>
-              <option value="ITEM_ASC">⬆ Orden: Menor a Mayor (1, 2, 3...)</option>
-              <option value="REM_DESC">⬇ Nº Remisión: Mayor a Menor</option>
-              <option value="REM_ASC">⬆ Nº Remisión: Menor a Mayor</option>
-            </select>
-            <button type="button" onclick="limpiarFiltrosRem()" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:underline">Limpiar filtros</button>
+            <button type="button" onclick="limpiarFiltrosRem()" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:underline">Limpiar filtros Excel</button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -362,49 +356,105 @@
         </div>
 
         <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
-          <div class="overflow-x-auto max-h-[58vh]">
+          <div class="overflow-x-auto max-h-[60vh]">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead class="sticky top-0 z-10">
-                <tr class="bg-[#f8d7be] text-slate-900 text-xs font-bold border-b border-amber-300">
-                  <th class="py-2.5 px-2 text-center border-r border-amber-300/70 w-14">ITEM</th>
-                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">Nº REMISION</th>
-                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">Nº REG.</th>
-                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">FECHA</th>
-                  <th class="py-2.5 px-2 text-center border-r border-amber-300/70">CANT. ARCH.</th>
-                  <th class="py-2.5 px-3 border-r border-amber-300/70">OBSERVACION (QUIÉN RETIRA)</th>
-                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">ANTIGÜEDAD</th>
-                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">DEVOLUCIÓN FIRMADA</th>
-                  <th class="py-2.5 px-2 text-center border-r border-amber-300/70">CARGADO POR</th>
+                <tr class="bg-[#f8d7be] text-slate-900 text-xs font-bold border-b border-amber-300 select-none">
+                  <th class="py-2.5 px-2 text-center border-r border-amber-300/70 w-16">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>ITEM</span>
+                      <button type="button" id="btnFilter-item" onclick="abrirFiltroExcelRem(event, 'item', 'ITEM')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Nº REMISION</span>
+                      <button type="button" id="btnFilter-nro_remision" onclick="abrirFiltroExcelRem(event, 'nro_remision', 'Nº REMISION')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Nº REG.</span>
+                      <button type="button" id="btnFilter-nro_reg" onclick="abrirFiltroExcelRem(event, 'nro_reg', 'Nº REG.')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>FECHA</span>
+                      <button type="button" id="btnFilter-fecha" onclick="abrirFiltroExcelRem(event, 'fecha', 'FECHA')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>CANT. ARCH.</span>
+                      <button type="button" id="btnFilter-cant_arch" onclick="abrirFiltroExcelRem(event, 'cant_arch', 'CANT. ARCH.')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-3 border-r border-amber-300/70">
+                    <div class="flex items-center justify-between gap-1">
+                      <span>OBSERVACION (QUIÉN RETIRA)</span>
+                      <button type="button" id="btnFilter-observacion" onclick="abrirFiltroExcelRem(event, 'observacion', 'OBSERVACION')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>ANTIGÜEDAD</span>
+                      <button type="button" id="btnFilter-antiguedad" onclick="abrirFiltroExcelRem(event, 'antiguedad', 'ANTIGÜEDAD')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>DEVOLUCIÓN FIRMADA</span>
+                      <button type="button" id="btnFilter-devuelta_firmada" onclick="abrirFiltroExcelRem(event, 'devuelta_firmada', 'DEVOLUCIÓN FIRMADA')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>CARGADO POR</span>
+                      <button type="button" id="btnFilter-cargado_por" onclick="abrirFiltroExcelRem(event, 'cargado_por', 'CARGADO POR')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
                   <th class="no-print py-2.5 px-2 text-center w-12">Borrar</th>
-                </tr>
-                <tr class="no-print bg-slate-100 border-b border-slate-300">
-                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemItem" oninput="renderTablaRemisiones()" placeholder="Item..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
-                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemNro" oninput="renderTablaRemisiones()" placeholder="Nº Rem..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
-                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemReg" oninput="renderTablaRemisiones()" placeholder="Nº Reg..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
-                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemFecha" oninput="renderTablaRemisiones()" placeholder="dd/mm/aaaa" class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
-                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemArch" oninput="renderTablaRemisiones()" placeholder="Cant..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
-                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemObs" oninput="renderTablaRemisiones()" placeholder="Buscar chofer / persona..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
-                  <th class="p-1 border-r border-slate-200">
-                    <select id="fRemSemaforo" onchange="renderTablaRemisiones()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="TODOS">Todos</option>
-                      <option value="ROJO">🔴 +5 días atrasada</option>
-                      <option value="AMARILLO">🟡 3-5 días</option>
-                      <option value="VERDE">🟢 0-2 días</option>
-                    </select>
-                  </th>
-                  <th class="p-1 border-r border-slate-200">
-                    <select id="fRemFirma" onchange="renderTablaRemisiones()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="TODOS">Todos</option>
-                      <option value="PENDIENTE">⏳ Pendiente</option>
-                      <option value="FIRMADA">✅ Firmada</option>
-                    </select>
-                  </th>
-                  <th class="p-1 border-r border-slate-200"><input type="text" id="fRemUsuario" oninput="renderTablaRemisiones()" placeholder="Usuario..." class="w-full px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
-                  <th class="p-1"></th>
                 </tr>
               </thead>
               <tbody id="tablaRemisiones" class="divide-y divide-slate-200 bg-white"></tbody>
             </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- POPOVER AUTOFILTRO ESTILO EXCEL PARA REMISIONES -->
+      <div id="excelFilterPopover" class="hidden fixed z-50 w-64 bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+          <span id="excelFilterTitle" class="font-bold text-[#04218a] uppercase">Columna</span>
+          <button type="button" onclick="cerrarFiltroExcelRem()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+
+        <div class="space-y-1">
+          <button type="button" onclick="ordenarDesdeExcelRem('ASC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬆</span> Ordenar de Menor a Mayor
+          </button>
+          <button type="button" onclick="ordenarDesdeExcelRem('DESC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬇</span> Ordenar de Mayor a Menor
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-2 space-y-1.5">
+          <input type="text" id="excelFilterSearch" oninput="filtrarCheckboxesExcelRem()" placeholder="Buscar en esta columna..." class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0275d8]">
+          <div class="max-h-40 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
+            <label class="flex items-center gap-1.5 font-bold text-[#04218a] border-b border-slate-100 pb-1 cursor-pointer">
+              <input type="checkbox" id="excelFilterSelectAll" onchange="toggleSelectAllExcelRem(this.checked)" checked>
+              <span>(Seleccionar todo)</span>
+            </label>
+            <div id="excelFilterList" class="space-y-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-slate-200">
+          <button type="button" onclick="limpiarColumnaExcelRem()" class="text-[11px] font-semibold text-red-600 hover:underline">Borrar filtro</button>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="cerrarFiltroExcelRem()" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancelar</button>
+            <button type="button" onclick="aplicarFiltroExcelRem()" class="px-3 py-1 rounded bg-[#0275d8] hover:bg-[#025aa5] text-white font-bold">Aceptar</button>
           </div>
         </div>
       </div>
@@ -523,8 +573,9 @@
                   <th class="p-1 border-r border-slate-200">
                     <select id="fCombMes" onchange="renderCombustible()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
                       <option value="TODOS">Todos</option><option value="Enero">Enero</option><option value="Febrero">Febrero</option><option value="Marzo">Marzo</option>
-                      <option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option><option value="Julio">Julio</option>
-                      <option value="Agosto">Agosto</option><option value="Septiembre">Septiembre</option><option value="Octubre">Octubre</option><option value="Noviembre">Noviembre</option><option value="Diciembre">Diciembre</option>
+                      <option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option>
+                      <option value="Julio">Julio</option><option value="Agosto">Agosto</option><option value="Septiembre">Septiembre</option>
+                      <option value="Octubre">Octubre</option><option value="Noviembre">Noviembre</option><option value="Diciembre">Diciembre</option>
                     </select>
                   </th>
                   <th class="p-1 border-r border-slate-200">
