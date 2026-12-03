@@ -40,6 +40,8 @@ const inputPass = document.getElementById("loginPass");
 const hoyISO = new Date().toISOString().slice(0, 10);
 const elRemFecha = document.getElementById("remFecha");
 if (elRemFecha) elRemFecha.value = hoyISO;
+const elDescFecha = document.getElementById("descFecha");
+if (elDescFecha) elDescFecha.value = hoyISO;
 const elFiltroMesRem = document.getElementById("filtroMesRem");
 if (elFiltroMesRem) elFiltroMesRem.value = hoyISO.slice(0, 7);
 const elFiltroMesGer = document.getElementById("filtroMesGerencia");
@@ -144,11 +146,15 @@ window.cerrarSesion = () => {
 window.cambiarModulo = (mod) => {
   if (!tieneAccesoTotal() && mod !== "remisiones") return;
 
-  ["inventario", "remisiones", "combustible", "gerencia"].forEach(m => {
-    document.getElementById("modulo-" + m).classList.toggle("hidden", m !== mod);
-    document.getElementById("mod-" + m).className = m === mod
-      ? "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition"
-      : "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition";
+  ["inventario", "remisiones", "combustible", "descuentos", "gerencia"].forEach(m => {
+    const elMod = document.getElementById("modulo-" + m);
+    const elBtn = document.getElementById("mod-" + m);
+    if (elMod) elMod.classList.toggle("hidden", m !== mod);
+    if (elBtn) {
+      elBtn.className = m === mod
+        ? "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition"
+        : "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition";
+    }
   });
 
   if (mod === "remisiones") {
@@ -157,6 +163,8 @@ window.cambiarModulo = (mod) => {
   } else if (mod === "combustible") {
     renderCombustible();
     renderParametrosFlota();
+  } else if (mod === "descuentos" && typeof renderDescuentos === "function") {
+    renderDescuentos();
   } else if (mod === "gerencia") {
     renderResumenGerencial();
   }
@@ -197,6 +205,16 @@ async function cargarDatosDesdeSupabase() {
       registrosCombustible = combData;
       renderCombustible();
     }
+
+    const { data: descData } = await supabaseClient
+      .from("descuentos")
+      .select("*")
+      .order("fecha", { ascending: false });
+
+    if (descData && typeof renderDescuentos === "function") {
+      descuentos = descData;
+      renderDescuentos();
+    }
   }
 
   const { data: remData, error: remErr } = await supabaseClient
@@ -231,6 +249,7 @@ function iniciarEscuchaDatos() {
     .on("postgres_changes", { event: "*", schema: "public", table: "movimientos" }, () => cargarDatosDesdeSupabase())
     .on("postgres_changes", { event: "*", schema: "public", table: "remisiones" }, () => cargarDatosDesdeSupabase())
     .on("postgres_changes", { event: "*", schema: "public", table: "combustible" }, () => cargarDatosDesdeSupabase())
+    .on("postgres_changes", { event: "*", schema: "public", table: "descuentos" }, () => cargarDatosDesdeSupabase())
     .subscribe();
 }
 
