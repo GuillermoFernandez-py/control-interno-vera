@@ -38,9 +38,12 @@ const inputUser = document.getElementById("loginUser");
 const inputPass = document.getElementById("loginPass");
 
 const hoyISO = new Date().toISOString().slice(0, 10);
-document.getElementById("remFecha").value = hoyISO;
-document.getElementById("filtroMesRem").value = hoyISO.slice(0, 7);
-document.getElementById("filtroMesGerencia").value = hoyISO.slice(0, 7);
+const elRemFecha = document.getElementById("remFecha");
+if (elRemFecha) elRemFecha.value = hoyISO;
+const elFiltroMesRem = document.getElementById("filtroMesRem");
+if (elFiltroMesRem) elFiltroMesRem.value = hoyISO.slice(0, 7);
+const elFiltroMesGer = document.getElementById("filtroMesGerencia");
+if (elFiltroMesGer) elFiltroMesGer.value = hoyISO.slice(0, 7);
 
 function esAdmin() { return rolActual === "ADMIN"; }
 function tieneAccesoTotal() { return rolActual === "ADMIN" || rolActual === "CONTROL_TOTAL"; }
