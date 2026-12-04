@@ -6,16 +6,6 @@ const SUPABASE_URL = "https://oryzlwnwgmeupqwnfwjo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_GWJFYyLYMlMElI6zcjLT_g_RiCJ69Ap";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const USUARIOS_PERMITIDOS = {
-  "guillermo": { nombre: "Guillermo", pass: "0961", rol: "ADMIN", sectorFijo: null },
-  "lucass":    { nombre: "LucasS",    pass: "4616", rol: "CONTROL_TOTAL", sectorFijo: null },
-  "luisd":     { nombre: "LuisD",     pass: "4690", rol: "CONTROL_TOTAL", sectorFijo: null },
-  "rociom":    { nombre: "RocioM",    pass: "2800", rol: "CONTROL_TOTAL", sectorFijo: null },
-  "teresitar": { nombre: "TeresitaR", pass: "4600", rol: "SECTOR", sectorFijo: "LOGISTICA" },
-  "edgarl":    { nombre: "EdgarL",    pass: "3388", rol: "SECTOR", sectorFijo: "MANTENIMIENTO" },
-  "pedro":     { nombre: "Pedro",     pass: "2026", rol: "SECTOR", sectorFijo: "DEPOSITO" }
-};
-
 let inventario = [];
 let movimientos = [];
 let remisiones = [];
@@ -59,7 +49,7 @@ function obtenerCol(fila, posiblesNombres) {
   return undefined;
 }
 
-function ejecutarLogin() {
+async function ejecutarLogin() {
   const userRaw = inputUser.value.trim().toLowerCase().split("@")[0];
   const pass = inputPass.value.trim();
   const errEl = document.getElementById("loginError");
@@ -70,21 +60,48 @@ function ejecutarLogin() {
     return;
   }
 
-  if (USUARIOS_PERMITIDOS[userRaw] && USUARIOS_PERMITIDOS[userRaw].pass === pass) {
-    errEl.classList.add("hidden");
-    sessionStorage.setItem("mv_usuario", userRaw);
-    iniciarSesionUI(userRaw);
-  } else {
+  errEl.classList.add("hidden");
+  btnLogin.disabled = true;
+
+  const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
+    email: `${userRaw}@vera.local`,
+    password: pass
+  });
+
+  btnLogin.disabled = false;
+
+  if (authError || !authData.user) {
     errEl.textContent = "Usuario o contraseña incorrectos.";
     errEl.classList.remove("hidden");
+    return;
   }
+
+  await cargarPerfilYEntrar(authData.user.id);
 }
 
-function iniciarSesionUI(userKey) {
-  const perfil = USUARIOS_PERMITIDOS[userKey];
-  usuarioActual = perfil.nombre;
+async function cargarPerfilYEntrar(userId) {
+  const errEl = document.getElementById("loginError");
+  const { data: perfil, error: perfilErr } = await supabaseClient
+    .from("perfiles")
+    .select("usuario, rol, sector")
+    .eq("id", userId)
+    .single();
+
+  if (perfilErr || !perfil) {
+    if (errEl) {
+      errEl.textContent = "Tu usuario no tiene un perfil asignado en la base de datos.";
+      errEl.classList.remove("hidden");
+    }
+    return;
+  }
+
+  iniciarSesionUI(perfil);
+}
+
+function iniciarSesionUI(perfil) {
+  usuarioActual = perfil.usuario;
   rolActual = perfil.rol;
-  sectorAsignado = perfil.sectorFijo;
+  sectorAsignado = perfil.sector;
 
   let etiquetaRol = "";
   if (rolActual === "ADMIN") etiquetaRol = "Admin";
@@ -135,8 +152,8 @@ if (btnLogin) btnLogin.addEventListener("click", ejecutarLogin);
 if (inputPass) inputPass.addEventListener("keydown", (e) => { if (e.key === "Enter") ejecutarLogin(); });
 if (inputUser) inputUser.addEventListener("keydown", (e) => { if (e.key === "Enter" && inputPass) inputPass.focus(); });
 
-window.cerrarSesion = () => {
-  sessionStorage.removeItem("mv_usuario");
+window.cerrarSesion = async () => {
+  await supabaseClient.auth.signOut();
   usuarioActual = "";
   rolActual = "SECTOR";
   sectorAsignado = null;
@@ -268,10 +285,10 @@ function iniciarEscuchaDatos() {
     .subscribe();
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const sesionGuardada = sessionStorage.getItem("mv_usuario");
-  if (sesionGuardada && USUARIOS_PERMITIDOS[sesionGuardada]) {
-    iniciarSesionUI(sesionGuardada);
+window.addEventListener("DOMContentLoaded", async () => {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (session && session.user) {
+    await cargarPerfilYEntrar(session.user.id);
   }
 });
 
