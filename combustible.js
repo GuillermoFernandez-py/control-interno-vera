@@ -1196,24 +1196,59 @@ function renderResumenFlota(baseAnio) {
 
 window.renderParametrosFlota = () => {
   const tbody = document.getElementById("tablaParametrosFlota");
+  if (!tbody) return;
   const ordenados = [...flotaCatalogo].sort((a, b) => String(a.movil).localeCompare(String(b.movil), undefined, { numeric: true }));
+
+  if (ordenados.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-500">No hay móviles cargados en el catálogo.</td></tr>`;
+    return;
+  }
 
   tbody.innerHTML = ordenados.map(item => `
     <tr class="hover:bg-blue-50/50">
       <td class="py-2 px-3 text-center font-bold text-[#04218a] border-r border-slate-200">${item.movil}</td>
-      <td class="py-2 px-3 font-medium text-slate-800 border-r border-slate-200">${item.descripcion}</td>
+      <td class="py-1.5 px-3 font-medium text-slate-800 border-r border-slate-200">
+        <input type="text" value="${String(item.descripcion || "").replace(/"/g, "&quot;")}"
+          onchange="actualizarDescripcionCatalogo('${item.movil}', this.value)"
+          class="w-full bg-transparent hover:bg-white focus:bg-white px-2 py-1 rounded border border-transparent focus:border-slate-300 text-xs font-medium text-slate-800">
+      </td>
       <td class="py-2 px-3 text-center border-r border-slate-200">
         ${item.permitido > 0
           ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">Control por Km (L/100)</span>`
           : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Grúa / Horómetro</span>`}
       </td>
-      <td class="py-1.5 px-3 text-center">
+      <td class="py-1.5 px-3 text-center border-r border-slate-200">
         <input type="number" step="any" min="0" value="${item.permitido}"
           onchange="actualizarParametroCatalogo('${item.movil}', this.value)"
           class="cream-input w-20 px-2 py-1 text-center font-bold rounded text-xs">
       </td>
+      <td class="no-print py-1.5 px-2 text-center">
+        <button type="button" onclick="eliminarParametroFlota('${item.movil}')"
+          title="Eliminar móvil ${item.movil} del catálogo"
+          class="text-red-600 hover:text-white hover:bg-red-600 font-bold text-xs px-2.5 py-1 rounded transition">
+          ✕
+        </button>
+      </td>
     </tr>
   `).join("");
+};
+
+window.actualizarDescripcionCatalogo = (movil, nuevaDesc) => {
+  const item = flotaCatalogo.find(f => String(f.movil) === String(movil));
+  if (item && nuevaDesc.trim()) {
+    item.descripcion = nuevaDesc.trim().toUpperCase();
+    guardarCatalogoLocal();
+  }
+};
+
+window.eliminarParametroFlota = (movil) => {
+  const item = flotaCatalogo.find(f => String(f.movil) === String(movil));
+  const nombre = item ? `${item.movil} (${item.descripcion})` : movil;
+  if (!confirm(`¿Seguro que deseas eliminar el Móvil ${nombre} de Parámetros de Flota?`)) return;
+
+  flotaCatalogo = flotaCatalogo.filter(f => String(f.movil) !== String(movil));
+  guardarCatalogoLocal();
+  renderParametrosFlota();
 };
 
 window.actualizarParametroCatalogo = (movil, val) => {
