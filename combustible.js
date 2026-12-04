@@ -5,13 +5,11 @@ const MESES_ORDEN = [
 
 let flotaCatalogo = [
   { movil: "12", descripcion: "KIA K2700", permitido: 12 },
-  { movil: "13", descripcion: "CAMIÓN - BGG-840 - SCANIA 113-360", permitido: 35 },
   { movil: "21", descripcion: "CARROCERÍA MERCEDES BENZ - ACT 875", permitido: 24 },
   { movil: "22", descripcion: "GRÚA - XBS 127", permitido: 0 },
   { movil: "24", descripcion: "CAMIONETA - BNF 905 - MAZDA BT-50 BLANCO", permitido: 13 },
   { movil: "25", descripcion: "CAMIONETA - BOC 356 - MAZDA BT-50 BLANCO", permitido: 13 },
   { movil: "33", descripcion: "CAMIONETA / UTILITARIO", permitido: 10 },
-  { movil: "40", descripcion: "GRÚA - GROVE CRANE RT635C", permitido: 0 },
   { movil: "41", descripcion: "CAMIÓN - MÓVIL 41", permitido: 41 },
   { movil: "43", descripcion: "CAMIÓN - AADT 730 - SCANIA 114L - TRACTO CAMIÓN", permitido: 41 },
   { movil: "44", descripcion: "CAMIÓN - AAEV 100 - VOLVO FH 460", permitido: 35 },
@@ -61,7 +59,7 @@ let ordenExcelComb = { col: "mes", dir: "ASC" };
 let colExcelCombActiva = null;
 
 function cargarCatalogoLocal() {
-  const guardado = localStorage.getItem("mv_flota_catalogo_v2");
+  const guardado = localStorage.getItem("mv_flota_catalogo_v3");
   if (guardado) {
     try { flotaCatalogo = JSON.parse(guardado); } catch (e) {}
   }
@@ -69,7 +67,7 @@ function cargarCatalogoLocal() {
 cargarCatalogoLocal();
 
 function guardarCatalogoLocal() {
-  localStorage.setItem("mv_flota_catalogo_v2", JSON.stringify(flotaCatalogo));
+  localStorage.setItem("mv_flota_catalogo_v3", JSON.stringify(flotaCatalogo));
 }
 
 function obtenerInfoMovil(movilRaw) {
@@ -111,11 +109,23 @@ function parsearNumeroFlexible(val) {
   return isNaN(n) ? 0 : n;
 }
 
+function detectarAnioDesdeTexto(texto) {
+  const m = String(texto || "").match(/(20\d{2})/);
+  return m ? m[1] : null;
+}
+
+function detectarMesDesdeTexto(texto) {
+  const t = String(texto || "").toLowerCase();
+  for (const m of MESES_ORDEN) {
+    if (t.includes(m.toLowerCase())) return m;
+  }
+  return null;
+}
+
 function extraerMesAnioDeFecha(valFecha, mesDefecto, anioDefecto) {
   if (valFecha === null || valFecha === undefined || valFecha === "") {
     return { mes: mesDefecto, anio: anioDefecto };
   }
-  // Si Excel devuelve número serial de fecha
   if (typeof valFecha === "number" && valFecha > 20000) {
     const d = new Date(Math.round((valFecha - 25569) * 86400 * 1000));
     if (!isNaN(d.getTime())) {
@@ -126,7 +136,6 @@ function extraerMesAnioDeFecha(valFecha, mesDefecto, anioDefecto) {
     }
   }
   const s = String(valFecha).trim();
-  // Formato ISO: 2026-11-27 09:08:42
   const mIso = s.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})/);
   if (mIso) {
     const mesIdx = Number(mIso[2]) - 1;
@@ -135,7 +144,6 @@ function extraerMesAnioDeFecha(valFecha, mesDefecto, anioDefecto) {
       anio: mIso[1]
     };
   }
-  // Formato latino: 27/11/2026
   const mLat = s.match(/(\d{1,2})[-/](\d{1,2})[-/](20\d{2})/);
   if (mLat) {
     const mesIdx = Number(mLat[2]) - 1;
@@ -144,13 +152,16 @@ function extraerMesAnioDeFecha(valFecha, mesDefecto, anioDefecto) {
       anio: mLat[3]
     };
   }
-  return { mes: mesDefecto, anio: anioDefecto };
+  return {
+    mes: detectarMesDesdeTexto(s) || mesDefecto,
+    anio: detectarAnioDesdeTexto(s) || anioDefecto
+  };
 }
 
 function separarMesYAnio(mesRaw) {
   const txt = String(mesRaw || "").trim();
   const matchAnio = txt.match(/(20\d{2})/);
-  const anio = matchAnio ? matchAnio[1] : "2026";
+  const anio = matchAnio ? matchAnio[1] : String(new Date().getFullYear());
   let mesLimpio = txt.replace(/20\d{2}/g, "").replace(/[-_/]/g, " ").trim();
   const encontrado = MESES_ORDEN.find(m => m.toLowerCase() === mesLimpio.toLowerCase());
   return {
@@ -214,9 +225,28 @@ function formatearEnteroComb(n) {
   return Math.round(Number(n || 0)).toLocaleString("es-PY");
 }
 
+function sincronizarOpcionesAnioComb(todos) {
+  const sel = document.getElementById("filtroAnioComb");
+  if (!sel) return;
+  const aniosDisponibles = Array.from(new Set(todos.map(t => t.anio).filter(Boolean))).sort();
+  if (aniosDisponibles.length === 0) return;
+
+  const actual = sel.value;
+  const opciones = aniosDisponibles.map(a => `<option value="${a}">${a}</option>`).join("") +
+    `<option value="TODOS">Todos los años</option>`;
+  sel.innerHTML = opciones;
+
+  if (actual === "TODOS" || aniosDisponibles.includes(actual)) {
+    sel.value = actual;
+  } else {
+    sel.value = aniosDisponibles[aniosDisponibles.length - 1];
+  }
+}
+
 function obtenerRegistrosPorAnio() {
-  const anioSel = document.getElementById("filtroAnioComb")?.value || "2026";
   const todos = registrosCombustible.map(calcularMetricasCombustible);
+  sincronizarOpcionesAnioComb(todos);
+  const anioSel = document.getElementById("filtroAnioComb")?.value || "TODOS";
   if (anioSel === "TODOS") return todos;
   return todos.filter(m => m.anio === anioSel);
 }
@@ -234,7 +264,7 @@ function obtenerValorVisibleColComb(m, col) {
   if (col === "litros_desvio") return m.estado === "SIN_DATOS" || m.estado === "GRUA" ? "-" : `${m.litrosDesvio > 0 ? "+" : ""}${formatearNumComb(m.litrosDesvio, 2)}`;
   if (col === "estado") {
     if (m.estado === "EXCEDIDO") return "🔴 Excedido";
-    if (m.estado === "OK") return "🟢 OK - En rango";
+    if (m.estado === "OK") return "🟢 En Rango";
     if (m.estado === "GRUA") return "🏗️ Grúa / Horómetro";
     return "⚪ Sin datos";
   }
@@ -426,6 +456,320 @@ window.eliminarCombustible = async (id, movil, mes) => {
   await cargarDatosDesdeSupabase();
 };
 
+// =========================================================================
+// PANEL EJECUTIVO DE KPIS, VELOCÍMETRO, GRÁFICOS Y RANKING DE FLOTA
+// =========================================================================
+function calcularRankingFlota(registros) {
+  const mapa = new Map();
+  registros.forEach(m => {
+    if (m.estado !== "EXCEDIDO" && m.estado !== "OK") return;
+    if (!mapa.has(m.movil)) {
+      mapa.set(m.movil, {
+        movil: m.movil,
+        descripcion: m.descripcion,
+        km: 0,
+        litros: 0,
+        permitido: m.permitido,
+        litrosDesvio: 0,
+        impactoGs: 0
+      });
+    }
+    const obj = mapa.get(m.movil);
+    obj.km += m.km;
+    obj.litros += m.litros;
+    if (m.permitido > 0) obj.permitido = m.permitido;
+    obj.litrosDesvio += m.litrosDesvio;
+    obj.impactoGs += m.impactoGs;
+  });
+
+  const lista = Array.from(mapa.values()).map(v => ({
+    ...v,
+    rendProm: v.km > 0 ? (v.litros / v.km) * 100 : 0
+  }));
+
+  const mejores = lista
+    .filter(v => v.impactoGs < -1000)
+    .sort((a, b) => a.impactoGs - b.impactoGs)
+    .slice(0, 5);
+
+  const peores = lista
+    .filter(v => v.impactoGs > 1000)
+    .sort((a, b) => b.impactoGs - a.impactoGs)
+    .slice(0, 5);
+
+  return { mejores, peores };
+}
+
+function renderListasRankingHTML(mejores, peores, idMejor, idPeor) {
+  const elMejor = document.getElementById(idMejor);
+  const elPeor = document.getElementById(idPeor);
+
+  if (elMejor) {
+    elMejor.innerHTML = mejores.length === 0
+      ? `<p class="text-[11px] text-slate-500 py-3 text-center">Sin móviles con ahorro registrado en este filtro.</p>`
+      : mejores.map((v, idx) => `
+        <div class="comb-rank-card flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-emerald-100 shadow-2xs">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">#${idx + 1} M${v.movil}</span>
+              <span class="font-semibold text-slate-800 truncate text-[11px]">${v.descripcion}</span>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-0.5">Real: <b>${formatearNumComb(v.rendProm, 1)}</b> vs Perm: ${v.permitido} L/100 (${formatearNumComb(v.litrosDesvio, 1)} L)</p>
+          </div>
+          <span class="font-mono font-extrabold text-emerald-700 text-xs shrink-0">-Gs. ${formatearEnteroComb(Math.abs(v.impactoGs))}</span>
+        </div>`).join("");
+  }
+
+  if (elPeor) {
+    elPeor.innerHTML = peores.length === 0
+      ? `<p class="text-[11px] text-slate-500 py-3 text-center">Sin móviles excedidos en este filtro.</p>`
+      : peores.map((v, idx) => `
+        <div class="comb-rank-card flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-red-100 shadow-2xs">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 font-extrabold text-[10px]">#${idx + 1} M${v.movil}</span>
+              <span class="font-semibold text-slate-800 truncate text-[11px]">${v.descripcion}</span>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-0.5">Real: <b>${formatearNumComb(v.rendProm, 1)}</b> vs Perm: ${v.permitido} L/100 (+${formatearNumComb(v.litrosDesvio, 1)} L)</p>
+          </div>
+          <span class="font-mono font-extrabold text-red-700 text-xs shrink-0">+Gs. ${formatearEnteroComb(v.impactoGs)}</span>
+        </div>`).join("");
+  }
+}
+
+function renderDashboardCombustible(filtrados) {
+  let cantOk = 0, cantExc = 0, cantGrua = 0;
+  let litCamion = 0, litCamioneta = 0, litGrua = 0;
+  const movilesUnicos = new Set();
+
+  filtrados.forEach(m => {
+    movilesUnicos.add(m.movil);
+    if (m.estado === "OK") cantOk++;
+    else if (m.estado === "EXCEDIDO") cantExc++;
+    else if (m.estado === "GRUA") cantGrua++;
+
+    const descUp = String(m.descripcion || "").toUpperCase();
+    if (m.estado === "GRUA" || descUp.includes("GRÚA") || descUp.includes("GRUA")) {
+      litGrua += m.litros;
+    } else if (descUp.includes("CAMIONETA") || descUp.includes("SAVEIRO") || descUp.includes("FORTUNER") || descUp.includes("K2700")) {
+      litCamioneta += m.litros;
+    } else {
+      litCamion += m.litros;
+    }
+  });
+
+  const evaluados = cantOk + cantExc;
+  const eficiencia = evaluados > 0 ? Math.round((cantOk / evaluados) * 100) : 0;
+
+  const elTot = document.getElementById("kpiCombFlotaTotal");
+  if (elTot) elTot.textContent = movilesUnicos.size;
+  const elOk = document.getElementById("kpiCombFlotaOk");
+  if (elOk) elOk.textContent = cantOk;
+  const elExc = document.getElementById("kpiCombFlotaExc");
+  if (elExc) elExc.textContent = cantExc;
+  const elGrua = document.getElementById("kpiCombFlotaGrua");
+  if (elGrua) elGrua.textContent = cantGrua;
+
+  // 1. Velocímetro SVG de Eficiencia de Flota
+  const gaugeEl = document.getElementById("combGaugeChart");
+  if (gaugeEl) {
+    const angle = -90 + (eficiencia / 100) * 180;
+    const colorPct = eficiencia >= 75 ? "#16a34a" : (eficiencia >= 50 ? "#f59e0b" : "#dc2626");
+    gaugeEl.innerHTML = `
+      <svg viewBox="0 0 180 105" class="w-36 h-24 overflow-visible">
+        <path d="M 20 90 A 70 70 0 0 1 65 25" fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="butt"/>
+        <path d="M 65 25 A 70 70 0 0 1 115 25" fill="none" stroke="#f59e0b" stroke-width="18" stroke-linecap="butt"/>
+        <path d="M 115 25 A 70 70 0 0 1 160 90" fill="none" stroke="#16a34a" stroke-width="18" stroke-linecap="butt"/>
+        <g transform="translate(90,90) rotate(${angle})">
+          <polygon points="-3,0 0,-60 3,0" fill="#0f172a"/>
+          <circle cx="0" cy="0" r="6" fill="#0f172a"/>
+        </g>
+      </svg>
+      <div class="text-center -mt-1">
+        <p class="text-2xl font-extrabold leading-none" style="color:${colorPct}">${eficiencia}%</p>
+        <p class="text-[10px] font-bold text-slate-500 uppercase mt-0.5">En Rango</p>
+      </div>`;
+  }
+
+  // 2. Gráfico Anillo (Donut) por Tipo de Unidad
+  const donutEl = document.getElementById("combDonutChart");
+  if (donutEl) {
+    const totalL = litCamion + litCamioneta + litGrua;
+    const pCam = totalL > 0 ? (litCamion / totalL) * 100 : 0;
+    const pCta = totalL > 0 ? (litCamioneta / totalL) * 100 : 0;
+    const pGru = totalL > 0 ? (litGrua / totalL) * 100 : 0;
+
+    const r = 34;
+    const c = 2 * Math.PI * r;
+    const dCam = (pCam / 100) * c;
+    const dCta = (pCta / 100) * c;
+    const dGru = (pGru / 100) * c;
+
+    donutEl.innerHTML = `
+      <svg viewBox="0 0 100 100" class="w-24 h-24 shrink-0 -rotate-90">
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="14"/>
+        ${totalL > 0 ? `
+          <circle cx="50" cy="50" r="${r}" fill="none" stroke="#f59e0b" stroke-width="14" stroke-dasharray="${dCam} ${c}" stroke-dashoffset="0"/>
+          <circle cx="50" cy="50" r="${r}" fill="none" stroke="#0275d8" stroke-width="14" stroke-dasharray="${dCta} ${c}" stroke-dashoffset="${-dCam}"/>
+          <circle cx="50" cy="50" r="${r}" fill="none" stroke="#16a34a" stroke-width="14" stroke-dasharray="${dGru} ${c}" stroke-dashoffset="${-(dCam + dCta)}"/>
+        ` : ""}
+      </svg>
+      <div class="space-y-1.5 text-xs flex-1">
+        <div class="flex justify-between items-center">
+          <span class="inline-flex items-center gap-1.5 text-slate-700 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Camiones</span>
+          <span class="font-bold text-slate-900">${Math.round(pCam)}%</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="inline-flex items-center gap-1.5 text-slate-700 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-[#0275d8]"></span>Camionetas</span>
+          <span class="font-bold text-slate-900">${Math.round(pCta)}%</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="inline-flex items-center gap-1.5 text-slate-700 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Grúas</span>
+          <span class="font-bold text-slate-900">${Math.round(pGru)}%</span>
+        </div>
+      </div>`;
+  }
+
+  // 3. Gráfico Combinado Mensual (Barras Litros + Línea L/100)
+  const comboEl = document.getElementById("combMonthlyComboChart");
+  if (comboEl) {
+    const porMes = new Map();
+    filtrados.forEach(m => {
+      const key = `${m.anio}-${String(MESES_ORDEN.indexOf(m.mes)).padStart(2, "0")}`;
+      if (!porMes.has(key)) {
+        porMes.set(key, { label: `${m.mes.slice(0, 3)} ${m.anio.slice(2)}`, litros: 0, km: 0, litrosKm: 0 });
+      }
+      const item = porMes.get(key);
+      item.litros += m.litros;
+      if (m.km > 0 && m.permitido > 0) {
+        item.km += m.km;
+        item.litrosKm += m.litros;
+      }
+    });
+
+    const serie = Array.from(porMes.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([, v]) => ({
+        ...v,
+        rend: v.km > 0 ? (v.litrosKm / v.km) * 100 : 0
+      }));
+
+    if (serie.length === 0) {
+      comboEl.innerHTML = `<p class="text-xs text-slate-500 py-8 text-center">Sin datos mensuales para graficar.</p>`;
+    } else {
+      const maxL = Math.max(...serie.map(s => s.litros), 1);
+      const maxR = Math.max(...serie.map(s => s.rend), 1);
+      const colW = Math.max(46, Math.floor(460 / serie.length));
+      const W = Math.max(460, serie.length * colW + 40);
+      const H = 165;
+      const chartTop = 22;
+      const chartBottom = 135;
+      const chartH = chartBottom - chartTop;
+
+      const puntosLinea = [];
+      const barrasSVG = serie.map((s, idx) => {
+        const xCenter = 25 + idx * colW + colW / 2;
+        const barW = Math.min(26, colW * 0.55);
+        const barH = (s.litros / maxL) * chartH;
+        const barY = chartBottom - barH;
+
+        const rendY = chartBottom - (s.rend / maxR) * (chartH * 0.85);
+        puntosLinea.push({ x: xCenter, y: rendY, rend: s.rend });
+
+        return `
+          <rect x="${xCenter - barW / 2}" y="${barY}" width="${barW}" height="${barH}" rx="3" fill="#f59e0b" opacity="0.88"/>
+          <text x="${xCenter}" y="${barY - 4}" text-anchor="middle" font-size="9" font-weight="700" fill="#92400e">${Math.round(s.litros).toLocaleString("es-PY")}</text>
+          <text x="${xCenter}" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${s.label}</text>
+        `;
+      }).join("");
+
+      const poly = puntosLinea.map(p => `${p.x},${p.y}`).join(" ");
+      const nodosSVG = puntosLinea.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#ffffff" stroke="#0275d8" stroke-width="2"/>
+        <text x="${p.x}" y="${p.y - 7}" text-anchor="middle" font-size="9" font-weight="800" fill="#04218a">${p.rend > 0 ? p.rend.toFixed(1) : ""}</text>
+      `).join("");
+
+      comboEl.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-44">
+          <line x1="15" y1="${chartBottom}" x2="${W - 15}" y2="${chartBottom}" stroke="#cbd5e1" stroke-width="1"/>
+          ${barrasSVG}
+          ${puntosLinea.length > 1 ? `<polyline fill="none" stroke="#0275d8" stroke-width="2.2" points="${poly}"/>` : ""}
+          ${nodosSVG}
+        </svg>`;
+    }
+  }
+
+  // 4. Rankings Top 5 Mejor / Peor Móvil
+  const { mejores, peores } = calcularRankingFlota(filtrados);
+  renderListasRankingHTML(mejores, peores, "rankingCombMejor", "rankingCombPeor");
+}
+
+// =========================================================================
+// INTEGRACIÓN AUTOMÁTICA CON TABLERO EJECUTIVO (RESUMEN GERENCIAL)
+// =========================================================================
+function actualizarSeccionCombustibleEnGerencia() {
+  const todos = registrosCombustible.map(calcularMetricasCombustible);
+  if (todos.length === 0) return;
+
+  const anios = Array.from(new Set(todos.map(t => t.anio))).sort();
+  const anioRef = anios[anios.length - 1] || "2026";
+  const delAnio = todos.filter(t => t.anio === anioRef);
+
+  const badge = document.getElementById("gerCombPeriodoBadge");
+  if (badge) badge.textContent = `Año ${anioRef} (${delAnio.length} reg.)`;
+
+  let ok = 0, exc = 0, litTot = 0, gastoTot = 0, impNeto = 0, litDesv = 0;
+  delAnio.forEach(m => {
+    litTot += m.litros;
+    gastoTot += m.importe;
+    if (m.estado === "OK") ok++;
+    if (m.estado === "EXCEDIDO") exc++;
+    if (m.estado === "OK" || m.estado === "EXCEDIDO") {
+      impNeto += m.impactoGs;
+      litDesv += m.litrosDesvio;
+    }
+  });
+
+  const evalTot = ok + exc;
+  const efic = evalTot > 0 ? Math.round((ok / evalTot) * 100) : 0;
+
+  const elEf = document.getElementById("gerCombEficiencia");
+  if (elEf) {
+    elEf.textContent = `${efic}%`;
+    elEf.className = `text-2xl font-extrabold mt-0.5 ${efic >= 75 ? "text-emerald-700" : (efic >= 50 ? "text-amber-600" : "text-red-600")}`;
+  }
+  const elEfSub = document.getElementById("gerCombEficienciaSub");
+  if (elEfSub) elEfSub.textContent = `${ok} de ${evalTot} en rango`;
+
+  const elGasto = document.getElementById("gerCombGasto");
+  if (elGasto) elGasto.textContent = `Gs. ${formatearEnteroComb(gastoTot)}`;
+  const elLit = document.getElementById("gerCombLitros");
+  if (elLit) elLit.textContent = `${formatearNumComb(litTot, 1)} L cargados`;
+
+  const elImp = document.getElementById("gerCombImpacto");
+  if (elImp) {
+    elImp.textContent = `${impNeto > 0 ? "+" : ""}Gs. ${formatearEnteroComb(impNeto)}`;
+    elImp.className = `text-xl font-extrabold mt-0.5 ${impNeto > 0 ? "text-red-600" : "text-emerald-700"}`;
+  }
+  const elBal = document.getElementById("gerCombBalanceL");
+  if (elBal) elBal.textContent = `${litDesv > 0 ? "+" : ""}${formatearNumComb(litDesv, 1)} L desvío`;
+
+  const { mejores, peores } = calcularRankingFlota(delAnio);
+  const elPeorM = document.getElementById("gerCombPeorMovil");
+  const elPeorD = document.getElementById("gerCombPeorDetalle");
+  if (elPeorM && elPeorD) {
+    if (peores.length > 0) {
+      elPeorM.textContent = `Móvil ${peores[0].movil} (+Gs. ${formatearEnteroComb(peores[0].impactoGs)})`;
+      elPeorD.textContent = peores[0].descripcion;
+    } else {
+      elPeorM.textContent = "Sin excesos";
+      elPeorD.textContent = "Toda la flota en rango";
+    }
+  }
+
+  renderListasRankingHTML(mejores, peores, "gerRankingCombMejor", "gerRankingCombPeor");
+}
+
 window.renderCombustible = () => {
   const columnasFiltradas = Object.keys(filtrosExcelComb);
   const baseAnio = obtenerRegistrosPorAnio();
@@ -486,13 +830,16 @@ window.renderCombustible = () => {
 
   const elLitDesv = document.getElementById("kpiCombLitrosDesvio");
   elLitDesv.textContent = `${totLitrosDesvio > 0 ? "+" : ""}${formatearNumComb(totLitrosDesvio, 2)} L`;
-  elLitDesv.className = `text-lg sm:text-xl font-bold mt-0.5 ${totLitrosDesvio > 0 ? "text-red-600" : "text-emerald-700"}`;
+  elLitDesv.className = `text-base sm:text-lg font-extrabold mt-0.5 ${totLitrosDesvio > 0 ? "text-red-600" : "text-emerald-700"}`;
 
   document.getElementById("kpiCombGasto").textContent = `Gs. ${formatearEnteroComb(totGasto)}`;
 
   const elImp = document.getElementById("kpiCombImpacto");
   elImp.textContent = `${totImpacto > 0 ? "+" : ""}Gs. ${formatearEnteroComb(totImpacto)}`;
-  elImp.className = `text-lg sm:text-xl font-bold mt-0.5 ${totImpacto > 0 ? "text-red-600" : "text-emerald-700"}`;
+  elImp.className = `text-lg sm:text-xl font-extrabold ${totImpacto > 0 ? "text-red-600" : "text-emerald-700"}`;
+
+  renderDashboardCombustible(filtrados);
+  actualizarSeccionCombustibleEnGerencia();
 
   const tbody = document.getElementById("tablaCombustibleDetalle");
   if (filtrados.length === 0) {
@@ -501,7 +848,7 @@ window.renderCombustible = () => {
     tbody.innerHTML = filtrados.map(m => {
       let badgeEstado = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Sin datos</span>`;
       if (m.estado === "EXCEDIDO") badgeEstado = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-300">Excedido</span>`;
-      else if (m.estado === "OK") badgeEstado = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">OK - En rango</span>`;
+      else if (m.estado === "OK") badgeEstado = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">En Rango</span>`;
       else if (m.estado === "GRUA") badgeEstado = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">Grúa / Horóm.</span>`;
 
       const colorDesvio = m.desvioL100 > 0.05 ? "text-red-700 font-bold" : (m.estado === "OK" ? "text-emerald-700 font-semibold" : "text-slate-400");
@@ -673,16 +1020,8 @@ window.agregarParametroFlota = () => {
 window.abrirModalCombustible = () => document.getElementById("modalImportarComb").classList.replace("hidden", "flex");
 window.cerrarModalCombustible = () => document.getElementById("modalImportarComb").classList.replace("flex", "hidden");
 
-function detectarMesDesdeTexto(texto) {
-  const t = String(texto || "").toLowerCase();
-  for (const m of MESES_ORDEN) {
-    if (t.includes(m.toLowerCase())) return m;
-  }
-  return null;
-}
-
 // =========================================================================
-// IMPORTACIÓN DIRECTA (SOPORTA REPORTE AGRUPADO POR MOVIL Y PLANILLA PLANA)
+// IMPORTACIÓN AUTOMÁTICA (SIN SELECTORES MANUALES DE AÑO NI MES)
 // =========================================================================
 window.procesarArchivoCombustible = () => {
   const file = document.getElementById("inputArchivoComb")?.files?.[0];
@@ -693,9 +1032,8 @@ window.procesarArchivoCombustible = () => {
     return alert("Solo el Administrador (Guillermo) puede reemplazar todo el historial.");
   }
 
-  const anioSeleccionado = document.getElementById("importCombAnioSelector")?.value || "2026";
-  const mesSeleccionado = document.getElementById("importCombMesSelector")?.value || "AUTO";
-  const mesPorNombreArchivo = detectarMesDesdeTexto(file.name) || "Noviembre";
+  const anioPorDefecto = detectarAnioDesdeTexto(file.name) || String(new Date().getFullYear());
+  const mesPorDefecto = detectarMesDesdeTexto(file.name) || MESES_ORDEN[new Date().getMonth()];
 
   const reader = new FileReader();
   reader.onload = async (e) => {
@@ -735,8 +1073,9 @@ window.procesarArchivoCombustible = () => {
     };
 
     const nuevosRegistros = [];
+    const aniosDetectados = new Set();
 
-    // CASO 1: Formato agrupado por bloques (Columna "ID" con filas "MOVIL13", cargas con "Fecha", y fila subtotal vacía)
+    // CASO 1: Formato agrupado por bloques (Columna "ID" con filas "MOVIL24", cargas con "Fecha", y fila subtotal vacía)
     if (col.id !== -1 && col.fecha !== -1 && col.litros !== -1) {
       let bloqueActual = null;
 
@@ -750,8 +1089,9 @@ window.procesarArchivoCombustible = () => {
         if (datos.km === 0 && datos.litros === 0 && datos.importe === 0) return;
 
         const infoCat = obtenerInfoMovil(bloqueActual.movNum);
-        const mesFinal = mesSeleccionado !== "AUTO" ? mesSeleccionado : (bloqueActual.mes || mesPorNombreArchivo);
-        const anioFinal = bloqueActual.anio || anioSeleccionado;
+        const mesFinal = bloqueActual.mes || mesPorDefecto;
+        const anioFinal = bloqueActual.anio || anioPorDefecto;
+        aniosDetectados.add(anioFinal);
 
         nuevosRegistros.push({
           movil: bloqueActual.movNum,
@@ -791,15 +1131,13 @@ window.procesarArchivoCombustible = () => {
         if (!bloqueActual) continue;
 
         if (fechaVal !== "" && fechaVal !== null && fechaVal !== undefined) {
-          // Fila de carga individual
-          const { mes, anio } = extraerMesAnioDeFecha(fechaVal, mesPorNombreArchivo, anioSeleccionado);
+          const { mes, anio } = extraerMesAnioDeFecha(fechaVal, mesPorDefecto, anioPorDefecto);
           if (!bloqueActual.mes) bloqueActual.mes = mes;
           if (!bloqueActual.anio) bloqueActual.anio = anio;
           bloqueActual.sumaKm += km;
           bloqueActual.sumaLitros += litros;
           bloqueActual.sumaImporte += importe;
         } else if (litros > 0 || km > 0 || importe > 0) {
-          // Fila de subtotal del bloque (ID vacío y Fecha vacía)
           bloqueActual.filaSubtotal = { km, litros, importe };
         }
       }
@@ -829,13 +1167,11 @@ window.procesarArchivoCombustible = () => {
         }
 
         const anioFila = (col.anio >= 0 && String(r[col.anio] || "").trim())
-          ? String(r[col.anio]).trim()
-          : anioSeleccionado;
+          ? (detectarAnioDesdeTexto(r[col.anio]) || String(r[col.anio]).trim())
+          : ((col.mes >= 0 && detectarAnioDesdeTexto(r[col.mes])) || anioPorDefecto);
 
-        let mesSolo = mesPorNombreArchivo;
-        if (mesSeleccionado !== "AUTO") {
-          mesSolo = mesSeleccionado;
-        } else if (col.mes >= 0 && String(r[col.mes] || "").trim()) {
+        let mesSolo = mesPorDefecto;
+        if (col.mes >= 0 && String(r[col.mes] || "").trim()) {
           mesSolo = detectarMesDesdeTexto(r[col.mes]) || separarMesYAnio(r[col.mes]).mes;
         }
 
@@ -847,6 +1183,7 @@ window.procesarArchivoCombustible = () => {
 
         if (km === 0 && litros === 0 && importe === 0) continue;
 
+        aniosDetectados.add(anioFila);
         nuevosRegistros.push({
           movil: movNum,
           descripcion,
@@ -872,12 +1209,19 @@ window.procesarArchivoCombustible = () => {
     const { error } = await supabaseClient.from("combustible").insert(nuevosRegistros);
     if (error) return alert("Error importando combustible: " + error.message);
 
-    const filtroAnio = document.getElementById("filtroAnioComb");
-    if (filtroAnio) filtroAnio.value = anioSeleccionado;
+    const aniosArr = Array.from(aniosDetectados).sort();
+    const anioPrincipal = aniosArr[aniosArr.length - 1] || anioPorDefecto;
 
     await cargarDatosDesdeSupabase();
+
+    const filtroAnio = document.getElementById("filtroAnioComb");
+    if (filtroAnio) {
+      filtroAnio.value = anioPrincipal;
+      renderCombustible();
+    }
+
     cerrarModalCombustible();
-    alert(`¡Listo! Se cargaron ${nuevosRegistros.length} registros del año ${anioSeleccionado}.`);
+    alert(`¡Listo! Se detectó automáticamente el año ${aniosArr.join(", ")} y se cargaron ${nuevosRegistros.length} registros.`);
   };
 
   reader.readAsBinaryString(file);
@@ -885,7 +1229,7 @@ window.procesarArchivoCombustible = () => {
 
 window.exportarCombustibleExcel = () => {
   const baseAnio = obtenerRegistrosPorAnio();
-  const anioSel = document.getElementById("filtroAnioComb")?.value || "2026";
+  const anioSel = document.getElementById("filtroAnioComb")?.value || "TODOS";
   const ws = XLSX.utils.json_to_sheet(baseAnio.map(m => ({
     "Móvil N°": m.movil,
     "Vehículo / Chapa": m.descripcion,
@@ -897,7 +1241,7 @@ window.exportarCombustibleExcel = () => {
     "Promedio Permitido (L/100 km)": m.permitido,
     "Desvío Consumo (L/100 km)": (m.estado === "EXCEDIDO" || m.estado === "OK") ? Number(m.desvioL100.toFixed(2)) : "",
     "Litros Excedidos / Ahorrados (L)": (m.estado === "EXCEDIDO" || m.estado === "OK") ? Number(m.litrosDesvio.toFixed(3)) : "",
-    "Estado de Rendimiento": m.estado,
+    "Estado de Rendimiento": m.estado === "OK" ? "En Rango" : (m.estado === "EXCEDIDO" ? "Excedido" : m.estado),
     "Precio Promedio (Gs./L)": m.precioLitro > 0 ? Math.round(m.precioLitro) : "",
     "Importe Total (Gs.)": Math.round(m.importe),
     "Impacto Desvío (Gs.)": (m.estado === "EXCEDIDO" || m.estado === "OK") ? Math.round(m.impactoGs) : ""
