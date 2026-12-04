@@ -5,11 +5,13 @@ const MESES_ORDEN = [
 
 let flotaCatalogo = [
   { movil: "12", descripcion: "KIA K2700", permitido: 12 },
+  { movil: "13", descripcion: "CAMIÓN - BGG-840 - SCANIA 113-360", permitido: 35 },
   { movil: "21", descripcion: "CARROCERÍA MERCEDES BENZ - ACT 875", permitido: 24 },
   { movil: "22", descripcion: "GRÚA - XBS 127", permitido: 0 },
   { movil: "24", descripcion: "CAMIONETA - BNF 905 - MAZDA BT-50 BLANCO", permitido: 13 },
   { movil: "25", descripcion: "CAMIONETA - BOC 356 - MAZDA BT-50 BLANCO", permitido: 13 },
   { movil: "33", descripcion: "CAMIONETA / UTILITARIO", permitido: 10 },
+  { movil: "40", descripcion: "GRÚA - GROVE CRANE RT635C", permitido: 0 },
   { movil: "41", descripcion: "CAMIÓN - MÓVIL 41", permitido: 41 },
   { movil: "43", descripcion: "CAMIÓN - AADT 730 - SCANIA 114L - TRACTO CAMIÓN", permitido: 41 },
   { movil: "44", descripcion: "CAMIÓN - AAEV 100 - VOLVO FH 460", permitido: 35 },
@@ -76,6 +78,22 @@ function obtenerInfoMovil(movilRaw) {
   return item || { movil: m, descripcion: `MÓVIL ${m}`, permitido: 0 };
 }
 
+function parsearCeldaMovil(textoMovil) {
+  const txt = String(textoMovil || "").trim();
+  const matchMovil = txt.match(/m[oó]vil\s*0*(\d+)/i);
+  if (matchMovil) {
+    const movNum = matchMovil[1];
+    const idxDespuesMovil = matchMovil.index + matchMovil[0].length;
+    const restoDesc = txt.slice(idxDespuesMovil).replace(/^[\s\-:]+/, "").trim();
+    return { movNum, descExtraida: restoDesc };
+  }
+  const matchSoloNum = txt.match(/^0*(\d+)$/);
+  if (matchSoloNum) {
+    return { movNum: matchSoloNum[1], descExtraida: "" };
+  }
+  return { movNum: "", descExtraida: "" };
+}
+
 function parsearNumeroFlexible(val) {
   if (typeof val === "number") return isNaN(val) ? 0 : val;
   if (val === null || val === undefined || val === "") return 0;
@@ -91,6 +109,42 @@ function parsearNumeroFlexible(val) {
   }
   const n = Number(s);
   return isNaN(n) ? 0 : n;
+}
+
+function extraerMesAnioDeFecha(valFecha, mesDefecto, anioDefecto) {
+  if (valFecha === null || valFecha === undefined || valFecha === "") {
+    return { mes: mesDefecto, anio: anioDefecto };
+  }
+  // Si Excel devuelve número serial de fecha
+  if (typeof valFecha === "number" && valFecha > 20000) {
+    const d = new Date(Math.round((valFecha - 25569) * 86400 * 1000));
+    if (!isNaN(d.getTime())) {
+      return {
+        mes: MESES_ORDEN[d.getUTCMonth()] || mesDefecto,
+        anio: String(d.getUTCFullYear())
+      };
+    }
+  }
+  const s = String(valFecha).trim();
+  // Formato ISO: 2026-11-27 09:08:42
+  const mIso = s.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (mIso) {
+    const mesIdx = Number(mIso[2]) - 1;
+    return {
+      mes: MESES_ORDEN[mesIdx] || mesDefecto,
+      anio: mIso[1]
+    };
+  }
+  // Formato latino: 27/11/2026
+  const mLat = s.match(/(\d{1,2})[-/](\d{1,2})[-/](20\d{2})/);
+  if (mLat) {
+    const mesIdx = Number(mLat[2]) - 1;
+    return {
+      mes: MESES_ORDEN[mesIdx] || mesDefecto,
+      anio: mLat[3]
+    };
+  }
+  return { mes: mesDefecto, anio: anioDefecto };
 }
 
 function separarMesYAnio(mesRaw) {
@@ -628,7 +682,7 @@ function detectarMesDesdeTexto(texto) {
 }
 
 // =========================================================================
-// IMPORTACIÓN DIRECTA DE EXCEL (COINCIDENCIA EXACTA DE COLUMNAS DE LA WEB)
+// IMPORTACIÓN DIRECTA (SOPORTA REPORTE AGRUPADO POR MOVIL Y PLANILLA PLANA)
 // =========================================================================
 window.procesarArchivoCombustible = () => {
   const file = document.getElementById("inputArchivoComb")?.files?.[0];
@@ -641,7 +695,7 @@ window.procesarArchivoCombustible = () => {
 
   const anioSeleccionado = document.getElementById("importCombAnioSelector")?.value || "2026";
   const mesSeleccionado = document.getElementById("importCombMesSelector")?.value || "AUTO";
-  const mesPorNombreArchivo = detectarMesDesdeTexto(file.name) || "Enero";
+  const mesPorNombreArchivo = detectarMesDesdeTexto(file.name) || "Noviembre";
 
   const reader = new FileReader();
   reader.onload = async (e) => {
@@ -652,9 +706,6 @@ window.procesarArchivoCombustible = () => {
 
     const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
 
-    let headerIdx = rawRows.findIndex(r => r.some(c => /m[oó]vil/i.test(String(c))));
-    if (headerIdx === -1) headerIdx = 0;
-
     const norm = (txt) => String(txt || "")
       .replace(/\r?\n/g, " ")
       .trim()
@@ -662,10 +713,18 @@ window.procesarArchivoCombustible = () => {
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
 
+    let headerIdx = rawRows.findIndex(r => r.some(c => {
+      const h = norm(c);
+      return h === "id" || h.includes("movil");
+    }));
+    if (headerIdx === -1) headerIdx = 0;
+
     const headers = rawRows[headerIdx].map(norm);
 
     const col = {
+      id:      headers.findIndex(h => h === "id"),
       movil:   headers.findIndex(h => h.includes("movil")),
+      fecha:   headers.findIndex(h => h === "fecha"),
       desc:    headers.findIndex(h => h.includes("vehiculo") || h.includes("descripcion") || h.includes("chapa")),
       anio:    headers.findIndex(h => h === "anio" || h === "ano"),
       mes:     headers.findIndex(h => h === "mes" || h.startsWith("mes ")),
@@ -675,53 +734,130 @@ window.procesarArchivoCombustible = () => {
       importe: headers.findIndex(h => h.includes("importe total") || h.includes("importe") || h.includes("gasto"))
     };
 
-    if (col.movil === -1 || col.litros === -1) {
-      return alert("El archivo Excel debe incluir las columnas 'Móvil' y 'Litros' (o 'Combustible Cargado').");
-    }
-
     const nuevosRegistros = [];
-    for (let i = headerIdx + 1; i < rawRows.length; i++) {
-      const r = rawRows[i];
-      const movRaw = String(r[col.movil] || "").trim();
-      if (!movRaw || /total/i.test(movRaw)) continue;
 
-      const movNum = movRaw.replace(/\D/g, "") || movRaw;
-      const infoCat = obtenerInfoMovil(movNum);
+    // CASO 1: Formato agrupado por bloques (Columna "ID" con filas "MOVIL13", cargas con "Fecha", y fila subtotal vacía)
+    if (col.id !== -1 && col.fecha !== -1 && col.litros !== -1) {
+      let bloqueActual = null;
 
-      const descExcel = col.desc >= 0 ? String(r[col.desc] || "").trim() : "";
-      const descripcion = (descExcel && !/^sin descripci/i.test(descExcel) && !/^m[oó]vil\s/i.test(descExcel))
-        ? descExcel
-        : infoCat.descripcion;
+      const cerrarBloque = () => {
+        if (!bloqueActual || !bloqueActual.movNum) return;
+        const datos = bloqueActual.filaSubtotal || {
+          km: bloqueActual.sumaKm,
+          litros: bloqueActual.sumaLitros,
+          importe: bloqueActual.sumaImporte
+        };
+        if (datos.km === 0 && datos.litros === 0 && datos.importe === 0) return;
 
-      const anioFila = (col.anio >= 0 && String(r[col.anio] || "").trim())
-        ? String(r[col.anio]).trim()
-        : anioSeleccionado;
+        const infoCat = obtenerInfoMovil(bloqueActual.movNum);
+        const mesFinal = mesSeleccionado !== "AUTO" ? mesSeleccionado : (bloqueActual.mes || mesPorNombreArchivo);
+        const anioFinal = bloqueActual.anio || anioSeleccionado;
 
-      let mesSolo = mesPorNombreArchivo;
-      if (mesSeleccionado !== "AUTO") {
-        mesSolo = mesSeleccionado;
-      } else if (col.mes >= 0 && String(r[col.mes] || "").trim()) {
-        mesSolo = detectarMesDesdeTexto(r[col.mes]) || separarMesYAnio(r[col.mes]).mes;
+        nuevosRegistros.push({
+          movil: bloqueActual.movNum,
+          descripcion: infoCat.descripcion,
+          mes: `${mesFinal} ${anioFinal}`,
+          distancia_km: datos.km,
+          litros: datos.litros,
+          permitido: infoCat.permitido,
+          importe_gs: datos.importe,
+          cargado_por: usuarioActual
+        });
+      };
+
+      for (let i = headerIdx + 1; i < rawRows.length; i++) {
+        const r = rawRows[i];
+        const idVal = String(r[col.id] || "").trim();
+        const fechaVal = r[col.fecha];
+        const km = col.km >= 0 ? parsearNumeroFlexible(r[col.km]) : 0;
+        const litros = parsearNumeroFlexible(r[col.litros]);
+        const importe = col.importe >= 0 ? parsearNumeroFlexible(r[col.importe]) : 0;
+
+        if (idVal && /m[oó]vil/i.test(idVal)) {
+          cerrarBloque();
+          const { movNum } = parsearCeldaMovil(idVal);
+          bloqueActual = {
+            movNum,
+            mes: null,
+            anio: null,
+            sumaKm: 0,
+            sumaLitros: 0,
+            sumaImporte: 0,
+            filaSubtotal: null
+          };
+          continue;
+        }
+
+        if (!bloqueActual) continue;
+
+        if (fechaVal !== "" && fechaVal !== null && fechaVal !== undefined) {
+          // Fila de carga individual
+          const { mes, anio } = extraerMesAnioDeFecha(fechaVal, mesPorNombreArchivo, anioSeleccionado);
+          if (!bloqueActual.mes) bloqueActual.mes = mes;
+          if (!bloqueActual.anio) bloqueActual.anio = anio;
+          bloqueActual.sumaKm += km;
+          bloqueActual.sumaLitros += litros;
+          bloqueActual.sumaImporte += importe;
+        } else if (litros > 0 || km > 0 || importe > 0) {
+          // Fila de subtotal del bloque (ID vacío y Fecha vacía)
+          bloqueActual.filaSubtotal = { km, litros, importe };
+        }
+      }
+      cerrarBloque();
+    } else {
+      // CASO 2: Planilla plana tradicional con columna "Móvil"
+      if (col.movil === -1 || col.litros === -1) {
+        return alert("El archivo Excel debe incluir las columnas 'ID' / 'Móvil' y 'Litros'.");
       }
 
-      const km = col.km >= 0 ? parsearNumeroFlexible(r[col.km]) : 0;
-      const litros = parsearNumeroFlexible(r[col.litros]);
-      const permExcel = col.perm >= 0 ? parsearNumeroFlexible(r[col.perm]) : 0;
-      const permitido = permExcel > 0 ? permExcel : infoCat.permitido;
-      const importe = col.importe >= 0 ? parsearNumeroFlexible(r[col.importe]) : 0;
+      for (let i = headerIdx + 1; i < rawRows.length; i++) {
+        const r = rawRows[i];
+        const movRaw = String(r[col.movil] || "").trim();
+        if (!movRaw || /total/i.test(movRaw)) continue;
 
-      if (km === 0 && litros === 0 && importe === 0) continue;
+        const { movNum, descExtraida } = parsearCeldaMovil(movRaw);
+        if (!movNum) continue;
 
-      nuevosRegistros.push({
-        movil: movNum,
-        descripcion,
-        mes: `${mesSolo} ${anioFila}`,
-        distancia_km: km,
-        litros,
-        permitido,
-        importe_gs: importe,
-        cargado_por: usuarioActual
-      });
+        const infoCat = obtenerInfoMovil(movNum);
+        const descExcel = col.desc >= 0 ? String(r[col.desc] || "").trim() : "";
+
+        let descripcion = infoCat.descripcion;
+        if (descExcel && !/^sin descripci/i.test(descExcel) && !/^m[oó]vil\s/i.test(descExcel)) {
+          descripcion = descExcel;
+        } else if (descExtraida) {
+          descripcion = descExtraida;
+        }
+
+        const anioFila = (col.anio >= 0 && String(r[col.anio] || "").trim())
+          ? String(r[col.anio]).trim()
+          : anioSeleccionado;
+
+        let mesSolo = mesPorNombreArchivo;
+        if (mesSeleccionado !== "AUTO") {
+          mesSolo = mesSeleccionado;
+        } else if (col.mes >= 0 && String(r[col.mes] || "").trim()) {
+          mesSolo = detectarMesDesdeTexto(r[col.mes]) || separarMesYAnio(r[col.mes]).mes;
+        }
+
+        const km = col.km >= 0 ? parsearNumeroFlexible(r[col.km]) : 0;
+        const litros = parsearNumeroFlexible(r[col.litros]);
+        const permExcel = col.perm >= 0 ? parsearNumeroFlexible(r[col.perm]) : 0;
+        const permitido = permExcel > 0 ? permExcel : infoCat.permitido;
+        const importe = col.importe >= 0 ? parsearNumeroFlexible(r[col.importe]) : 0;
+
+        if (km === 0 && litros === 0 && importe === 0) continue;
+
+        nuevosRegistros.push({
+          movil: movNum,
+          descripcion,
+          mes: `${mesSolo} ${anioFila}`,
+          distancia_km: km,
+          litros,
+          permitido,
+          importe_gs: importe,
+          cargado_por: usuarioActual
+        });
+      }
     }
 
     if (nuevosRegistros.length === 0) {
