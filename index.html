@@ -200,6 +200,10 @@
     body.dark-mode svg text {
       fill: #cbd5e1 !important;
     }
+    body.dark-mode svg rect.svg-pill-bg {
+      fill: #0f172a !important;
+      stroke: #334155 !important;
+    }
 
     @media print {
       .no-print { display: none !important; }
@@ -545,19 +549,19 @@
         </div>
       </div>
 
-      <!-- MÓDULO 3: CONSUMO DE COMBUSTIBLE (CON PESTAÑA INDEPENDIENTE DE KPIs) -->
+      <!-- MÓDULO 3: CONSUMO DE COMBUSTIBLE -->
       <div id="modulo-combustible" class="hidden max-w-[96rem] mx-auto space-y-4">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
           <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a]">Control de Flota y Rendimiento de Combustible</h2>
           <div class="no-print flex flex-wrap gap-1.5 glass-panel p-1 rounded-lg border border-slate-300">
             <button type="button" onclick="cambiarTabCombustible('detalle')" id="tab-comb-detalle" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm">Registro Mensual (<span id="kpiCombReg">0</span>)</button>
-            <button type="button" onclick="cambiarTabCombustible('kpis')" id="tab-comb-kpis" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">📊 Tablero KPIs y Rankings</button>
+            <button type="button" onclick="cambiarTabCombustible('kpis')" id="tab-comb-kpis" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">📊 Tablero Gerencial KPIs</button>
             <button type="button" onclick="cambiarTabCombustible('resumen')" id="tab-comb-resumen" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">Resumen Acumulado por Móvil</button>
             <button type="button" onclick="cambiarTabCombustible('parametros')" id="tab-comb-parametros" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">⚙️ Parámetros de Flota (L/100)</button>
           </div>
         </div>
 
-        <!-- PESTAÑA 1: REGISTRO MENSUAL (TABLA LIMPIA ARRIBA) -->
+        <!-- PESTAÑA 1: REGISTRO MENSUAL -->
         <div id="view-comb-detalle" class="space-y-3">
           <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
             <div class="flex flex-wrap items-center gap-2">
@@ -673,20 +677,20 @@
           </div>
         </div>
 
-        <!-- PESTAÑA 2: TABLERO DE KPIS Y RANKINGS CON FILTROS DEDICADOS -->
+        <!-- PESTAÑA 2: TABLERO GERENCIAL DE KPIS (REDISEÑADO SIN SUPERPOSICIONES) -->
         <div id="view-comb-kpis" class="hidden space-y-4">
-          <!-- Barra de Filtros a Mano para KPIs -->
+          <!-- Barra de Filtros Ejecutivos -->
           <div class="no-print glass-panel p-3.5 rounded-xl border border-slate-300 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
               <div class="flex items-center gap-1.5">
                 <label class="text-xs font-bold text-[#04218a]">📅 Año:</label>
-                <select id="filtroKpiCombAnio" onchange="sincronizarFiltroAnioComb('kpi')" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+                <select id="filtroKpiCombAnio" onchange="sincronizarFiltroAnioComb('kpi')" class="px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
                   <option value="TODOS">Todos los años</option>
                 </select>
               </div>
               <div class="flex items-center gap-1.5">
                 <label class="text-xs font-bold text-[#04218a]">🗓️ Mes:</label>
-                <select id="filtroKpiCombMes" onchange="renderKpisCombustible()" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+                <select id="filtroKpiCombMes" onchange="renderKpisCombustible()" class="px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
                   <option value="TODOS">Todos los meses</option>
                   <option value="Enero">Enero</option>
                   <option value="Febrero">Febrero</option>
@@ -703,122 +707,161 @@
                 </select>
               </div>
               <div class="flex items-center gap-1.5">
-                <label class="text-xs font-bold text-[#04218a]">🚛 Tipo Unidad:</label>
-                <select id="filtroKpiCombTipo" onchange="renderKpisCombustible()" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+                <label class="text-xs font-bold text-[#04218a]">🚛 Tipo:</label>
+                <select id="filtroKpiCombTipo" onchange="renderKpisCombustible()" class="px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
                   <option value="TODOS">Toda la flota</option>
                   <option value="CAMION">Camiones</option>
                   <option value="CAMIONETA">Camionetas / Utilitarios</option>
                   <option value="GRUA">Grúas / Horómetro</option>
                 </select>
               </div>
+              <div class="flex items-center gap-1.5">
+                <label class="text-xs font-bold text-[#04218a]">🚐 Móvil:</label>
+                <select id="filtroKpiCombMovil" onchange="renderKpisCombustible()" class="px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a] max-w-[230px]">
+                  <option value="TODOS">Todos los móviles</option>
+                </select>
+              </div>
               <button type="button" onclick="resetearFiltrosKpiComb()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Ver todo</button>
             </div>
-            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">🖨️ Imprimir Tablero KPIs</button>
-          </div>
-
-          <!-- Fila 1: 3 Tarjetas Principales -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <div class="lg:col-span-4 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
-              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
-                <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🚛 Consumo por Tipo de Unidad</span>
-                <span class="text-[10px] font-semibold text-slate-500">% Litros</span>
-              </div>
-              <div id="combDonutChart" class="flex items-center gap-4 my-auto"></div>
-            </div>
-
-            <div class="lg:col-span-4 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
-              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
-                <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🧭 Eficiencia de Flota</span>
-                <span class="text-[10px] font-semibold text-slate-500">Cumplimiento L/100</span>
-              </div>
-              <div class="flex items-center justify-between gap-3 my-auto">
-                <div id="combGaugeChart" class="flex flex-col items-center justify-center shrink-0"></div>
-                <div class="space-y-1.5 text-xs flex-1 border-l border-slate-200 pl-3">
-                  <div class="flex justify-between">
-                    <span class="text-slate-600 font-medium">Móviles Activos:</span>
-                    <span id="kpiCombFlotaTotal" class="font-extrabold text-slate-900">0</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-emerald-700 font-semibold">En Rango:</span>
-                    <span id="kpiCombFlotaOk" class="font-extrabold text-emerald-700">0</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-red-600 font-semibold">Excedidos:</span>
-                    <span id="kpiCombFlotaExc" class="font-extrabold text-red-600">0</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-amber-600 font-semibold">Grúas / Horóm.:</span>
-                    <span id="kpiCombFlotaGrua" class="font-extrabold text-amber-600">0</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="lg:col-span-4 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
-              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
-                <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">⛽ Balance Operativo y Financiero</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 my-auto">
-                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
-                  <p class="text-[10px] font-bold text-slate-500 uppercase">Distancia Total</p>
-                  <p id="kpiCombKm" class="text-sm sm:text-base font-extrabold text-[#04218a] mt-0.5">0 km</p>
-                </div>
-                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
-                  <p class="text-[10px] font-bold text-slate-500 uppercase">Combustible Cargado</p>
-                  <p id="kpiCombLitros" class="text-sm sm:text-base font-extrabold text-indigo-900 mt-0.5">0 L</p>
-                </div>
-                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
-                  <p class="text-[10px] font-bold text-slate-500 uppercase">Costo Promedio / Km</p>
-                  <p id="kpiCombCostoKm" class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5">Gs. 0/km</p>
-                </div>
-                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
-                  <p class="text-[10px] font-bold text-slate-500 uppercase">Precio Prom. / Litro</p>
-                  <p id="kpiCombPrecioProm" class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5">Gs. 0/L</p>
-                </div>
-                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
-                  <p class="text-[10px] font-bold text-slate-500 uppercase">Balance Litros Desvío</p>
-                  <p id="kpiCombLitrosDesvio" class="text-sm sm:text-base font-extrabold text-amber-700 mt-0.5">0 L</p>
-                </div>
-                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
-                  <p class="text-[10px] font-bold text-slate-500 uppercase">Gasto Total (Gs.)</p>
-                  <p id="kpiCombGasto" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">Gs. 0</p>
-                </div>
-              </div>
-              <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between">
-                <span class="text-[11px] font-bold text-slate-600 uppercase">Impacto Neto Desvío:</span>
-                <span id="kpiCombImpacto" class="text-lg font-extrabold text-red-600">Gs. 0</span>
-              </div>
+            <div class="flex items-center gap-2">
+              <span id="kpiCombVarPeriodo" class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">Vista acumulada</span>
+              <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-1.5 rounded-md shadow">🖨️ Imprimir</button>
             </div>
           </div>
 
-          <!-- Fila 2: Evolución Mensual + Top 5 Mejor / Peor Móvil -->
+          <!-- Alerta de Auditoría de Datos (Cargas con Litros pero 0 km) -->
+          <div id="alertaAuditoriaCombKpi" class="hidden bg-amber-50 border-l-4 border-amber-500 p-3 rounded-lg shadow-xs flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs text-amber-950">
+              <span class="text-base">⚠️</span>
+              <div>
+                <span class="font-extrabold uppercase">Auditoría de Integridad de Datos:</span>
+                <span id="textoAuditoriaCombKpi" class="font-medium ml-1"></span>
+              </div>
+            </div>
+            <button type="button" onclick="cambiarTabCombustible('detalle')" class="no-print text-[11px] font-bold text-amber-900 underline shrink-0">Revisar en tabla</button>
+          </div>
+
+          <!-- Fila 1: 5 Tarjetas Ejecutivas de Alto Nivel (Estilo Scorecard Gerencial) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="glass-panel rounded-xl p-3.5 border-t-4 border-[#04218a]">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Gasto Total Flota</span>
+                <span id="kpiCombGastoVar" class="text-[11px] font-extrabold"></span>
+              </div>
+              <p id="kpiCombGasto" class="text-xl font-extrabold text-slate-900 mt-1">Gs. 0</p>
+              <p id="kpiCombPrecioProm" class="text-[11px] font-semibold text-slate-500 mt-1">Precio prom: Gs. 0/L</p>
+            </div>
+
+            <div class="glass-panel rounded-xl p-3.5 border-t-4 border-indigo-600">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Combustible Cargado</span>
+                <span id="kpiCombLitrosVar" class="text-[11px] font-extrabold"></span>
+              </div>
+              <p id="kpiCombLitros" class="text-xl font-extrabold text-indigo-900 mt-1">0 L</p>
+              <p id="kpiCombLitrosDesvio" class="text-[11px] font-bold text-slate-600 mt-1">Desvío: 0 L</p>
+            </div>
+
+            <div class="glass-panel rounded-xl p-3.5 border-t-4 border-sky-600">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Recorrido &amp; Costo/Km</span>
+                <span id="kpiCombKmVar" class="text-[11px] font-extrabold"></span>
+              </div>
+              <p id="kpiCombKm" class="text-xl font-extrabold text-[#04218a] mt-1">0 km</p>
+              <p id="kpiCombCostoKm" class="text-[11px] font-bold text-sky-700 mt-1">Costo: Gs. 0 / km</p>
+            </div>
+
+            <div class="glass-panel rounded-xl p-3.5 border-t-4 border-red-600">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Sobrecosto por Excesos</span>
+                <span class="text-[10px] font-bold text-red-600">Pérdida</span>
+              </div>
+              <p id="kpiCombSobrecosto" class="text-xl font-extrabold text-red-600 mt-1">+Gs. 0</p>
+              <p id="kpiCombAhorroSub" class="text-[11px] font-bold text-emerald-700 mt-1">Ahorro compensado: -Gs. 0</p>
+            </div>
+
+            <div class="glass-panel rounded-xl p-3.5 border-t-4 border-amber-500">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Impacto Neto Desvío</span>
+                <span id="kpiCombImpactoVar" class="text-[11px] font-extrabold"></span>
+              </div>
+              <p id="kpiCombImpacto" class="text-xl font-extrabold text-red-600 mt-1">Gs. 0</p>
+              <p id="kpiCombCumplimientoTxt" class="text-[11px] font-semibold text-slate-600 mt-1">Cumplimiento: 0%</p>
+            </div>
+          </div>
+
+          <!-- Fila 2: Velocímetro de Cumplimiento + Distribución por Flota + Gráficos Separados (Cero Superposición) -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <div class="lg:col-span-5 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
-              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
-                <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">📈 Evolución Mensual (Litros y L/100)</span>
-                <div class="flex items-center gap-3 text-[10px] font-bold">
-                  <span class="inline-flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span>Litros</span>
-                  <span class="inline-flex items-center gap-1 text-[#0275d8]"><span class="w-2.5 h-2.5 rounded-full bg-[#0275d8]"></span>L/100 km</span>
+            <!-- Panel Izquierdo (4 cols): Salud de Flota y Distribución -->
+            <div class="lg:col-span-4 space-y-3 flex flex-col justify-between">
+              <div class="glass-panel rounded-xl p-4 border border-slate-300">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+                  <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🧭 Índice de Cumplimiento (L/100)</span>
+                  <span class="text-[10px] font-semibold text-slate-500">Evaluaciones</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <div id="combGaugeChart" class="flex flex-col items-center justify-center shrink-0"></div>
+                  <div class="space-y-1.5 text-xs flex-1 border-l border-slate-200 pl-3">
+                    <div class="flex justify-between">
+                      <span class="text-slate-600 font-medium">Unidades Únicas:</span>
+                      <span id="kpiCombFlotaTotal" class="font-extrabold text-slate-900">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-emerald-700 font-semibold">Controles En Rango:</span>
+                      <span id="kpiCombFlotaOk" class="font-extrabold text-emerald-700">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-red-600 font-semibold">Controles Excedidos:</span>
+                      <span id="kpiCombFlotaExc" class="font-extrabold text-red-600">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-amber-600 font-semibold">Grúas / Horómetro:</span>
+                      <span id="kpiCombFlotaGrua" class="font-extrabold text-amber-600">0</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-panel rounded-xl p-4 border border-slate-300 flex-1 flex flex-col justify-between">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+                  <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🚛 Participación de Consumo</span>
+                  <span class="text-[10px] font-semibold text-slate-500">Por tipo de flota</span>
+                </div>
+                <div id="combDonutChart" class="flex items-center gap-4 my-auto"></div>
+              </div>
+            </div>
+
+            <!-- Panel Derecho (8 cols): Dos Gráficos Mensuales Limpios en Carriles Separados -->
+            <div class="lg:col-span-8 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                <div>
+                  <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">📈 Evolución Mensual de Consumo y Rendimiento</span>
+                  <p id="subtituloEvolucionComb" class="text-[11px] text-slate-500">Panel superior: Rendimiento real promedio (L/100 km) • Panel inferior: Volumen cargado (Litros)</p>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-bold">
+                  <span class="inline-flex items-center gap-1.5 text-[#0275d8]"><span class="w-2.5 h-2.5 rounded-full bg-[#0275d8]"></span>Rend. Real (L/100)</span>
+                  <span class="inline-flex items-center gap-1.5 text-amber-600"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span>Litros Cargados</span>
                 </div>
               </div>
               <div id="combMonthlyComboChart" class="w-full overflow-x-auto my-auto"></div>
             </div>
+          </div>
 
-            <div class="lg:col-span-7 glass-panel rounded-xl p-4 border border-slate-300">
-              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2.5">
-                <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🏆 Ranking de Rendimiento de Combustible (Top 5)</span>
-                <span class="text-[10px] font-semibold text-slate-500">Comparado contra permitido L/100</span>
+          <!-- Fila 3: Rankings Ejecutivos con Barras de Impacto Económico -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="glass-panel rounded-xl p-4 border border-red-200 bg-red-50/15">
+              <div class="flex items-center justify-between border-b border-red-200 pb-2 mb-3">
+                <span class="text-xs font-extrabold text-red-800 uppercase tracking-wide">🚨 Top 5 Mayor Sobrecosto (Excedidos sobre Límite)</span>
+                <span class="text-[10px] font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">Prioridad Auditoría</span>
               </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="border border-emerald-200 rounded-lg p-2.5 bg-emerald-50/20">
-                  <p class="text-[11px] font-extrabold text-emerald-800 uppercase mb-2">🟢 Mejor Rendimiento (Mayor Ahorro)</p>
-                  <div id="rankingCombMejor" class="space-y-1.5"></div>
-                </div>
-                <div class="border border-red-200 rounded-lg p-2.5 bg-red-50/20">
-                  <p class="text-[11px] font-extrabold text-red-800 uppercase mb-2">🔴 Mayor Desvío (Excedidos)</p>
-                  <div id="rankingCombPeor" class="space-y-1.5"></div>
-                </div>
+              <div id="rankingCombPeor" class="space-y-2"></div>
+            </div>
+
+            <div class="glass-panel rounded-xl p-4 border border-emerald-200 bg-emerald-50/15">
+              <div class="flex items-center justify-between border-b border-emerald-200 pb-2 mb-3">
+                <span class="text-xs font-extrabold text-emerald-800 uppercase tracking-wide">🏆 Top 5 Mayor Ahorro (Eficiencia bajo Límite)</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Buen Desempeño</span>
               </div>
+              <div id="rankingCombMejor" class="space-y-2"></div>
             </div>
           </div>
         </div>
@@ -1400,7 +1443,6 @@
       aplicarTemaVisual(true);
     }
 
-    // Posiciona cualquier cuadro de filtro Excel para que NUNCA se salga de la pantalla
     window.ajustarPosicionPopoverExcel = (pop, triggerBtn) => {
       if (!pop || !triggerBtn || pop.classList.contains("hidden")) return;
       pop.style.maxHeight = `${Math.max(240, window.innerHeight - 24)}px`;
@@ -1412,7 +1454,6 @@
       const popH = popRect.height || 340;
       const margen = 10;
 
-      // Posición horizontal segura
       let leftPos = rect.left - popW + 28;
       if (leftPos < margen) leftPos = rect.left;
       if (leftPos + popW > window.innerWidth - margen) {
@@ -1420,7 +1461,6 @@
       }
       leftPos = Math.max(margen, leftPos);
 
-      // Posición vertical inteligente: si no cabe abajo, se abre arriba del encabezado
       let topPos = rect.bottom + 4;
       if (topPos + popH > window.innerHeight - margen) {
         const topArriba = rect.top - popH - 4;
@@ -1435,7 +1475,6 @@
       pop.style.top = `${Math.round(topPos)}px`;
     };
 
-    // Observador global para corregir automáticamente popovers de Remisiones, Descuentos e Inventario
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[id^='btnFilter-'], [id^='btnDescFilter-'], [id^='btnCombFilter-'], [id^='btnInvFilter-']");
       if (!btn) return;
