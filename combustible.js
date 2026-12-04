@@ -90,22 +90,30 @@ function parsearNumeroFlexible(val) {
 }
 
 function extraerLitrosRegistro(reg) {
-  const candidatos = [
-    reg.litros,
-    reg.litros_consumidos,
-    reg.combustible_litros,
-    reg.cantidad_litros,
-    reg.litros_cargados,
-    reg.consumo_litros
-  ];
-  for (const c of candidatos) {
-    const num = parsearNumeroFlexible(c);
-    if (num > 0) return num;
+  if (!reg || typeof reg !== "object") return 0;
+  const ignorar = new Set([
+    "id", "created_at", "updated_at", "movil", "descripcion", "mes", "anio", "año",
+    "distancia_km", "km", "recorrido_km", "kilometros",
+    "permitido", "limite", "importe_gs", "importe", "gasto_total", "total_gs", "monto",
+    "cargado_por", "usuario", "estado", "observacion"
+  ]);
+
+  // 1. Buscar primero nombres habituales
+  const habituales = ["litros", "litros_consumidos", "combustible_litros", "cantidad_litros", "litros_cargados", "consumo_litros", "cantidad", "consumo", "combustible", "volumen"];
+  for (const k of habituales) {
+    if (k in reg) {
+      const n = parsearNumeroFlexible(reg[k]);
+      if (n > 0) return n;
+    }
   }
-  for (const [k, v] of Object.entries(reg || {})) {
-    if (k.toLowerCase().includes("litro")) {
-      const num = parsearNumeroFlexible(v);
-      if (num > 0) return num;
+
+  // 2. Buscar cualquier columna numérica restante de la fila (la única columna numérica que falta en la tabla)
+  for (const [k, v] of Object.entries(reg)) {
+    if (ignorar.has(k.toLowerCase())) continue;
+    if (typeof v === "number" && v > 0) return v;
+    if (typeof v === "string" && /^[\d.,]+$/.test(v.trim())) {
+      const n = parsearNumeroFlexible(v);
+      if (n > 0) return n;
     }
   }
   return 0;
@@ -658,6 +666,12 @@ window.procesarArchivoCombustible = () => {
     const idxPerm = headers.findIndex(h => h.includes("permitido"));
     const idxImporte = headers.findIndex(h => h.includes("importe") || h.includes("gasto") || h.includes("gs"));
 
+    // Detectar el nombre exacto de la columna de litros en Supabase
+    const muestra = registrosCombustible[0] || {};
+    const colLitrosDB = Object.keys(muestra).find(k =>
+      ["litros", "litros_consumidos", "combustible_litros", "cantidad_litros", "litros_cargados", "consumo_litros", "cantidad", "consumo"].includes(k.toLowerCase())
+    ) || "litros";
+
     const nuevosRegistros = [];
     for (let i = headerIdx + 1; i < rawRows.length; i++) {
       const r = rawRows[i];
@@ -689,21 +703,16 @@ window.procesarArchivoCombustible = () => {
 
       if (litros === 0 && importe === 0 && km === 0) continue;
 
-      const filaObj = {
+      nuevosRegistros.push({
         movil: movNum,
         descripcion,
         mes: mesFila,
         distancia_km: km,
+        [colLitrosDB]: litros,
         permitido,
         importe_gs: importe,
         cargado_por: usuarioActual
-      };
-
-      const muestra = registrosCombustible[0] || {};
-      if ("litros_consumidos" in muestra) filaObj.litros_consumidos = litros;
-      else filaObj.litros = litros;
-
-      nuevosRegistros.push(filaObj);
+      });
     }
 
     if (nuevosRegistros.length === 0) return alert("No se encontraron filas válidas de vehículos en el archivo.");
