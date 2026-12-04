@@ -1,5 +1,5 @@
 let descuentos = [];
-let filtrosExcelDesc = {}; // { columna: Set([...valoresPermitidos]) }
+let filtrosExcelDesc = {};
 let ordenExcelDesc = { col: "fecha", dir: "DESC" };
 let colExcelDescActiva = null;
 
@@ -47,14 +47,11 @@ function formatearFechaDesc(fechaISO) {
 function obtenerValorVisibleColDesc(d, col) {
   if (col === "fecha") return formatearFechaDesc(d.fecha) || "(Sin fecha)";
   if (col === "nombre") return String(d.nombre || "(Sin nombre)");
-  if (col === "sector") return String(d.sector || "(Vacío)");
   if (col === "codigo") return String(d.codigo || "(Sin código)");
   if (col === "articulo") return String(d.articulo || "");
-  if (col === "motivo") return String(d.motivo || "(Vacío)");
   if (col === "cantidad") return String(d.cantidad ?? 0);
   if (col === "precio_un") return formatearGs(d.precio_un);
   if (col === "total") return formatearGs((Number(d.cantidad) || 0) * (Number(d.precio_un) || 0));
-  if (col === "cuotas") return String(d.cuotas || "1/1");
   if (col === "estado") {
     if (d.estado === "DESCONTADO") return "✅ DESCONTADO";
     if (d.estado === "EN CUOTAS") return "🔄 EN CUOTAS";
@@ -66,7 +63,7 @@ function obtenerValorVisibleColDesc(d, col) {
 }
 
 function actualizarIconosFiltroExcelDesc() {
-  const cols = ["fecha", "nombre", "sector", "codigo", "articulo", "motivo", "cantidad", "precio_un", "total", "cuotas", "estado", "observacion"];
+  const cols = ["fecha", "nombre", "codigo", "articulo", "cantidad", "precio_un", "total", "estado", "observacion"];
   cols.forEach(c => {
     const btn = document.getElementById("btnDescFilter-" + c);
     if (!btn) return;
@@ -209,13 +206,10 @@ document.addEventListener("click", (e) => {
 window.agregarDescuento = async () => {
   const fecha = document.getElementById("descFecha").value || new Date().toISOString().slice(0, 10);
   const nombre = document.getElementById("descNombre").value.trim().toUpperCase();
-  const sector = document.getElementById("descSector").value;
   const codigo = document.getElementById("descCodigo").value.trim();
   const articulo = document.getElementById("descArticulo").value.trim();
-  const motivo = document.getElementById("descMotivo").value;
   const cantidad = Number(document.getElementById("descCantidad").value) || 0;
   const precio_un = Number(document.getElementById("descPrecioUn").value) || 0;
-  const cuotas = document.getElementById("descCuotas").value.trim() || "1/1";
   const estado = document.getElementById("descEstado").value;
   const observacion = document.getElementById("descObservacion").value.trim();
 
@@ -224,8 +218,8 @@ window.agregarDescuento = async () => {
   }
 
   const { error } = await supabaseClient.from("descuentos").insert([{
-    fecha, nombre, sector, codigo, articulo, motivo,
-    cantidad, precio_un, cuotas, estado,
+    fecha, nombre, codigo, articulo,
+    cantidad, precio_un, estado,
     observacion, cargado_por: usuarioActual
   }]);
 
@@ -245,8 +239,13 @@ window.actualizarCampoDescuento = async (id, campo, valor) => {
   if (!reg) return;
 
   const updateObj = {};
-  if (campo === "cantidad" || campo === "precio_un") {
+  if (campo === "cantidad") {
     const num = valor === "" ? 0 : Number(valor);
+    reg[campo] = num;
+    updateObj[campo] = num;
+  } else if (campo === "precio_un") {
+    const limpio = String(valor || "").replace(/\./g, "").replace(",", ".");
+    const num = limpio === "" ? 0 : Number(limpio) || 0;
     reg[campo] = num;
     updateObj[campo] = num;
   } else {
@@ -343,7 +342,7 @@ window.renderDescuentos = () => {
 
   const tbody = document.getElementById("tablaDescuentosDetalle");
   if (filtrados.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="13" class="py-6 text-center text-xs text-slate-500">No hay registros de descuentos con los filtros actuales.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-xs text-slate-500">No hay registros de descuentos con los filtros actuales.</td></tr>`;
   } else {
     tbody.innerHTML = filtrados.map(d => {
       const totalFila = (Number(d.cantidad) || 0) * (Number(d.precio_un) || 0);
@@ -357,31 +356,27 @@ window.renderDescuentos = () => {
         : `<span class="text-slate-300 text-xs">🔒</span>`;
 
       const obsEsc = String(d.observacion || "").replace(/"/g, "&quot;");
+      const precioFormateado = formatearGs(d.precio_un ?? 0);
 
       return `
         <tr class="hover:bg-blue-50/50 ${d.estado === 'PENDIENTE' ? 'bg-red-50/20' : ''}">
           <td class="py-1.5 px-2 text-center whitespace-nowrap border-r border-slate-200">${formatearFechaDesc(d.fecha)}</td>
           <td class="py-1.5 px-2.5 font-bold text-slate-900 border-r border-slate-200">${d.nombre}</td>
-          <td class="py-1.5 px-2 text-center text-slate-600 border-r border-slate-200">${d.sector || "-"}</td>
           <td class="py-1.5 px-2 text-center font-mono text-slate-700 border-r border-slate-200">${d.codigo || "-"}</td>
           <td class="py-1.5 px-2.5 font-medium text-slate-800 border-r border-slate-200">${d.articulo}</td>
-          <td class="py-1.5 px-2 text-slate-600 border-r border-slate-200">${d.motivo || "-"}</td>
           <td class="py-1 px-1.5 text-center border-r border-slate-200">
             <input type="number" min="0" step="any" value="${d.cantidad ?? 0}"
               onchange="actualizarCampoDescuento(${d.id}, 'cantidad', this.value)"
               class="cream-input w-14 px-1 py-0.5 text-center font-bold rounded text-xs">
           </td>
           <td class="py-1 px-1.5 text-right border-r border-slate-200">
-            <input type="number" min="0" step="any" value="${d.precio_un ?? 0}"
+            <input type="text" value="${precioFormateado}"
+              onfocus="this.value = this.value.replace(/\\./g, ''); this.select();"
+              onblur="this.value = Number(this.value || 0).toLocaleString('es-PY');"
               onchange="actualizarCampoDescuento(${d.id}, 'precio_un', this.value)"
               class="cream-input w-24 px-1.5 py-0.5 text-right font-mono rounded text-xs">
           </td>
           <td class="py-1.5 px-2.5 text-right font-mono font-bold text-[#04218a] border-r border-slate-200">${formatearGs(totalFila)}</td>
-          <td class="py-1 px-1.5 text-center border-r border-slate-200">
-            <input type="text" value="${String(d.cuotas || '1/1').replace(/"/g, '&quot;')}"
-              onchange="actualizarCampoDescuento(${d.id}, 'cuotas', this.value)"
-              class="cream-input w-14 px-1 py-0.5 text-center rounded text-xs">
-          </td>
           <td class="py-1 px-2 text-center border-r border-slate-200">
             <select onchange="actualizarCampoDescuento(${d.id}, 'estado', this.value)"
               class="px-2 py-1 rounded-full text-[11px] font-bold border ${badgeClass} cursor-pointer">
@@ -394,7 +389,7 @@ window.renderDescuentos = () => {
           <td class="py-1 px-2 border-r border-slate-200">
             <input type="text" value="${obsEsc}" placeholder="Observación..."
               onchange="actualizarCampoDescuento(${d.id}, 'observacion', this.value)"
-              class="cream-input w-full min-w-[160px] px-2 py-0.5 rounded text-xs">
+              class="cream-input w-full min-w-[180px] px-2 py-0.5 rounded text-xs">
           </td>
           <td class="no-print py-1.5 px-1.5 text-center">${btnBorrar}</td>
         </tr>`;
@@ -410,10 +405,9 @@ function renderResumenFuncionariosDescuentos() {
   descuentos.forEach(d => {
     const nom = String(d.nombre || "SIN NOMBRE").trim().toUpperCase();
     if (!mapa.has(nom)) {
-      mapa.set(nom, { nombre: nom, sector: d.sector || "-", items: 0, pend: 0, cuotas: 0, desc: 0 });
+      mapa.set(nom, { nombre: nom, items: 0, pend: 0, cuotas: 0, desc: 0 });
     }
     const obj = mapa.get(nom);
-    if (obj.sector === "-" && d.sector) obj.sector = d.sector;
     const sub = (Number(d.cantidad) || 0) * (Number(d.precio_un) || 0);
     obj.items++;
     if (d.estado === "PENDIENTE") obj.pend += sub;
@@ -425,7 +419,7 @@ function renderResumenFuncionariosDescuentos() {
   const tbody = document.getElementById("tablaDescuentosResumen");
 
   if (lista.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-xs text-slate-500">Sin datos para consolidar.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-xs text-slate-500">Sin datos para consolidar.</td></tr>`;
     return;
   }
 
@@ -434,7 +428,6 @@ function renderResumenFuncionariosDescuentos() {
     return `
       <tr class="hover:bg-blue-50/50">
         <td class="py-2 px-3 font-bold text-slate-900 border-r border-slate-200">${f.nombre}</td>
-        <td class="py-2 px-3 text-center text-slate-600 border-r border-slate-200">${f.sector}</td>
         <td class="py-2 px-3 text-center font-semibold border-r border-slate-200">${f.items}</td>
         <td class="py-2 px-3 text-right font-mono font-bold text-red-700 border-r border-slate-200">Gs. ${formatearGs(f.pend)}</td>
         <td class="py-2 px-3 text-right font-mono font-bold text-amber-700 border-r border-slate-200">Gs. ${formatearGs(f.cuotas)}</td>
@@ -464,14 +457,11 @@ window.procesarArchivoDescuentos = () => {
     const headers = rawRows[headerIdx].map(h => String(h).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
     const idxFecha = headers.findIndex(h => h.includes("fecha"));
     const idxNombre = headers.findIndex(h => h.includes("nombre") || h.includes("funcionario"));
-    const idxSector = headers.findIndex(h => h.includes("sector") || h.includes("area"));
     const idxCodigo = headers.findIndex(h => h.includes("codigo"));
     const idxArt = headers.findIndex(h => h.includes("articulo"));
-    const idxMotivo = headers.findIndex(h => h.includes("motivo") || h.includes("causa"));
     const idxCant = headers.findIndex(h => h.includes("cantidad"));
     const idxPrecio = headers.findIndex(h => h.includes("precio"));
     const idxTotal = headers.findIndex(h => h.includes("total"));
-    const idxCuotas = headers.findIndex(h => h.includes("cuota"));
     const idxEstado = headers.findIndex(h => h.includes("estado"));
     const idxObs = headers.findIndex(h => h.includes("observacion"));
 
@@ -497,13 +487,10 @@ window.procesarArchivoDescuentos = () => {
       nuevos.push({
         fecha: idxFecha >= 0 ? parsearFechaExcel(r[idxFecha]) : new Date().toISOString().slice(0, 10),
         nombre: ultimoNombre || "SIN NOMBRE",
-        sector: idxSector >= 0 ? String(r[idxSector] || "").trim() : "",
         codigo: idxCodigo >= 0 ? String(r[idxCodigo] || "").trim() : "",
         articulo: artCelda,
-        motivo: idxMotivo >= 0 && r[idxMotivo] ? String(r[idxMotivo]).trim() : "Extravío / No devolución",
         cantidad: cant,
         precio_un: precio,
-        cuotas: idxCuotas >= 0 && r[idxCuotas] ? String(r[idxCuotas]).trim() : "1/1",
         estado: estadoVal,
         observacion: idxObs >= 0 ? String(r[idxObs] || "").trim() : "",
         cargado_por: usuarioActual
@@ -526,14 +513,11 @@ window.exportarDescuentosExcel = () => {
   const ws = XLSX.utils.json_to_sheet(descuentos.map(d => ({
     "FECHA": formatearFechaDesc(d.fecha),
     "NOMBRE": d.nombre,
-    "SECTOR": d.sector || "",
     "CODIGO": d.codigo || "",
     "ARTICULOS": d.articulo,
-    "MOTIVO": d.motivo || "",
     "CANTIDAD": Number(d.cantidad) || 0,
     "PRECIO UN": Number(d.precio_un) || 0,
     "TOTAL": (Number(d.cantidad) || 0) * (Number(d.precio_un) || 0),
-    "CUOTAS": d.cuotas || "1/1",
     "ESTADO": d.estado,
     "OBSERVACION": d.observacion || ""
   })));
