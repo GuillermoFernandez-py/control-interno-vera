@@ -91,46 +91,49 @@ function iniciarSesionUI(userKey) {
   else if (rolActual === "CONTROL_TOTAL") etiquetaRol = "Control Interno";
   else etiquetaRol = NOMBRES_SECTOR[sectorAsignado];
 
-  document.getElementById("usuarioActivoBadge").textContent = `${usuarioActual} (${etiquetaRol})`;
+  const badgeEl = document.getElementById("usuarioActivoBadge");
+  if (badgeEl) badgeEl.textContent = `${usuarioActual} (${etiquetaRol})`;
 
   const btnAjustes = document.getElementById("btnAplicarAjustes");
   const radioReemplazar = document.getElementById("radioReemplazar");
-  const radioReemplazarComb = document.getElementById("radioReemplazarComb");
+  const radioReemplazarComb = document.getElementById("radioReemplazarComb") || document.querySelector('input[name="modoComb"][value="reemplazar"]');
   const btnBackup = document.getElementById("btnRespaldoTotal");
   const barraModulos = document.getElementById("barraModulosPrincipales");
   const selectorSectores = document.getElementById("selectorSectoresRem");
 
   if (!esAdmin()) {
-    btnAjustes.classList.add("opacity-50", "cursor-not-allowed");
-    radioReemplazar.disabled = true;
-    radioReemplazarComb.disabled = true;
+    if (btnAjustes) btnAjustes.classList.add("opacity-50", "cursor-not-allowed");
+    if (radioReemplazar) radioReemplazar.disabled = true;
+    if (radioReemplazarComb) radioReemplazarComb.disabled = true;
   } else {
-    btnAjustes.classList.remove("opacity-50", "cursor-not-allowed");
-    radioReemplazar.disabled = false;
-    radioReemplazarComb.disabled = false;
+    if (btnAjustes) btnAjustes.classList.remove("opacity-50", "cursor-not-allowed");
+    if (radioReemplazar) radioReemplazar.disabled = false;
+    if (radioReemplazarComb) radioReemplazarComb.disabled = false;
   }
 
   if (tieneAccesoTotal()) {
-    btnBackup.classList.remove("hidden");
-    barraModulos.classList.remove("hidden");
-    selectorSectores.classList.remove("hidden");
+    if (btnBackup) btnBackup.classList.remove("hidden");
+    if (barraModulos) barraModulos.classList.remove("hidden");
+    if (selectorSectores) selectorSectores.classList.remove("hidden");
     cambiarModulo("inventario");
   } else {
-    btnBackup.classList.add("hidden");
-    barraModulos.classList.add("hidden");
-    selectorSectores.classList.add("hidden");
+    if (btnBackup) btnBackup.classList.add("hidden");
+    if (barraModulos) barraModulos.classList.add("hidden");
+    if (selectorSectores) selectorSectores.classList.add("hidden");
     cambiarModulo("remisiones");
-    cambiarSectorRem(sectorAsignado);
+    if (typeof cambiarSectorRem === "function") cambiarSectorRem(sectorAsignado);
   }
 
-  document.getElementById("loginScreen").classList.add("hidden");
-  document.getElementById("appContainer").classList.remove("hidden");
+  const loginScreen = document.getElementById("loginScreen");
+  const appContainer = document.getElementById("appContainer");
+  if (loginScreen) loginScreen.classList.add("hidden");
+  if (appContainer) appContainer.classList.remove("hidden");
   iniciarEscuchaDatos();
 }
 
-btnLogin.addEventListener("click", ejecutarLogin);
-inputPass.addEventListener("keydown", (e) => { if (e.key === "Enter") ejecutarLogin(); });
-inputUser.addEventListener("keydown", (e) => { if (e.key === "Enter") inputPass.focus(); });
+if (btnLogin) btnLogin.addEventListener("click", ejecutarLogin);
+if (inputPass) inputPass.addEventListener("keydown", (e) => { if (e.key === "Enter") ejecutarLogin(); });
+if (inputUser) inputUser.addEventListener("keydown", (e) => { if (e.key === "Enter" && inputPass) inputPass.focus(); });
 
 window.cerrarSesion = () => {
   sessionStorage.removeItem("mv_usuario");
@@ -138,13 +141,19 @@ window.cerrarSesion = () => {
   rolActual = "SECTOR";
   sectorAsignado = null;
   if (canalRealtime) supabaseClient.removeChannel(canalRealtime);
-  document.getElementById("appContainer").classList.add("hidden");
-  document.getElementById("loginScreen").classList.remove("hidden");
-  inputPass.value = "";
+  const appContainer = document.getElementById("appContainer");
+  const loginScreen = document.getElementById("loginScreen");
+  if (appContainer) appContainer.classList.add("hidden");
+  if (loginScreen) loginScreen.classList.remove("hidden");
+  if (inputPass) inputPass.value = "";
 };
 
 window.cambiarModulo = (mod) => {
   if (!tieneAccesoTotal() && mod !== "remisiones") return;
+
+  if (typeof limpiarTodosLosAutofiltrosGlobales === "function") {
+    limpiarTodosLosAutofiltrosGlobales();
+  }
 
   ["inventario", "remisiones", "combustible", "descuentos", "gerencia"].forEach(m => {
     const elMod = document.getElementById("modulo-" + m);
@@ -158,14 +167,14 @@ window.cambiarModulo = (mod) => {
   });
 
   if (mod === "remisiones") {
-    actualizarSiguienteItemRem();
-    renderTablaRemisiones();
+    if (typeof actualizarSiguienteItemRem === "function") actualizarSiguienteItemRem();
+    if (typeof renderTablaRemisiones === "function") renderTablaRemisiones();
   } else if (mod === "combustible") {
-    renderCombustible();
-    renderParametrosFlota();
+    if (typeof renderCombustible === "function") renderCombustible();
+    if (typeof renderParametrosFlota === "function") renderParametrosFlota();
   } else if (mod === "descuentos" && typeof renderDescuentos === "function") {
     renderDescuentos();
-  } else if (mod === "gerencia") {
+  } else if (mod === "gerencia" && typeof renderResumenGerencial === "function") {
     renderResumenGerencial();
   }
 };
@@ -174,8 +183,10 @@ async function cargarDatosDesdeSupabase() {
   if (tieneAccesoTotal()) {
     const { data: invData, error: invErr } = await supabaseClient.from("inventario").select("*");
     if (invErr) {
-      syncEl.innerHTML = "● Error BD: " + invErr.message;
-      syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
+      if (syncEl) {
+        syncEl.innerHTML = "● Error BD: " + invErr.message;
+        syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
+      }
       return;
     }
 
@@ -183,7 +194,7 @@ async function cargarDatosDesdeSupabase() {
       .map(mapearFilaDesdeDB)
       .sort((a, b) => String(a.codigo).localeCompare(String(b.codigo), undefined, { numeric: true }));
 
-    actualizarTodo();
+    if (typeof actualizarTodo === "function") actualizarTodo();
 
     const { data: movData } = await supabaseClient
       .from("movimientos")
@@ -193,7 +204,7 @@ async function cargarDatosDesdeSupabase() {
 
     if (movData) {
       movimientos = movData;
-      renderKardex();
+      if (typeof renderKardex === "function") renderKardex();
     }
 
     const { data: combData } = await supabaseClient
@@ -203,7 +214,7 @@ async function cargarDatosDesdeSupabase() {
 
     if (combData) {
       registrosCombustible = combData;
-      renderCombustible();
+      if (typeof renderCombustible === "function") renderCombustible();
     }
 
     const { data: descData } = await supabaseClient
@@ -223,19 +234,23 @@ async function cargarDatosDesdeSupabase() {
     .order("item", { ascending: true });
 
   if (remErr) {
-    syncEl.innerHTML = "● Error BD: " + remErr.message;
-    syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
+    if (syncEl) {
+      syncEl.innerHTML = "● Error BD: " + remErr.message;
+      syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
+    }
     return;
   }
 
-  syncEl.innerHTML = "● En vivo (Supabase)";
-  syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-emerald-500/25 text-emerald-200 border border-emerald-400/40";
+  if (syncEl) {
+    syncEl.innerHTML = "● En vivo (Supabase)";
+    syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-emerald-500/25 text-emerald-200 border border-emerald-400/40";
+  }
 
   if (remData) {
     remisiones = remData;
-    actualizarSiguienteItemRem();
-    renderTablaRemisiones();
-    if (tieneAccesoTotal()) renderResumenGerencial();
+    if (typeof actualizarSiguienteItemRem === "function") actualizarSiguienteItemRem();
+    if (typeof renderTablaRemisiones === "function") renderTablaRemisiones();
+    if (tieneAccesoTotal() && typeof renderResumenGerencial === "function") renderResumenGerencial();
   }
 }
 
@@ -259,6 +274,7 @@ window.addEventListener("DOMContentLoaded", () => {
     iniciarSesionUI(sesionGuardada);
   }
 });
+
 // =========================================================================
 // MOTOR UNIVERSAL DE AUTOFILTRO ESTILO EXCEL PARA TODAS LAS TABLAS DEL SISTEMA
 // =========================================================================
@@ -527,6 +543,15 @@ window.addEventListener("DOMContentLoaded", () => {
   window.limpiarTodosLosAutofiltrosGlobales = () => {
     Object.keys(estadoFiltros).forEach(k => delete estadoFiltros[k]);
     TABLAS_UNIVERSALES.forEach(id => aplicarFiltrosTablaUniversal(id));
+  };
+
+  window.limpiarFiltrosInventario = () => {
+    const buscador = document.getElementById("buscador");
+    const filtroEstado = document.getElementById("filtroEstado");
+    if (buscador) buscador.value = "";
+    if (filtroEstado) filtroEstado.value = "TODOS";
+    limpiarTodosLosAutofiltrosGlobales();
+    if (typeof renderTabla === "function") renderTabla();
   };
 
   window.addEventListener("DOMContentLoaded", () => {
