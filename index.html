@@ -457,7 +457,7 @@
 
         <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="limpiarFiltrosCombustible()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Limpiar todos los filtros</button>
+            <button type="button" onclick="limpiarFiltrosCombustible()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Limpiar filtros Excel</button>
             <span class="text-xs text-slate-600">Puedes alzar directamente el reporte mensual del surtidor (<b>consumos-....xls</b>) o tu historial anual.</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -467,104 +467,90 @@
           </div>
         </div>
 
-        <div id="formCargaCombustible" class="no-print bg-[#fef3e2] border border-amber-300 rounded-lg p-3.5 shadow-sm">
-          <p class="text-xs font-bold text-[#04218a] mb-2 uppercase tracking-wide">➕ Registro Manual de Móvil</p>
-          <div class="grid grid-cols-2 sm:grid-cols-8 gap-2 items-end">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Móvil N° *</label>
-              <input type="text" id="combMovil" oninput="autocompletarDatosMovilForm()" placeholder="Ej: 53" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded">
-            </div>
-            <div class="col-span-2">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Vehículo / Chapa</label>
-              <input type="text" id="combDescripcion" placeholder="Se completa solo..." class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Mes *</label>
-              <select id="combMes" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
-                <option value="Enero">Enero</option><option value="Febrero">Febrero</option><option value="Marzo">Marzo</option>
-                <option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option>
-                <option value="Julio">Julio</option><option value="Agosto">Agosto</option><option value="Septiembre">Septiembre</option>
-                <option value="Octubre">Octubre</option><option value="Noviembre" selected>Noviembre</option><option value="Diciembre">Diciembre</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Distancia (km)</label>
-              <input type="number" step="any" id="combKm" placeholder="Ej: 1637" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Litros (L)</label>
-              <input type="number" step="any" id="combLitros" placeholder="Ej: 331.26" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Permitido (L/100)</label>
-              <input type="number" step="any" id="combPermitido" placeholder="Auto" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Importe (Gs.)</label>
-              <div class="flex gap-1">
-                <input type="number" step="any" id="combImporte" placeholder="3015961" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
-                <button type="button" onclick="agregarCombustible()" class="bg-[#1e7e34] hover:bg-[#155724] text-white font-bold text-xs px-3 py-1.5 rounded shadow shrink-0">Guardar</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <div id="view-comb-detalle" class="glass-panel rounded-md overflow-hidden border border-slate-300">
-          <div class="overflow-x-auto max-h-[60vh]">
+          <div class="overflow-x-auto max-h-[65vh]">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="sticky top-0 z-10">
-                <tr class="bg-[#04218a] text-white font-bold">
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Móvil N°</th>
-                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">Vehículo / Chapa</th>
-                  <th class="py-2.5 px-2 border-r border-blue-400/30">Mes</th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Distancia (km)</th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Litros (L)</th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Rend. Real (L/100)</th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Permitido (L/100)</th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Desvío (L/100)</th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Litros Exc./Aho.</th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Estado</th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Precio (Gs./L)</th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Importe Total (Gs.)</th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">Impacto Desvío (Gs.)</th>
+                <tr class="bg-[#04218a] text-white font-bold select-none">
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Móvil N°</span>
+                      <button type="button" id="btnCombFilter-movil" onclick="abrirFiltroExcelComb(event, 'movil', 'Móvil N°')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">
+                    <div class="flex items-center justify-between gap-1">
+                      <span>Vehículo / Chapa</span>
+                      <button type="button" id="btnCombFilter-descripcion" onclick="abrirFiltroExcelComb(event, 'descripcion', 'Vehículo / Chapa')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Mes</span>
+                      <button type="button" id="btnCombFilter-mes" onclick="abrirFiltroExcelComb(event, 'mes', 'Mes')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Distancia (km)</span>
+                      <button type="button" id="btnCombFilter-distancia_km" onclick="abrirFiltroExcelComb(event, 'distancia_km', 'Distancia (km)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Litros (L)</span>
+                      <button type="button" id="btnCombFilter-litros" onclick="abrirFiltroExcelComb(event, 'litros', 'Litros (L)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Rend. Real</span>
+                      <button type="button" id="btnCombFilter-rend_real" onclick="abrirFiltroExcelComb(event, 'rend_real', 'Rend. Real (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Permitido</span>
+                      <button type="button" id="btnCombFilter-permitido" onclick="abrirFiltroExcelComb(event, 'permitido', 'Permitido (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Desvío</span>
+                      <button type="button" id="btnCombFilter-desvio" onclick="abrirFiltroExcelComb(event, 'desvio', 'Desvío (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Litros Exc./Aho.</span>
+                      <button type="button" id="btnCombFilter-litros_desvio" onclick="abrirFiltroExcelComb(event, 'litros_desvio', 'Litros Exc./Aho.')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Estado</span>
+                      <button type="button" id="btnCombFilter-estado" onclick="abrirFiltroExcelComb(event, 'estado', 'Estado')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Precio</span>
+                      <button type="button" id="btnCombFilter-precio" onclick="abrirFiltroExcelComb(event, 'precio', 'Precio (Gs./L)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Importe Total</span>
+                      <button type="button" id="btnCombFilter-importe_gs" onclick="abrirFiltroExcelComb(event, 'importe_gs', 'Importe Total (Gs.)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Impacto Desvío</span>
+                      <button type="button" id="btnCombFilter-impacto_gs" onclick="abrirFiltroExcelComb(event, 'impacto_gs', 'Impacto Desvío (Gs.)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
                   <th class="no-print py-2.5 px-1.5 text-center">Borrar</th>
-                </tr>
-                <tr class="no-print bg-slate-100 border-b border-slate-300">
-                  <th class="p-1 border-r border-slate-200"><input type="text" id="fCombMovil" oninput="renderCombustible()" placeholder="N°..." class="w-14 px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
-                  <th class="p-1 border-r border-slate-200"><input type="text" id="fCombDesc" oninput="renderCombustible()" placeholder="Chapa / Marca..." class="w-full min-w-[120px] px-1.5 py-1 text-[11px] font-normal border rounded bg-white"></th>
-                  <th class="p-1 border-r border-slate-200">
-                    <select id="fCombMes" onchange="renderCombustible()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="TODOS">Todos</option><option value="Enero">Enero</option><option value="Febrero">Febrero</option><option value="Marzo">Marzo</option>
-                      <option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option>
-                      <option value="Julio">Julio</option><option value="Agosto">Agosto</option><option value="Septiembre">Septiembre</option>
-                      <option value="Octubre">Octubre</option><option value="Noviembre">Noviembre</option><option value="Diciembre">Diciembre</option>
-                    </select>
-                  </th>
-                  <th class="p-1 border-r border-slate-200">
-                    <select id="fCombKm" onchange="renderCombustible()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="TODOS">Todos</option><option value="CON_KM">Con km (&gt;0)</option><option value="SIN_KM">Sin km (0)</option>
-                    </select>
-                  </th>
-                  <th class="p-1 border-r border-slate-200"></th><th class="p-1 border-r border-slate-200"></th>
-                  <th class="p-1 border-r border-slate-200"><input type="text" id="fCombPerm" oninput="renderCombustible()" placeholder="Lím..." class="w-14 px-1 py-1 text-[11px] font-normal border rounded bg-white"></th>
-                  <th class="p-1 border-r border-slate-200">
-                    <select id="fCombDesvio" onchange="renderCombustible()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="TODOS">Todos</option><option value="ALTO">🔴 Desvío &gt; +3</option><option value="POSITIVO">Exceso (&gt; 0)</option><option value="NEGATIVO">Ahorro (≤ 0)</option>
-                    </select>
-                  </th>
-                  <th class="p-1 border-r border-slate-200"></th>
-                  <th class="p-1 border-r border-slate-200">
-                    <select id="fCombEstado" onchange="renderCombustible()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="TODOS">Todos</option><option value="EXCEDIDO">🔴 Excedido</option><option value="OK">🟢 OK - En rango</option><option value="GRUA">🏗️ Grúa / Horómetro</option><option value="SIN_DATOS">⚪ Sin datos</option>
-                    </select>
-                  </th>
-                  <th class="p-1 border-r border-slate-200"></th><th class="p-1 border-r border-slate-200"></th>
-                  <th class="p-1 border-r border-slate-200">
-                    <select id="fCombOrden" onchange="renderCombustible()" class="w-full px-1 py-1 text-[11px] font-normal border rounded bg-white">
-                      <option value="MES_MOVIL">Orden: Mes / Móvil</option><option value="MAYOR_EXCESO">Mayor Sobrecosto Gs.</option><option value="MAYOR_AHORRO">Mayor Ahorro Gs.</option><option value="MAYOR_GASTO">Mayor Gasto Total</option>
-                    </select>
-                  </th>
-                  <th class="p-1"></th>
                 </tr>
               </thead>
               <tbody id="tablaCombustibleDetalle" class="divide-y divide-slate-200 bg-white"></tbody>
@@ -628,10 +614,46 @@
         </div>
       </div>
 
-      <!-- MÓDULO 4: DESCUENTOS AL PERSONAL -->
+      <!-- POPOVER AUTOFILTRO ESTILO EXCEL PARA COMBUSTIBLE -->
+      <div id="combExcelFilterPopover" class="hidden fixed z-50 w-64 bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+          <span id="combExcelFilterTitle" class="font-bold text-[#04218a] uppercase">Columna</span>
+          <button type="button" onclick="cerrarFiltroExcelComb()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+
+        <div class="space-y-1">
+          <button type="button" onclick="ordenarDesdeExcelComb('ASC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬆</span> Ordenar de Menor a Mayor
+          </button>
+          <button type="button" onclick="ordenarDesdeExcelComb('DESC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬇</span> Ordenar de Mayor a Menor
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-2 space-y-1.5">
+          <input type="text" id="combExcelFilterSearch" oninput="filtrarCheckboxesExcelComb()" placeholder="Buscar en esta columna..." class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0275d8]">
+          <div class="max-h-40 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
+            <label class="flex items-center gap-1.5 font-bold text-[#04218a] border-b border-slate-100 pb-1 cursor-pointer">
+              <input type="checkbox" id="combExcelFilterSelectAll" onchange="toggleSelectAllExcelComb(this.checked)" checked>
+              <span>(Seleccionar todo)</span>
+            </label>
+            <div id="combExcelFilterList" class="space-y-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-slate-200">
+          <button type="button" onclick="limpiarColumnaExcelComb()" class="text-[11px] font-semibold text-red-600 hover:underline">Borrar filtro</button>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="cerrarFiltroExcelComb()" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancelar</button>
+            <button type="button" onclick="aplicarFiltroExcelComb()" class="px-3 py-1 rounded bg-[#0275d8] hover:bg-[#025aa5] text-white font-bold">Aceptar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÓDULO 4: CONTROL DE DESCUENTOS -->
       <div id="modulo-descuentos" class="hidden max-w-[96rem] mx-auto space-y-4">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a]">Control de Descuentos al Personal (RR.HH.)</h2>
+          <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a]">Control de Descuentos</h2>
           <div class="no-print flex flex-wrap gap-1.5 glass-panel p-1 rounded-lg border border-slate-300">
             <button type="button" onclick="cambiarTabDescuentos('detalle')" id="tab-desc-detalle" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm">Detalle de Descuentos (<span id="kpiDescItems">0</span>)</button>
             <button type="button" onclick="cambiarTabDescuentos('resumen')" id="tab-desc-resumen" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">Resumen Consolidado por Funcionario</button>
@@ -673,7 +695,7 @@
         </div>
 
         <div class="no-print bg-[#fef3e2] border border-amber-300 rounded-lg p-3.5 shadow-sm">
-          <p class="text-xs font-bold text-[#04218a] mb-2 uppercase tracking-wide">➕ Registrar Nuevo Descuento al Personal</p>
+          <p class="text-xs font-bold text-[#04218a] mb-2 uppercase tracking-wide">➕ Registrar Nuevo Descuento</p>
           <div class="grid grid-cols-2 sm:grid-cols-6 lg:grid-cols-12 gap-2 items-end">
             <div class="lg:col-span-1">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Fecha *</label>
@@ -684,31 +706,12 @@
               <input type="text" id="descNombre" placeholder="Ej: MARCIAL MARTINEZ" class="w-full px-2.5 py-1.5 text-xs uppercase bg-white border border-slate-300 rounded">
             </div>
             <div class="lg:col-span-1">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Sector</label>
-              <select id="descSector" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
-                <option value="">-</option>
-                <option value="Planta">Planta</option>
-                <option value="Mantenimiento">Mantenimiento</option>
-                <option value="Logística">Logística</option>
-                <option value="Depósito">Depósito</option>
-                <option value="Montaje">Montaje</option>
-              </select>
-            </div>
-            <div class="lg:col-span-1">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Código</label>
               <input type="text" id="descCodigo" oninput="autocompletarArticuloDescuento()" placeholder="16396" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
             </div>
-            <div class="col-span-2 lg:col-span-2">
+            <div class="col-span-2 lg:col-span-3">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Artículo / Herramienta *</label>
               <input type="text" id="descArticulo" placeholder="Descripción..." class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
-            </div>
-            <div class="lg:col-span-1">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Motivo</label>
-              <select id="descMotivo" class="w-full px-1.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
-                <option value="Extravío / No devolución">Extravío</option>
-                <option value="Mal uso / Rotura">Mal uso / Rotura</option>
-                <option value="Faltante de Inventario">Faltante Inv.</option>
-              </select>
             </div>
             <div class="lg:col-span-1">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Cant.</label>
@@ -719,17 +722,14 @@
               <input type="number" id="descPrecioUn" placeholder="31693" min="0" step="any" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
             </div>
             <div class="lg:col-span-1">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Cuotas / Estado</label>
-              <div class="flex gap-1">
-                <input type="text" id="descCuotas" value="1/1" class="w-12 px-1.5 py-1.5 text-xs text-center bg-white border border-slate-300 rounded">
-                <select id="descEstado" class="w-full px-1.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
-                  <option value="PENDIENTE">Pend.</option>
-                  <option value="EN CUOTAS">Cuotas</option>
-                  <option value="DESCONTADO">Desc.</option>
-                </select>
-              </div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Estado</label>
+              <select id="descEstado" class="w-full px-1.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="EN CUOTAS">En Cuotas</option>
+                <option value="DESCONTADO">Descontado</option>
+              </select>
             </div>
-            <div class="lg:col-span-1">
+            <div class="col-span-2 lg:col-span-2">
               <label class="block text-[11px] font-bold text-slate-700 mb-1">Observación</label>
               <div class="flex gap-1">
                 <input type="text" id="descObservacion" placeholder="Obs..." class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
@@ -758,12 +758,6 @@
                   </th>
                   <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
                     <div class="inline-flex items-center justify-center gap-1">
-                      <span>Sector</span>
-                      <button type="button" id="btnDescFilter-sector" onclick="abrirFiltroExcelDesc(event, 'sector', 'Sector')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-center gap-1">
                       <span>Código</span>
                       <button type="button" id="btnDescFilter-codigo" onclick="abrirFiltroExcelDesc(event, 'codigo', 'Código')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
                     </div>
@@ -772,12 +766,6 @@
                     <div class="flex items-center justify-between gap-1">
                       <span>Artículos</span>
                       <button type="button" id="btnDescFilter-articulo" onclick="abrirFiltroExcelDesc(event, 'articulo', 'Artículos')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-center gap-1">
-                      <span>Motivo</span>
-                      <button type="button" id="btnDescFilter-motivo" onclick="abrirFiltroExcelDesc(event, 'motivo', 'Motivo')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
                     </div>
                   </th>
                   <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
@@ -796,12 +784,6 @@
                     <div class="inline-flex items-center justify-end gap-1">
                       <span>Total (Gs.)</span>
                       <button type="button" id="btnDescFilter-total" onclick="abrirFiltroExcelDesc(event, 'total', 'Total (Gs.)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-center gap-1">
-                      <span>Cuotas</span>
-                      <button type="button" id="btnDescFilter-cuotas" onclick="abrirFiltroExcelDesc(event, 'cuotas', 'Cuotas')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
                     </div>
                   </th>
                   <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
@@ -830,7 +812,6 @@
               <thead class="sticky top-0 z-10">
                 <tr class="bg-[#0275d8] text-white font-bold">
                   <th class="py-2.5 px-3 border-r border-blue-400/30">Funcionario</th>
-                  <th class="py-2.5 px-3 text-center border-r border-blue-400/30">Sector</th>
                   <th class="py-2.5 px-3 text-center border-r border-blue-400/30">Cant. Ítems</th>
                   <th class="py-2.5 px-3 text-right border-r border-blue-400/30">Pendiente (Gs.)</th>
                   <th class="py-2.5 px-3 text-right border-r border-blue-400/30">En Cuotas (Gs.)</th>
@@ -993,7 +974,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Estado inicial de firma:</label>
-            <select id="pdfRemFirmaDefault" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white">
+            <select id="pdfRemFirmaDefault" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white">
               <option value="false">⏳ Pendiente firma</option>
               <option value="true">✅ Ya firmada</option>
             </select>
