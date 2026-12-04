@@ -72,12 +72,70 @@ function obtenerInfoMovil(movilRaw) {
   return item || { movil: m, descripcion: `MÓVIL ${m}`, permitido: 0 };
 }
 
+function parsearNumeroFlexible(val) {
+  if (typeof val === "number") return isNaN(val) ? 0 : val;
+  if (val === null || val === undefined || val === "") return 0;
+  let s = String(val).trim().replace(/[^\d.,-]/g, "");
+  if (s.includes(",") && s.includes(".")) {
+    if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
+      s = s.replace(/\./g, "").replace(",", ".");
+    } else {
+      s = s.replace(/,/g, "");
+    }
+  } else if (s.includes(",")) {
+    s = s.replace(",", ".");
+  }
+  const n = Number(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function extraerLitrosRegistro(reg) {
+  const candidatos = [
+    reg.litros,
+    reg.litros_consumidos,
+    reg.combustible_litros,
+    reg.cantidad_litros,
+    reg.litros_cargados,
+    reg.consumo_litros
+  ];
+  for (const c of candidatos) {
+    const num = parsearNumeroFlexible(c);
+    if (num > 0) return num;
+  }
+  for (const [k, v] of Object.entries(reg || {})) {
+    if (k.toLowerCase().includes("litro")) {
+      const num = parsearNumeroFlexible(v);
+      if (num > 0) return num;
+    }
+  }
+  return 0;
+}
+
+function extraerKmRegistro(reg) {
+  const candidatos = [reg.distancia_km, reg.km, reg.recorrido_km, reg.kilometros];
+  for (const c of candidatos) {
+    const num = parsearNumeroFlexible(c);
+    if (num > 0) return num;
+  }
+  return 0;
+}
+
+function extraerImporteRegistro(reg) {
+  const candidatos = [reg.importe_gs, reg.importe, reg.gasto_total, reg.total_gs, reg.monto];
+  for (const c of candidatos) {
+    const num = parsearNumeroFlexible(c);
+    if (num > 0) return num;
+  }
+  return 0;
+}
+
 function calcularMetricasCombustible(reg) {
-  const km = Number(reg.distancia_km) || 0;
-  const litros = Number(reg.litros) || 0;
-  const importe = Number(reg.importe_gs) || 0;
+  const km = extraerKmRegistro(reg);
+  const litros = extraerLitrosRegistro(reg);
+  const importe = extraerImporteRegistro(reg);
   const info = obtenerInfoMovil(reg.movil);
-  const permitido = Number(reg.permitido) > 0 ? Number(reg.permitido) : (Number(info.permitido) || 0);
+  const permReg = parsearNumeroFlexible(reg.permitido);
+  const permitido = permReg > 0 ? permReg : (Number(info.permitido) || 0);
   const descripcion = (reg.descripcion && reg.descripcion !== `MÓVIL ${reg.movil}`) ? reg.descripcion : info.descripcion;
 
   const precioLitro = litros > 0 ? importe / litros : 0;
@@ -293,6 +351,7 @@ window.limpiarFiltrosCombustible = () => {
   ordenExcelComb = { col: "mes", dir: "ASC" };
   cerrarFiltroExcelComb();
   renderCombustible();
+  if (typeof limpiarTodosLosAutofiltrosGlobales === "function") limpiarTodosLosAutofiltrosGlobales();
 };
 
 window.actualizarPermitidoComb = async (id, nuevoPerm) => {
@@ -622,24 +681,29 @@ window.procesarArchivoCombustible = () => {
         mesFila = mesPorNombreArchivo;
       }
 
-      const km = idxKm >= 0 ? Number(r[idxKm]) || 0 : 0;
-      const litros = idxLitros >= 0 ? Number(r[idxLitros]) || 0 : 0;
-      const importe = idxImporte >= 0 ? Number(r[idxImporte]) || 0 : 0;
-      const permExcel = idxPerm >= 0 ? Number(r[idxPerm]) || 0 : 0;
+      const km = idxKm >= 0 ? parsearNumeroFlexible(r[idxKm]) : 0;
+      const litros = idxLitros >= 0 ? parsearNumeroFlexible(r[idxLitros]) : 0;
+      const importe = idxImporte >= 0 ? parsearNumeroFlexible(r[idxImporte]) : 0;
+      const permExcel = idxPerm >= 0 ? parsearNumeroFlexible(r[idxPerm]) : 0;
       const permitido = permExcel > 0 ? permExcel : infoCat.permitido;
 
       if (litros === 0 && importe === 0 && km === 0) continue;
 
-      nuevosRegistros.push({
+      const filaObj = {
         movil: movNum,
         descripcion,
         mes: mesFila,
         distancia_km: km,
-        litros,
         permitido,
         importe_gs: importe,
         cargado_por: usuarioActual
-      });
+      };
+
+      const muestra = registrosCombustible[0] || {};
+      if ("litros_consumidos" in muestra) filaObj.litros_consumidos = litros;
+      else filaObj.litros = litros;
+
+      nuevosRegistros.push(filaObj);
     }
 
     if (nuevosRegistros.length === 0) return alert("No se encontraron filas válidas de vehículos en el archivo.");
