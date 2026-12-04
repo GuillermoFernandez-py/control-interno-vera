@@ -172,7 +172,7 @@ function separarMesYAnio(mesRaw) {
 
 function clasificarTipoUnidad(descripcion, estado) {
   const descUp = String(descripcion || "").toUpperCase();
-  if (estado === "GRUA" || descUp.includes("GRÚA") || descUp.includes("GRUA")) return "GRUA";
+  if (descUp.includes("GRÚA") || descUp.includes("GRUA")) return "GRUA";
   if (descUp.includes("CAMIONETA") || descUp.includes("SAVEIRO") || descUp.includes("FORTUNER") || descUp.includes("K2700")) return "CAMIONETA";
   return "CAMION";
 }
