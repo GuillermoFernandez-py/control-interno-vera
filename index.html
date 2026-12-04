@@ -161,6 +161,8 @@
     body.dark-mode #excelFilterPopover,
     body.dark-mode #combExcelFilterPopover,
     body.dark-mode #descExcelFilterPopover,
+    body.dark-mode #invExcelFilterPopover,
+    body.dark-mode [id*="FilterPopover"],
     body.dark-mode #modalCarga > div,
     body.dark-mode #modalImportarPdfRem > div,
     body.dark-mode #modalImportarRem > div,
@@ -170,6 +172,18 @@
       background-color: #162033 !important;
       color: #f1f5f9 !important;
       border: 1px solid #334155 !important;
+    }
+    body.dark-mode [id*="FilterPopover"] .bg-white,
+    body.dark-mode #excelFilterPopover .bg-white,
+    body.dark-mode #combExcelFilterPopover .bg-white,
+    body.dark-mode #descExcelFilterPopover .bg-white {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode [id*="FilterPopover"] label:hover,
+    body.dark-mode [id*="FilterPopover"] button:hover {
+      background-color: #1e293b !important;
     }
     body.dark-mode .bg-emerald-50\/20 {
       background-color: rgba(16, 185, 129, 0.08) !important;
@@ -496,7 +510,7 @@
       </div>
 
       <!-- POPOVER AUTOFILTRO ESTILO EXCEL PARA REMISIONES -->
-      <div id="excelFilterPopover" class="hidden fixed z-50 w-64 bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
+      <div id="excelFilterPopover" class="hidden fixed z-50 w-64 max-h-[82vh] overflow-y-auto bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
         <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
           <span id="excelFilterTitle" class="font-bold text-[#04218a] uppercase">Columna</span>
           <button type="button" onclick="cerrarFiltroExcelRem()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
@@ -513,7 +527,7 @@
 
         <div class="border-t border-slate-200 pt-2 space-y-1.5">
           <input type="text" id="excelFilterSearch" oninput="filtrarCheckboxesExcelRem()" placeholder="Buscar en esta columna..." class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0275d8]">
-          <div class="max-h-40 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
+          <div class="max-h-36 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
             <label class="flex items-center gap-1.5 font-bold text-[#04218a] border-b border-slate-100 pb-1 cursor-pointer">
               <input type="checkbox" id="excelFilterSelectAll" onchange="toggleSelectAllExcelRem(this.checked)" checked>
               <span>(Seleccionar todo)</span>
@@ -531,233 +545,287 @@
         </div>
       </div>
 
-      <!-- MÓDULO 3: CONSUMO DE COMBUSTIBLE (PANEL EJECUTIVO + RANKING + TABLAS) -->
+      <!-- MÓDULO 3: CONSUMO DE COMBUSTIBLE (CON PESTAÑA INDEPENDIENTE DE KPIs) -->
       <div id="modulo-combustible" class="hidden max-w-[96rem] mx-auto space-y-4">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
           <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a]">Control de Flota y Rendimiento de Combustible</h2>
           <div class="no-print flex flex-wrap gap-1.5 glass-panel p-1 rounded-lg border border-slate-300">
             <button type="button" onclick="cambiarTabCombustible('detalle')" id="tab-comb-detalle" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm">Registro Mensual (<span id="kpiCombReg">0</span>)</button>
+            <button type="button" onclick="cambiarTabCombustible('kpis')" id="tab-comb-kpis" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">📊 Tablero KPIs y Rankings</button>
             <button type="button" onclick="cambiarTabCombustible('resumen')" id="tab-comb-resumen" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">Resumen Acumulado por Móvil</button>
             <button type="button" onclick="cambiarTabCombustible('parametros')" id="tab-comb-parametros" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">⚙️ Parámetros de Flota (L/100)</button>
           </div>
         </div>
 
-        <!-- PANEL VISUAL DE KPIs DE GESTIÓN DE FLOTA -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-          <!-- Tarjeta 1: Distribución por Tipo de Unidad -->
-          <div class="lg:col-span-4 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
-              <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🚛 Consumo por Tipo de Unidad</span>
-              <span class="text-[10px] font-semibold text-slate-500">% Litros</span>
+        <!-- PESTAÑA 1: REGISTRO MENSUAL (TABLA LIMPIA ARRIBA) -->
+        <div id="view-comb-detalle" class="space-y-3">
+          <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs font-bold text-[#04218a]">Año:</label>
+              <select id="filtroAnioComb" onchange="sincronizarFiltroAnioComb('tabla')" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+                <option value="TODOS" selected>Todos los años</option>
+              </select>
+              <button type="button" onclick="limpiarFiltrosCombustible()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Limpiar filtros Excel</button>
             </div>
-            <div id="combDonutChart" class="flex items-center gap-4 my-auto"></div>
-          </div>
-
-          <!-- Tarjeta 2: Velocímetro de Eficiencia de Flota -->
-          <div class="lg:col-span-4 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
-              <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🧭 Eficiencia de Flota</span>
-              <span class="text-[10px] font-semibold text-slate-500">Cumplimiento L/100</span>
-            </div>
-            <div class="flex items-center justify-between gap-3 my-auto">
-              <div id="combGaugeChart" class="flex flex-col items-center justify-center shrink-0"></div>
-              <div class="space-y-1.5 text-xs flex-1 border-l border-slate-200 pl-3">
-                <div class="flex justify-between">
-                  <span class="text-slate-600 font-medium">Móviles Activos:</span>
-                  <span id="kpiCombFlotaTotal" class="font-extrabold text-slate-900">0</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-emerald-700 font-semibold">En Rango:</span>
-                  <span id="kpiCombFlotaOk" class="font-extrabold text-emerald-700">0</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-red-600 font-semibold">Excedidos:</span>
-                  <span id="kpiCombFlotaExc" class="font-extrabold text-red-600">0</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-amber-600 font-semibold">Grúas / Horóm.:</span>
-                  <span id="kpiCombFlotaGrua" class="font-extrabold text-amber-600">0</span>
-                </div>
-              </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="vaciarDatosCombustible()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">🗑️ Vaciar Datos</button>
+              <button type="button" onclick="abrirModalCombustible()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow">📤 Importar Excel Surtidor / Historial</button>
+              <button type="button" onclick="exportarCombustibleExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Exportar a Excel</button>
+              <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Imprimir Reporte</button>
             </div>
           </div>
 
-          <!-- Tarjeta 3: Métricas Económicas y Operativas -->
-          <div class="lg:col-span-4 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
-              <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">⛽ Balance Operativo y Financiero</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 my-auto">
-              <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                <p class="text-[10px] font-bold text-slate-500 uppercase">Distancia Filtrada</p>
-                <p id="kpiCombKm" class="text-base sm:text-lg font-extrabold text-[#04218a] mt-0.5">0 km</p>
-              </div>
-              <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                <p class="text-[10px] font-bold text-slate-500 uppercase">Combustible Cargado</p>
-                <p id="kpiCombLitros" class="text-base sm:text-lg font-extrabold text-indigo-900 mt-0.5">0 L</p>
-              </div>
-              <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                <p class="text-[10px] font-bold text-slate-500 uppercase">Balance Litros Desvío</p>
-                <p id="kpiCombLitrosDesvio" class="text-base sm:text-lg font-extrabold text-amber-700 mt-0.5">0 L</p>
-              </div>
-              <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                <p class="text-[10px] font-bold text-slate-500 uppercase">Gasto Total (Gs.)</p>
-                <p id="kpiCombGasto" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Gs. 0</p>
-              </div>
-            </div>
-            <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-600 uppercase">Impacto Neto Desvío:</span>
-              <span id="kpiCombImpacto" class="text-lg sm:text-xl font-extrabold text-red-600">Gs. 0</span>
+          <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
+            <div class="overflow-x-auto max-h-[70vh]">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-[#04218a] text-white font-bold select-none">
+                    <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <span>Móvil N°</span>
+                        <button type="button" id="btnCombFilter-movil" onclick="abrirFiltroExcelComb(event, 'movil', 'Móvil N°')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2.5 border-r border-blue-400/30">
+                      <div class="flex items-center justify-between gap-1">
+                        <span>Vehículo / Chapa</span>
+                        <button type="button" id="btnCombFilter-descripcion" onclick="abrirFiltroExcelComb(event, 'descripcion', 'Vehículo / Chapa')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <span>Año</span>
+                        <button type="button" id="btnCombFilter-anio" onclick="abrirFiltroExcelComb(event, 'anio', 'Año')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <span>Mes</span>
+                        <button type="button" id="btnCombFilter-mes" onclick="abrirFiltroExcelComb(event, 'mes', 'Mes')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Distancia (km)</span>
+                        <button type="button" id="btnCombFilter-distancia_km" onclick="abrirFiltroExcelComb(event, 'distancia_km', 'Distancia (km)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Litros (L)</span>
+                        <button type="button" id="btnCombFilter-litros" onclick="abrirFiltroExcelComb(event, 'litros', 'Litros (L)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Rend. Real</span>
+                        <button type="button" id="btnCombFilter-rend_real" onclick="abrirFiltroExcelComb(event, 'rend_real', 'Rend. Real (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Permitido</span>
+                        <button type="button" id="btnCombFilter-permitido" onclick="abrirFiltroExcelComb(event, 'permitido', 'Permitido (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Desvío</span>
+                        <button type="button" id="btnCombFilter-desvio" onclick="abrirFiltroExcelComb(event, 'desvio', 'Desvío (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Litros Exc./Aho.</span>
+                        <button type="button" id="btnCombFilter-litros_desvio" onclick="abrirFiltroExcelComb(event, 'litros_desvio', 'Litros Exc./Aho.')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <span>Estado</span>
+                        <button type="button" id="btnCombFilter-estado" onclick="abrirFiltroExcelComb(event, 'estado', 'Estado')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Precio</span>
+                        <button type="button" id="btnCombFilter-precio" onclick="abrirFiltroExcelComb(event, 'precio', 'Precio (Gs./L)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Importe Total</span>
+                        <button type="button" id="btnCombFilter-importe_gs" onclick="abrirFiltroExcelComb(event, 'importe_gs', 'Importe Total (Gs.)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Impacto Desvío</span>
+                        <button type="button" id="btnCombFilter-impacto_gs" onclick="abrirFiltroExcelComb(event, 'impacto_gs', 'Impacto Desvío (Gs.)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="no-print py-2.5 px-1.5 text-center">Borrar</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaCombustibleDetalle" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
             </div>
           </div>
         </div>
 
-        <!-- SEGUNDA FILA DASHBOARD: EVOLUCIÓN MENSUAL + RANKING MEJOR / PEOR MÓVIL -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-          <div class="lg:col-span-5 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
-              <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">📈 Evolución Mensual (Litros y L/100)</span>
-              <div class="flex items-center gap-3 text-[10px] font-bold">
-                <span class="inline-flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span>Litros</span>
-                <span class="inline-flex items-center gap-1 text-[#0275d8]"><span class="w-2.5 h-2.5 rounded-full bg-[#0275d8]"></span>L/100 km</span>
+        <!-- PESTAÑA 2: TABLERO DE KPIS Y RANKINGS CON FILTROS DEDICADOS -->
+        <div id="view-comb-kpis" class="hidden space-y-4">
+          <!-- Barra de Filtros a Mano para KPIs -->
+          <div class="no-print glass-panel p-3.5 rounded-xl border border-slate-300 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-1.5">
+                <label class="text-xs font-bold text-[#04218a]">📅 Año:</label>
+                <select id="filtroKpiCombAnio" onchange="sincronizarFiltroAnioComb('kpi')" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+                  <option value="TODOS">Todos los años</option>
+                </select>
               </div>
+              <div class="flex items-center gap-1.5">
+                <label class="text-xs font-bold text-[#04218a]">🗓️ Mes:</label>
+                <select id="filtroKpiCombMes" onchange="renderKpisCombustible()" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+                  <option value="TODOS">Todos los meses</option>
+                  <option value="Enero">Enero</option>
+                  <option value="Febrero">Febrero</option>
+                  <option value="Marzo">Marzo</option>
+                  <option value="Abril">Abril</option>
+                  <option value="Mayo">Mayo</option>
+                  <option value="Junio">Junio</option>
+                  <option value="Julio">Julio</option>
+                  <option value="Agosto">Agosto</option>
+                  <option value="Septiembre">Septiembre</option>
+                  <option value="Octubre">Octubre</option>
+                  <option value="Noviembre">Noviembre</option>
+                  <option value="Diciembre">Diciembre</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label class="text-xs font-bold text-[#04218a]">🚛 Tipo Unidad:</label>
+                <select id="filtroKpiCombTipo" onchange="renderKpisCombustible()" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+                  <option value="TODOS">Toda la flota</option>
+                  <option value="CAMION">Camiones</option>
+                  <option value="CAMIONETA">Camionetas / Utilitarios</option>
+                  <option value="GRUA">Grúas / Horómetro</option>
+                </select>
+              </div>
+              <button type="button" onclick="resetearFiltrosKpiComb()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Ver todo</button>
             </div>
-            <div id="combMonthlyComboChart" class="w-full overflow-x-auto my-auto"></div>
+            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">🖨️ Imprimir Tablero KPIs</button>
           </div>
 
-          <div class="lg:col-span-7 glass-panel rounded-xl p-4 border border-slate-300">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2.5">
-              <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🏆 Ranking de Rendimiento de Combustible (Top 5)</span>
-              <span class="text-[10px] font-semibold text-slate-500">Comparado contra permitido L/100</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div class="border border-emerald-200 rounded-lg p-2.5 bg-emerald-50/20">
-                <p class="text-[11px] font-extrabold text-emerald-800 uppercase mb-2">🟢 Mejor Rendimiento (Mayor Ahorro)</p>
-                <div id="rankingCombMejor" class="space-y-1.5"></div>
+          <!-- Fila 1: 3 Tarjetas Principales -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div class="lg:col-span-4 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+                <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🚛 Consumo por Tipo de Unidad</span>
+                <span class="text-[10px] font-semibold text-slate-500">% Litros</span>
               </div>
-              <div class="border border-red-200 rounded-lg p-2.5 bg-red-50/20">
-                <p class="text-[11px] font-extrabold text-red-800 uppercase mb-2">🔴 Mayor Desvío (Excedidos)</p>
-                <div id="rankingCombPeor" class="space-y-1.5"></div>
+              <div id="combDonutChart" class="flex items-center gap-4 my-auto"></div>
+            </div>
+
+            <div class="lg:col-span-4 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+                <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🧭 Eficiencia de Flota</span>
+                <span class="text-[10px] font-semibold text-slate-500">Cumplimiento L/100</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 my-auto">
+                <div id="combGaugeChart" class="flex flex-col items-center justify-center shrink-0"></div>
+                <div class="space-y-1.5 text-xs flex-1 border-l border-slate-200 pl-3">
+                  <div class="flex justify-between">
+                    <span class="text-slate-600 font-medium">Móviles Activos:</span>
+                    <span id="kpiCombFlotaTotal" class="font-extrabold text-slate-900">0</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-emerald-700 font-semibold">En Rango:</span>
+                    <span id="kpiCombFlotaOk" class="font-extrabold text-emerald-700">0</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-red-600 font-semibold">Excedidos:</span>
+                    <span id="kpiCombFlotaExc" class="font-extrabold text-red-600">0</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-amber-600 font-semibold">Grúas / Horóm.:</span>
+                    <span id="kpiCombFlotaGrua" class="font-extrabold text-amber-600">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+                <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">⛽ Balance Operativo y Financiero</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 my-auto">
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                  <p class="text-[10px] font-bold text-slate-500 uppercase">Distancia Total</p>
+                  <p id="kpiCombKm" class="text-sm sm:text-base font-extrabold text-[#04218a] mt-0.5">0 km</p>
+                </div>
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                  <p class="text-[10px] font-bold text-slate-500 uppercase">Combustible Cargado</p>
+                  <p id="kpiCombLitros" class="text-sm sm:text-base font-extrabold text-indigo-900 mt-0.5">0 L</p>
+                </div>
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                  <p class="text-[10px] font-bold text-slate-500 uppercase">Costo Promedio / Km</p>
+                  <p id="kpiCombCostoKm" class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5">Gs. 0/km</p>
+                </div>
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                  <p class="text-[10px] font-bold text-slate-500 uppercase">Precio Prom. / Litro</p>
+                  <p id="kpiCombPrecioProm" class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5">Gs. 0/L</p>
+                </div>
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                  <p class="text-[10px] font-bold text-slate-500 uppercase">Balance Litros Desvío</p>
+                  <p id="kpiCombLitrosDesvio" class="text-sm sm:text-base font-extrabold text-amber-700 mt-0.5">0 L</p>
+                </div>
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                  <p class="text-[10px] font-bold text-slate-500 uppercase">Gasto Total (Gs.)</p>
+                  <p id="kpiCombGasto" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">Gs. 0</p>
+                </div>
+              </div>
+              <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-600 uppercase">Impacto Neto Desvío:</span>
+                <span id="kpiCombImpacto" class="text-lg font-extrabold text-red-600">Gs. 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fila 2: Evolución Mensual + Top 5 Mejor / Peor Móvil -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div class="lg:col-span-5 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+                <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">📈 Evolución Mensual (Litros y L/100)</span>
+                <div class="flex items-center gap-3 text-[10px] font-bold">
+                  <span class="inline-flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span>Litros</span>
+                  <span class="inline-flex items-center gap-1 text-[#0275d8]"><span class="w-2.5 h-2.5 rounded-full bg-[#0275d8]"></span>L/100 km</span>
+                </div>
+              </div>
+              <div id="combMonthlyComboChart" class="w-full overflow-x-auto my-auto"></div>
+            </div>
+
+            <div class="lg:col-span-7 glass-panel rounded-xl p-4 border border-slate-300">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2.5">
+                <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🏆 Ranking de Rendimiento de Combustible (Top 5)</span>
+                <span class="text-[10px] font-semibold text-slate-500">Comparado contra permitido L/100</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="border border-emerald-200 rounded-lg p-2.5 bg-emerald-50/20">
+                  <p class="text-[11px] font-extrabold text-emerald-800 uppercase mb-2">🟢 Mejor Rendimiento (Mayor Ahorro)</p>
+                  <div id="rankingCombMejor" class="space-y-1.5"></div>
+                </div>
+                <div class="border border-red-200 rounded-lg p-2.5 bg-red-50/20">
+                  <p class="text-[11px] font-extrabold text-red-800 uppercase mb-2">🔴 Mayor Desvío (Excedidos)</p>
+                  <div id="rankingCombPeor" class="space-y-1.5"></div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="text-xs font-bold text-[#04218a]">Año:</label>
-            <select id="filtroAnioComb" onchange="renderCombustible()" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
-              <option value="TODOS" selected>Todos los años</option>
-            </select>
-            <button type="button" onclick="limpiarFiltrosCombustible()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Limpiar filtros Excel</button>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="vaciarDatosCombustible()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">🗑️ Vaciar Datos</button>
-            <button type="button" onclick="abrirModalCombustible()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow">📤 Importar Excel Surtidor / Historial</button>
-            <button type="button" onclick="exportarCombustibleExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Exportar a Excel</button>
-            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Imprimir Reporte</button>
-          </div>
-        </div>
-
-        <div id="view-comb-detalle" class="glass-panel rounded-md overflow-hidden border border-slate-300">
-          <div class="overflow-x-auto max-h-[65vh]">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="sticky top-0 z-10">
-                <tr class="bg-[#04218a] text-white font-bold select-none">
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-center gap-1">
-                      <span>Móvil N°</span>
-                      <button type="button" id="btnCombFilter-movil" onclick="abrirFiltroExcelComb(event, 'movil', 'Móvil N°')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">
-                    <div class="flex items-center justify-between gap-1">
-                      <span>Vehículo / Chapa</span>
-                      <button type="button" id="btnCombFilter-descripcion" onclick="abrirFiltroExcelComb(event, 'descripcion', 'Vehículo / Chapa')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-center gap-1">
-                      <span>Año</span>
-                      <button type="button" id="btnCombFilter-anio" onclick="abrirFiltroExcelComb(event, 'anio', 'Año')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-center gap-1">
-                      <span>Mes</span>
-                      <button type="button" id="btnCombFilter-mes" onclick="abrirFiltroExcelComb(event, 'mes', 'Mes')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-end gap-1">
-                      <span>Distancia (km)</span>
-                      <button type="button" id="btnCombFilter-distancia_km" onclick="abrirFiltroExcelComb(event, 'distancia_km', 'Distancia (km)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-end gap-1">
-                      <span>Litros (L)</span>
-                      <button type="button" id="btnCombFilter-litros" onclick="abrirFiltroExcelComb(event, 'litros', 'Litros (L)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-end gap-1">
-                      <span>Rend. Real</span>
-                      <button type="button" id="btnCombFilter-rend_real" onclick="abrirFiltroExcelComb(event, 'rend_real', 'Rend. Real (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-end gap-1">
-                      <span>Permitido</span>
-                      <button type="button" id="btnCombFilter-permitido" onclick="abrirFiltroExcelComb(event, 'permitido', 'Permitido (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-end gap-1">
-                      <span>Desvío</span>
-                      <button type="button" id="btnCombFilter-desvio" onclick="abrirFiltroExcelComb(event, 'desvio', 'Desvío (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-end gap-1">
-                      <span>Litros Exc./Aho.</span>
-                      <button type="button" id="btnCombFilter-litros_desvio" onclick="abrirFiltroExcelComb(event, 'litros_desvio', 'Litros Exc./Aho.')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-center gap-1">
-                      <span>Estado</span>
-                      <button type="button" id="btnCombFilter-estado" onclick="abrirFiltroExcelComb(event, 'estado', 'Estado')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-end gap-1">
-                      <span>Precio</span>
-                      <button type="button" id="btnCombFilter-precio" onclick="abrirFiltroExcelComb(event, 'precio', 'Precio (Gs./L)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-end gap-1">
-                      <span>Importe Total</span>
-                      <button type="button" id="btnCombFilter-importe_gs" onclick="abrirFiltroExcelComb(event, 'importe_gs', 'Importe Total (Gs.)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
-                    <div class="inline-flex items-center justify-end gap-1">
-                      <span>Impacto Desvío</span>
-                      <button type="button" id="btnCombFilter-impacto_gs" onclick="abrirFiltroExcelComb(event, 'impacto_gs', 'Impacto Desvío (Gs.)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
-                    </div>
-                  </th>
-                  <th class="no-print py-2.5 px-1.5 text-center">Borrar</th>
-                </tr>
-              </thead>
-              <tbody id="tablaCombustibleDetalle" class="divide-y divide-slate-200 bg-white"></tbody>
-            </table>
-          </div>
-        </div>
-
+        <!-- PESTAÑA 3: RESUMEN ACUMULADO POR MÓVIL -->
         <div id="view-comb-resumen" class="hidden glass-panel rounded-md overflow-hidden border border-slate-300">
-          <div class="overflow-x-auto max-h-[60vh]">
+          <div class="overflow-x-auto max-h-[65vh]">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="sticky top-0 z-10">
                 <tr class="bg-[#0275d8] text-white font-bold">
@@ -781,6 +849,7 @@
           </div>
         </div>
 
+        <!-- PESTAÑA 4: PARÁMETROS DE FLOTA -->
         <div id="view-comb-parametros" class="hidden space-y-3">
           <div class="glass-panel p-4 rounded-lg border border-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
@@ -813,7 +882,7 @@
       </div>
 
       <!-- POPOVER AUTOFILTRO ESTILO EXCEL PARA COMBUSTIBLE -->
-      <div id="combExcelFilterPopover" class="hidden fixed z-50 w-64 bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
+      <div id="combExcelFilterPopover" class="hidden fixed z-50 w-64 max-h-[82vh] overflow-y-auto bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
         <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
           <span id="combExcelFilterTitle" class="font-bold text-[#04218a] uppercase">Columna</span>
           <button type="button" onclick="cerrarFiltroExcelComb()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
@@ -830,7 +899,7 @@
 
         <div class="border-t border-slate-200 pt-2 space-y-1.5">
           <input type="text" id="combExcelFilterSearch" oninput="filtrarCheckboxesExcelComb()" placeholder="Buscar en esta columna..." class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0275d8]">
-          <div class="max-h-40 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
+          <div class="max-h-36 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
             <label class="flex items-center gap-1.5 font-bold text-[#04218a] border-b border-slate-100 pb-1 cursor-pointer">
               <input type="checkbox" id="combExcelFilterSelectAll" onchange="toggleSelectAllExcelComb(this.checked)" checked>
               <span>(Seleccionar todo)</span>
@@ -1024,7 +1093,7 @@
       </div>
 
       <!-- POPOVER AUTOFILTRO ESTILO EXCEL PARA DESCUENTOS -->
-      <div id="descExcelFilterPopover" class="hidden fixed z-50 w-64 bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
+      <div id="descExcelFilterPopover" class="hidden fixed z-50 w-64 max-h-[82vh] overflow-y-auto bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
         <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
           <span id="descExcelFilterTitle" class="font-bold text-[#04218a] uppercase">Columna</span>
           <button type="button" onclick="cerrarFiltroExcelDesc()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
@@ -1041,7 +1110,7 @@
 
         <div class="border-t border-slate-200 pt-2 space-y-1.5">
           <input type="text" id="descExcelFilterSearch" oninput="filtrarCheckboxesExcelDesc()" placeholder="Buscar en esta columna..." class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0275d8]">
-          <div class="max-h-40 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
+          <div class="max-h-36 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
             <label class="flex items-center gap-1.5 font-bold text-[#04218a] border-b border-slate-100 pb-1 cursor-pointer">
               <input type="checkbox" id="descExcelFilterSelectAll" onchange="toggleSelectAllExcelDesc(this.checked)" checked>
               <span>(Seleccionar todo)</span>
@@ -1246,7 +1315,7 @@
     </div>
   </div>
 
-  <!-- MODAL IMPORTAR EXCEL COMBUSTIBLE (DETECCIÓN AUTOMÁTICA DE AÑO Y MES) -->
+  <!-- MODAL IMPORTAR EXCEL COMBUSTIBLE -->
   <div id="modalImportarComb" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-bold text-[#04218a]">Importar Reporte de Combustible</h3>
@@ -1311,7 +1380,7 @@
     </div>
   </div>
 
-  <!-- CONTROLADOR DE MODO OSCURO / CLARO -->
+  <!-- CONTROLADOR DE MODO OSCURO Y POSICIONAMIENTO RESPONSIVO DE POPOVERS EXCEL -->
   <script>
     function aplicarTemaVisual(esOscuro) {
       document.body.classList.toggle("dark-mode", esOscuro);
@@ -1330,6 +1399,55 @@
     if (localStorage.getItem("mv_tema_oscuro") === "1") {
       aplicarTemaVisual(true);
     }
+
+    // Posiciona cualquier cuadro de filtro Excel para que NUNCA se salga de la pantalla
+    window.ajustarPosicionPopoverExcel = (pop, triggerBtn) => {
+      if (!pop || !triggerBtn || pop.classList.contains("hidden")) return;
+      pop.style.maxHeight = `${Math.max(240, window.innerHeight - 24)}px`;
+      pop.style.overflowY = "auto";
+
+      const rect = triggerBtn.getBoundingClientRect();
+      const popRect = pop.getBoundingClientRect();
+      const popW = popRect.width || 256;
+      const popH = popRect.height || 340;
+      const margen = 10;
+
+      // Posición horizontal segura
+      let leftPos = rect.left - popW + 28;
+      if (leftPos < margen) leftPos = rect.left;
+      if (leftPos + popW > window.innerWidth - margen) {
+        leftPos = window.innerWidth - popW - margen;
+      }
+      leftPos = Math.max(margen, leftPos);
+
+      // Posición vertical inteligente: si no cabe abajo, se abre arriba del encabezado
+      let topPos = rect.bottom + 4;
+      if (topPos + popH > window.innerHeight - margen) {
+        const topArriba = rect.top - popH - 4;
+        if (topArriba >= margen) {
+          topPos = topArriba;
+        } else {
+          topPos = Math.max(margen, window.innerHeight - popH - margen);
+        }
+      }
+
+      pop.style.left = `${Math.round(leftPos)}px`;
+      pop.style.top = `${Math.round(topPos)}px`;
+    };
+
+    // Observador global para corregir automáticamente popovers de Remisiones, Descuentos e Inventario
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[id^='btnFilter-'], [id^='btnDescFilter-'], [id^='btnCombFilter-'], [id^='btnInvFilter-']");
+      if (!btn) return;
+      requestAnimationFrame(() => {
+        ["excelFilterPopover", "descExcelFilterPopover", "combExcelFilterPopover", "invExcelFilterPopover"].forEach(id => {
+          const pop = document.getElementById(id);
+          if (pop && !pop.classList.contains("hidden")) {
+            window.ajustarPosicionPopoverExcel(pop, btn);
+          }
+        });
+      });
+    }, true);
   </script>
 
   <!-- SCRIPTS MODULARES DE LA APLICACIÓN -->
