@@ -10,7 +10,8 @@ let flotaCatalogo = [
   { movil: "24", descripcion: "CAMIONETA - BNF 905 - MAZDA BT-50 BLANCO", permitido: 13 },
   { movil: "25", descripcion: "CAMIONETA - BOC 356 - MAZDA BT-50 BLANCO", permitido: 13 },
   { movil: "33", descripcion: "CAMIONETA / UTILITARIO", permitido: 10 },
-  { movil: "43", descripcion: "CAMIÓN - AADT 730 - SCANIA 114L - TRACTO CAMIÓN", permitido: 35 },
+  { movil: "41", descripcion: "CAMIÓN - MÓVIL 41", permitido: 41 },
+  { movil: "43", descripcion: "CAMIÓN - AADT 730 - SCANIA 114L - TRACTO CAMIÓN", permitido: 41 },
   { movil: "44", descripcion: "CAMIÓN - AAEV 100 - VOLVO FH 460", permitido: 35 },
   { movil: "46", descripcion: "CAMIÓN - AAEU 838 - SCANIA 124G", permitido: 35 },
   { movil: "49", descripcion: "CAMIÓN - AABV 663 - VOLVO FH 12460", permitido: 35 },
@@ -30,24 +31,27 @@ let flotaCatalogo = [
   { movil: "66", descripcion: "CAMIÓN - AANF 682 - SCANIA", permitido: 35 },
   { movil: "67", descripcion: "CAMIÓN - AAOY 236 - SCANIA G420", permitido: 35 },
   { movil: "69", descripcion: "CAMIONETA - AAPY 319 - MAXUS T60", permitido: 13 },
-  { movil: "70", descripcion: "CAMIÓN - AAPY 336 - JAC HFC1040K", permitido: 14 },
-  { movil: "71", descripcion: "CAMIÓN - AAPY 339 - JAC HFC1040K", permitido: 14 },
-  { movil: "72", descripcion: "GRÚA / MAQUINARIA - MÓVIL 72", permitido: 0 },
-  { movil: "73", descripcion: "CAMIÓN - AAQI 445 - JAC HFC 1134KR1", permitido: 25 },
-  { movil: "74", descripcion: "CAMIONETA - AAQM 282 - MAXUS T60", permitido: 13 },
-  { movil: "75", descripcion: "CAMIONETA - AAQM 279 - MAXUS T60", permitido: 13 },
-  { movil: "76", descripcion: "CAMIONETA - AAQM 276 - MAXUS T60", permitido: 13 },
-  { movil: "77", descripcion: "CAMIÓN - AARI 991 - SCANIA R420", permitido: 35 },
-  { movil: "78", descripcion: "CAMIÓN - AASA 892 - VOLKSWAGEN", permitido: 25 },
+  { movil: "70", descripcion: "CAMIÓN - AAPY 336 - JAC HFC1040K", permitido: 10 },
+  { movil: "71", descripcion: "CAMIÓN - AAPY 339 - JAC HFC1040K", permitido: 18 },
+  { movil: "72", descripcion: "GRÚA / MAQUINARIA - MÓVIL 72", permitido: 10 },
+  { movil: "73", descripcion: "CAMIÓN - AAQI 445 - JAC HFC 1134KR1", permitido: 10 },
+  { movil: "74", descripcion: "CAMIONETA - AAQM 282 - MAXUS T60", permitido: 10 },
+  { movil: "75", descripcion: "CAMIONETA - AAQM 279 - MAXUS T60", permitido: 10 },
+  { movil: "76", descripcion: "CAMIONETA - AAQM 276 - MAXUS T60", permitido: 10 },
+  { movil: "77", descripcion: "CAMIÓN - AARI 991 - SCANIA R420", permitido: 10 },
+  { movil: "78", descripcion: "CAMIÓN - AASA 892 - VOLKSWAGEN", permitido: 10 },
   { movil: "79", descripcion: "CAMIONETA - AASK 074 - TOYOTA FORTUNER", permitido: 13 },
   { movil: "80", descripcion: "CAMIONETA - AAUG 383 - VOLKSWAGEN SAVEIRO", permitido: 10 },
   { movil: "81", descripcion: "CAMIÓN - AAUJ 285 - SINOTRUK", permitido: 35 },
   { movil: "82", descripcion: "CAMIONETA - AAUZ 360 - MAXUS T60", permitido: 13 },
-  { movil: "83", descripcion: "CAMIONETA - AAUZ 363 - MAXUS T60", permitido: 13 },
-  { movil: "84", descripcion: "CAMIONETA - AAUZ 361 - MAXUS T60", permitido: 13 },
-  { movil: "85", descripcion: "CAMIÓN - AAVI 168 - VOLKSWAGEN", permitido: 25 },
-  { movil: "86", descripcion: "CAMIÓN - AAVI 167 - VOLKSWAGEN", permitido: 25 },
-  { movil: "87", descripcion: "CAMIONETA - AAWI 836 - CHEVROLET S10", permitido: 13 }
+  { movil: "83", descripcion: "CAMIONETA - AAUZ 363 - MAXUS T60", permitido: 18 },
+  { movil: "84", descripcion: "CAMIONETA - AAUZ 361 - MAXUS T60", permitido: 21 },
+  { movil: "85", descripcion: "CAMIÓN - AAVI 168 - VOLKSWAGEN", permitido: 41 },
+  { movil: "86", descripcion: "CAMIÓN - AAVI 167 - VOLKSWAGEN", permitido: 41 },
+  { movil: "87", descripcion: "CAMIONETA - AAWI 836 - CHEVROLET S10", permitido: 41 },
+  { movil: "88", descripcion: "CAMIÓN - MÓVIL 88", permitido: 41 },
+  { movil: "89", descripcion: "CAMIÓN - MÓVIL 89", permitido: 41 },
+  { movil: "90", descripcion: "CAMIÓN - MÓVIL 90", permitido: 41 }
 ];
 
 let filtrosExcelComb = {};
@@ -55,7 +59,7 @@ let ordenExcelComb = { col: "mes", dir: "ASC" };
 let colExcelCombActiva = null;
 
 function cargarCatalogoLocal() {
-  const guardado = localStorage.getItem("mv_flota_catalogo_v1");
+  const guardado = localStorage.getItem("mv_flota_catalogo_v2");
   if (guardado) {
     try { flotaCatalogo = JSON.parse(guardado); } catch (e) {}
   }
@@ -63,7 +67,7 @@ function cargarCatalogoLocal() {
 cargarCatalogoLocal();
 
 function guardarCatalogoLocal() {
-  localStorage.setItem("mv_flota_catalogo_v1", JSON.stringify(flotaCatalogo));
+  localStorage.setItem("mv_flota_catalogo_v2", JSON.stringify(flotaCatalogo));
 }
 
 function obtenerInfoMovil(movilRaw) {
@@ -89,62 +93,54 @@ function parsearNumeroFlexible(val) {
   return isNaN(n) ? 0 : n;
 }
 
+function separarMesYAnio(mesRaw) {
+  const txt = String(mesRaw || "").trim();
+  const matchAnio = txt.match(/(20\d{2})/);
+  const anio = matchAnio ? matchAnio[1] : "2026";
+  let mesLimpio = txt.replace(/20\d{2}/g, "").replace(/[-_/]/g, " ").trim();
+  const encontrado = MESES_ORDEN.find(m => m.toLowerCase() === mesLimpio.toLowerCase());
+  return {
+    mes: encontrado || mesLimpio || "Enero",
+    anio
+  };
+}
+
 function extraerLitrosRegistro(reg) {
   if (!reg || typeof reg !== "object") return 0;
-  const ignorar = new Set([
-    "id", "created_at", "updated_at", "movil", "descripcion", "mes", "anio", "año",
-    "distancia_km", "km", "recorrido_km", "kilometros",
-    "permitido", "limite", "importe_gs", "importe", "gasto_total", "total_gs", "monto",
-    "cargado_por", "usuario", "estado", "observacion"
-  ]);
-
-  // 1. Buscar primero nombres habituales
-  const habituales = ["litros", "litros_consumidos", "combustible_litros", "cantidad_litros", "litros_cargados", "consumo_litros", "cantidad", "consumo", "combustible", "volumen"];
+  const habituales = [
+    "litros", "litros_consumidos", "combustible_litros", "cantidad_litros",
+    "litros_cargados", "consumo_litros", "combustible_cargado", "cantidad", "consumo", "combustible"
+  ];
   for (const k of habituales) {
     if (k in reg) {
       const n = parsearNumeroFlexible(reg[k]);
       if (n > 0) return n;
     }
   }
-
-  // 2. Buscar cualquier columna numérica restante de la fila (la única columna numérica que falta en la tabla)
+  const ignorar = new Set([
+    "id", "created_at", "updated_at", "movil", "descripcion", "mes", "anio", "año",
+    "distancia_km", "km", "recorrido_km", "kilometros",
+    "permitido", "limite", "importe_gs", "importe", "gasto_total", "total_gs", "monto",
+    "cargado_por", "usuario", "estado", "observacion"
+  ]);
   for (const [k, v] of Object.entries(reg)) {
     if (ignorar.has(k.toLowerCase())) continue;
-    if (typeof v === "number" && v > 0) return v;
-    if (typeof v === "string" && /^[\d.,]+$/.test(v.trim())) {
-      const n = parsearNumeroFlexible(v);
-      if (n > 0) return n;
-    }
-  }
-  return 0;
-}
-
-function extraerKmRegistro(reg) {
-  const candidatos = [reg.distancia_km, reg.km, reg.recorrido_km, reg.kilometros];
-  for (const c of candidatos) {
-    const num = parsearNumeroFlexible(c);
-    if (num > 0) return num;
-  }
-  return 0;
-}
-
-function extraerImporteRegistro(reg) {
-  const candidatos = [reg.importe_gs, reg.importe, reg.gasto_total, reg.total_gs, reg.monto];
-  for (const c of candidatos) {
-    const num = parsearNumeroFlexible(c);
-    if (num > 0) return num;
+    const n = parsearNumeroFlexible(v);
+    if (n > 0) return n;
   }
   return 0;
 }
 
 function calcularMetricasCombustible(reg) {
-  const km = extraerKmRegistro(reg);
+  const km = parsearNumeroFlexible(reg.distancia_km ?? reg.km ?? 0);
   const litros = extraerLitrosRegistro(reg);
-  const importe = extraerImporteRegistro(reg);
+  const importe = parsearNumeroFlexible(reg.importe_gs ?? reg.importe ?? 0);
   const info = obtenerInfoMovil(reg.movil);
   const permReg = parsearNumeroFlexible(reg.permitido);
   const permitido = permReg > 0 ? permReg : (Number(info.permitido) || 0);
   const descripcion = (reg.descripcion && reg.descripcion !== `MÓVIL ${reg.movil}`) ? reg.descripcion : info.descripcion;
+
+  const { mes, anio } = separarMesYAnio(reg.mes);
 
   const precioLitro = litros > 0 ? importe / litros : 0;
   const rendReal = (km > 0 && litros > 0) ? (litros / km) * 100 : 0;
@@ -167,6 +163,8 @@ function calcularMetricasCombustible(reg) {
   return {
     ...reg,
     descripcion,
+    mes,
+    anio,
     km,
     litros,
     importe,
@@ -188,9 +186,17 @@ function formatearEnteroComb(n) {
   return Math.round(Number(n || 0)).toLocaleString("es-PY");
 }
 
+function obtenerRegistrosPorAnio() {
+  const anioSel = document.getElementById("filtroAnioComb")?.value || "2026";
+  const todos = registrosCombustible.map(calcularMetricasCombustible);
+  if (anioSel === "TODOS") return todos;
+  return todos.filter(m => m.anio === anioSel);
+}
+
 function obtenerValorVisibleColComb(m, col) {
   if (col === "movil") return String(m.movil || "");
   if (col === "descripcion") return String(m.descripcion || "");
+  if (col === "anio") return String(m.anio || "2026");
   if (col === "mes") return String(m.mes || "");
   if (col === "distancia_km") return m.km > 0 ? formatearEnteroComb(m.km) : "0";
   if (col === "litros") return formatearNumComb(m.litros, 2);
@@ -211,7 +217,7 @@ function obtenerValorVisibleColComb(m, col) {
 }
 
 function actualizarIconosFiltroExcelComb() {
-  const cols = ["movil", "descripcion", "mes", "distancia_km", "litros", "rend_real", "permitido", "desvio", "litros_desvio", "estado", "precio", "importe_gs", "impacto_gs"];
+  const cols = ["movil", "descripcion", "anio", "mes", "distancia_km", "litros", "rend_real", "permitido", "desvio", "litros_desvio", "estado", "precio", "importe_gs", "impacto_gs"];
   cols.forEach(c => {
     const btn = document.getElementById("btnCombFilter-" + c);
     if (!btn) return;
@@ -244,15 +250,13 @@ window.abrirFiltroExcelComb = (event, col, titulo) => {
   document.getElementById("combExcelFilterTitle").textContent = titulo;
   document.getElementById("combExcelFilterSearch").value = "";
 
-  const todosCalculados = registrosCombustible.map(calcularMetricasCombustible);
-  const valoresUnicos = Array.from(new Set(todosCalculados.map(m => obtenerValorVisibleColComb(m, col)))).sort((a, b) => {
-    if (col === "mes") {
-      return MESES_ORDEN.indexOf(a) - MESES_ORDEN.indexOf(b);
-    }
+  const baseAnio = obtenerRegistrosPorAnio();
+  const valoresUnicos = Array.from(new Set(baseAnio.map(m => obtenerValorVisibleColComb(m, col)))).sort((a, b) => {
+    if (col === "mes") return MESES_ORDEN.indexOf(a) - MESES_ORDEN.indexOf(b);
     const nA = Number(a.replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, ""));
     const nB = Number(b.replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, ""));
     if (!isNaN(nA) && !isNaN(nB) && /^[\+\-\d\.,]+$/.test(a) && /^[\+\-\d\.,]+$/.test(b)) return nA - nB;
-    return a.localeCompare(b, "es");
+    return a.localeCompare(b, "es", { numeric: true });
   });
 
   const seleccionadosActuales = filtrosExcelComb[col];
@@ -362,6 +366,17 @@ window.limpiarFiltrosCombustible = () => {
   if (typeof limpiarTodosLosAutofiltrosGlobales === "function") limpiarTodosLosAutofiltrosGlobales();
 };
 
+window.vaciarDatosCombustible = async () => {
+  if (!esAdmin()) return alert("Permiso denegado: Solo el Administrador (Guillermo) puede vaciar los datos.");
+  if (!confirm("⚠️ ¿Estás seguro de BORRAR TODOS los registros cargados en el módulo de Combustible? Las columnas y filtros quedarán intactos para que subas tu Excel limpio.")) return;
+
+  const { error } = await supabaseClient.from("combustible").delete().neq("id", 0);
+  if (error) return alert("Error al vaciar datos: " + error.message);
+
+  await cargarDatosDesdeSupabase();
+  alert("Los datos de combustible fueron borrados correctamente. Ya puedes importar tu Excel limpio.");
+};
+
 window.actualizarPermitidoComb = async (id, nuevoPerm) => {
   const val = nuevoPerm === "" ? 0 : Number(nuevoPerm);
   if (isNaN(val) || val < 0) return;
@@ -385,8 +400,9 @@ window.eliminarCombustible = async (id, movil, mes) => {
 
 window.renderCombustible = () => {
   const columnasFiltradas = Object.keys(filtrosExcelComb);
+  const baseAnio = obtenerRegistrosPorAnio();
 
-  const filtrados = registrosCombustible.map(calcularMetricasCombustible).filter(m => {
+  const filtrados = baseAnio.filter(m => {
     for (const col of columnasFiltradas) {
       const val = obtenerValorVisibleColComb(m, col);
       if (!filtrosExcelComb[col].has(val)) return false;
@@ -399,6 +415,7 @@ window.renderCombustible = () => {
     const col = ordenExcelComb.col;
 
     if (col === "mes") {
+      if (a.anio !== b.anio) return a.anio.localeCompare(b.anio) * factor;
       const idxA = MESES_ORDEN.indexOf(a.mes);
       const idxB = MESES_ORDEN.indexOf(b.mes);
       if (idxA !== idxB) return (idxA - idxB) * factor;
@@ -419,7 +436,7 @@ window.renderCombustible = () => {
 
     const sA = obtenerValorVisibleColComb(a, col);
     const sB = obtenerValorVisibleColComb(b, col);
-    return sA.localeCompare(sB, "es") * factor;
+    return sA.localeCompare(sB, "es", { numeric: true }) * factor;
   });
 
   actualizarIconosFiltroExcelComb();
@@ -451,7 +468,7 @@ window.renderCombustible = () => {
 
   const tbody = document.getElementById("tablaCombustibleDetalle");
   if (filtrados.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="14" class="py-6 text-center text-xs text-slate-500">No hay registros de combustible con los filtros seleccionados.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="15" class="py-6 text-center text-xs text-slate-500">No hay registros de combustible para el año/filtros seleccionados.</td></tr>`;
   } else {
     tbody.innerHTML = filtrados.map(m => {
       let badgeEstado = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Sin datos</span>`;
@@ -463,13 +480,14 @@ window.renderCombustible = () => {
       const bgImpacto = m.impactoGs > 0 ? "bg-red-50/80 text-red-700 font-bold" : (m.impactoGs < 0 ? "bg-emerald-50/80 text-emerald-700 font-bold" : "text-slate-400");
 
       const btnBorrar = esAdmin()
-        ? `<button type="button" onclick="eliminarCombustible(${m.id}, '${m.movil}', '${m.mes}')" class="text-red-600 hover:text-red-800 font-bold text-xs px-2 py-0.5 rounded hover:bg-red-50">✕</button>`
+        ? `<button type="button" onclick="eliminarCombustible(${m.id}, '${m.movil}', '${m.mes} ${m.anio}')" class="text-red-600 hover:text-red-800 font-bold text-xs px-2 py-0.5 rounded hover:bg-red-50">✕</button>`
         : `<span class="text-slate-300 text-xs">🔒</span>`;
 
       return `
         <tr class="hover:bg-blue-50/50">
           <td class="py-1.5 px-2 text-center font-bold text-[#04218a] border-r border-slate-200">${m.movil}</td>
           <td class="py-1.5 px-2.5 font-medium text-slate-800 border-r border-slate-200">${m.descripcion}</td>
+          <td class="py-1.5 px-2 text-center font-semibold text-slate-600 border-r border-slate-200">${m.anio}</td>
           <td class="py-1.5 px-2 text-slate-700 border-r border-slate-200">${m.mes}</td>
           <td class="py-1.5 px-2 text-right font-mono border-r border-slate-200">${m.km > 0 ? formatearEnteroComb(m.km) : "0"}</td>
           <td class="py-1.5 px-2 text-right font-mono font-semibold border-r border-slate-200">${formatearNumComb(m.litros, 2)}</td>
@@ -496,11 +514,11 @@ window.renderCombustible = () => {
     }).join("");
   }
 
-  renderResumenFlota();
+  renderResumenFlota(baseAnio);
 };
 
-function renderResumenFlota() {
-  const todos = registrosCombustible.map(calcularMetricasCombustible);
+function renderResumenFlota(baseAnio) {
+  const todos = baseAnio || obtenerRegistrosPorAnio();
   const mapa = new Map();
 
   todos.forEach(m => {
@@ -545,7 +563,7 @@ function renderResumenFlota() {
   const tbody = document.getElementById("tablaCombustibleResumen");
 
   if (lista.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="13" class="py-6 text-center text-xs text-slate-500">Sin datos acumulados.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="13" class="py-6 text-center text-xs text-slate-500">Sin datos acumulados para este año.</td></tr>`;
     return;
   }
 
@@ -641,36 +659,34 @@ window.procesarArchivoCombustible = () => {
   const modo = document.querySelector('input[name="modoComb"]:checked').value;
   if (modo === "reemplazar" && !esAdmin()) return alert("Solo el Administrador (Guillermo) puede reemplazar todo el historial.");
 
+  const anioSeleccionado = document.getElementById("importCombAnioSelector").value || "2026";
   const mesSeleccionado = document.getElementById("importCombMesSelector").value;
   const mesPorNombreArchivo = detectarMesDesdeTexto(file.name) || "Noviembre";
 
   const reader = new FileReader();
   reader.onload = async (e) => {
     const wb = XLSX.read(e.target.result, { type: "binary" });
-    const sheetName = wb.SheetNames.find(n => n.toLowerCase().includes("detalle") || n.toLowerCase().includes("consumo")) || wb.SheetNames[0];
+    const sheetName = wb.SheetNames.find(n => n.toLowerCase().includes("control") || n.toLowerCase().includes("detalle") || n.toLowerCase().includes("consumo")) || wb.SheetNames[0];
     const ws = wb.Sheets[sheetName];
     const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
 
     let headerIdx = rawRows.findIndex(r => r.some(c => {
       const s = String(c).toUpperCase();
-      return s.includes("MOVIL") || s.includes("MÓVIL") || s.includes("LITRO");
+      return s.includes("MOVIL") || s.includes("MÓVIL");
     }));
     if (headerIdx === -1) headerIdx = 0;
 
-    const headers = rawRows[headerIdx].map(h => String(h).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+    const headers = rawRows[headerIdx].map(h =>
+      String(h).replace(/\r?\n/g, " ").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    );
+
     const idxMovil = headers.findIndex(h => h.includes("movil"));
     const idxDesc = headers.findIndex(h => h.includes("descripcion") || h.includes("vehiculo") || h.includes("chapa"));
-    const idxMes = headers.findIndex(h => h === "mes");
-    const idxKm = headers.findIndex(h => h.includes("distancia") || h.includes("km"));
-    const idxLitros = headers.findIndex(h => h.includes("litro") || h.includes("combustible"));
+    const idxMes = headers.findIndex(h => h === "mes" || h.startsWith("mes "));
+    const idxKm = headers.findIndex(h => h.includes("distancia") || h.includes("recorrida") || h.includes("(km)"));
+    const idxLitros = headers.findIndex(h => h.includes("combustible cargado") || h.includes("litros") || h.includes("(l)"));
     const idxPerm = headers.findIndex(h => h.includes("permitido"));
-    const idxImporte = headers.findIndex(h => h.includes("importe") || h.includes("gasto") || h.includes("gs"));
-
-    // Detectar el nombre exacto de la columna de litros en Supabase
-    const muestra = registrosCombustible[0] || {};
-    const colLitrosDB = Object.keys(muestra).find(k =>
-      ["litros", "litros_consumidos", "combustible_litros", "cantidad_litros", "litros_cargados", "consumo_litros", "cantidad", "consumo"].includes(k.toLowerCase())
-    ) || "litros";
+    const idxImporte = headers.findIndex(h => h.includes("importe total") || h.includes("importe") || h.includes("gasto"));
 
     const nuevosRegistros = [];
     for (let i = headerIdx + 1; i < rawRows.length; i++) {
@@ -678,21 +694,22 @@ window.procesarArchivoCombustible = () => {
       const movRaw = idxMovil >= 0 ? String(r[idxMovil] || "").trim() : "";
       if (!movRaw || movRaw.toUpperCase().includes("TOTAL")) continue;
 
-      const movNum = movRaw.replace(/\D/g, "") || movRaw;
-      const infoCat = obtenerInfoMovil(movNum);
+      const movNum = movRaw.replace(/\D/g, "");
+      if (!movNum) continue;
 
+      const infoCat = obtenerInfoMovil(movNum);
       const descExcel = idxDesc >= 0 ? String(r[idxDesc] || "").trim() : "";
       const descripcion = (descExcel && descExcel.toUpperCase() !== "SIN DESCRIPCIÓN" && !descExcel.toUpperCase().startsWith("MÓVIL "))
         ? descExcel
         : infoCat.descripcion;
 
-      let mesFila = "";
+      let mesSolo = "";
       if (mesSeleccionado !== "AUTO") {
-        mesFila = mesSeleccionado;
+        mesSolo = mesSeleccionado;
       } else if (idxMes >= 0 && String(r[idxMes] || "").trim() !== "") {
-        mesFila = detectarMesDesdeTexto(r[idxMes]) || String(r[idxMes]).trim();
+        mesSolo = detectarMesDesdeTexto(r[idxMes]) || separarMesYAnio(r[idxMes]).mes;
       } else {
-        mesFila = mesPorNombreArchivo;
+        mesSolo = mesPorNombreArchivo;
       }
 
       const km = idxKm >= 0 ? parsearNumeroFlexible(r[idxKm]) : 0;
@@ -706,9 +723,9 @@ window.procesarArchivoCombustible = () => {
       nuevosRegistros.push({
         movil: movNum,
         descripcion,
-        mes: mesFila,
+        mes: `${mesSolo} ${anioSeleccionado}`,
         distancia_km: km,
-        [colLitrosDB]: litros,
+        litros,
         permitido,
         importe_gs: importe,
         cargado_por: usuarioActual
@@ -722,33 +739,44 @@ window.procesarArchivoCombustible = () => {
     }
 
     const { error } = await supabaseClient.from("combustible").insert(nuevosRegistros);
-    if (error) return alert("Error importando combustible: " + error.message);
+    if (error) {
+      // Si la columna en Supabase se llama 'litros_consumidos' en lugar de 'litros', reintenta automáticamente
+      const alternativos = nuevosRegistros.map(({ litros, ...rest }) => ({
+        ...rest,
+        litros_consumidos: litros
+      }));
+      const retry = await supabaseClient.from("combustible").insert(alternativos);
+      if (retry.error) return alert("Error importando combustible: " + retry.error.message);
+    }
 
+    document.getElementById("filtroAnioComb").value = anioSeleccionado;
     await cargarDatosDesdeSupabase();
     cerrarModalCombustible();
-    alert(`Se importaron y calcularon ${nuevosRegistros.length} registros de combustible correctamente.`);
+    alert(`¡Listo! Se cargaron ${nuevosRegistros.length} registros reales del año ${anioSeleccionado}.`);
   };
   reader.readAsBinaryString(file);
 };
 
 window.exportarCombustibleExcel = () => {
-  const todos = registrosCombustible.map(calcularMetricasCombustible);
-  const ws = XLSX.utils.json_to_sheet(todos.map(m => ({
+  const baseAnio = obtenerRegistrosPorAnio();
+  const anioSel = document.getElementById("filtroAnioComb")?.value || "2026";
+  const ws = XLSX.utils.json_to_sheet(baseAnio.map(m => ({
     "Móvil N°": m.movil,
     "Vehículo / Chapa": m.descripcion,
+    "Año": m.anio,
     "Mes": m.mes,
-    "Distancia (km)": m.km,
-    "Litros (L)": Number(m.litros.toFixed(2)),
-    "Rend. Real (L/100)": m.rendReal > 0 ? Number(m.rendReal.toFixed(2)) : "",
-    "Permitido (L/100)": m.permitido,
-    "Desvío (L/100)": (m.estado === "EXCEDIDO" || m.estado === "OK") ? Number(m.desvioL100.toFixed(2)) : "",
-    "Litros Excedidos/Ahorrados": (m.estado === "EXCEDIDO" || m.estado === "OK") ? Number(m.litrosDesvio.toFixed(2)) : "",
-    "Estado": m.estado,
-    "Precio (Gs./L)": m.precioLitro > 0 ? Math.round(m.precioLitro) : "",
+    "Distancia Recorrida (km)": m.km,
+    "Combustible Cargado (L)": Number(m.litros.toFixed(3)),
+    "Rendimiento Real (L/100 km)": m.rendReal > 0 ? Number(m.rendReal.toFixed(2)) : "",
+    "Promedio Permitido (L/100 km)": m.permitido,
+    "Desvío Consumo (L/100 km)": (m.estado === "EXCEDIDO" || m.estado === "OK") ? Number(m.desvioL100.toFixed(2)) : "",
+    "Litros Excedidos / Ahorrados (L)": (m.estado === "EXCEDIDO" || m.estado === "OK") ? Number(m.litrosDesvio.toFixed(3)) : "",
+    "Estado de Rendimiento": m.estado,
+    "Precio Promedio (Gs./L)": m.precioLitro > 0 ? Math.round(m.precioLitro) : "",
     "Importe Total (Gs.)": Math.round(m.importe),
     "Impacto Desvío (Gs.)": (m.estado === "EXCEDIDO" || m.estado === "OK") ? Math.round(m.impactoGs) : ""
   })));
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Control Combustible");
-  XLSX.writeFile(wb, `Control_Combustible_MV_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  XLSX.utils.book_append_sheet(wb, ws, "Control de Combustible");
+  XLSX.writeFile(wb, `Control_Combustible_${anioSel}_MV_${new Date().toISOString().slice(0, 10)}.xlsx`);
 };
