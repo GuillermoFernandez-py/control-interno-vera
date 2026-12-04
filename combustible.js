@@ -170,6 +170,13 @@ function separarMesYAnio(mesRaw) {
   };
 }
 
+function clasificarTipoUnidad(descripcion, estado) {
+  const descUp = String(descripcion || "").toUpperCase();
+  if (estado === "GRUA" || descUp.includes("GRÚA") || descUp.includes("GRUA")) return "GRUA";
+  if (descUp.includes("CAMIONETA") || descUp.includes("SAVEIRO") || descUp.includes("FORTUNER") || descUp.includes("K2700")) return "CAMIONETA";
+  return "CAMION";
+}
+
 function calcularMetricasCombustible(reg) {
   const km = parsearNumeroFlexible(reg.distancia_km ?? reg.km ?? 0);
   const litros = parsearNumeroFlexible(reg.litros ?? reg.litros_consumidos ?? 0);
@@ -202,6 +209,7 @@ function calcularMetricasCombustible(reg) {
   return {
     ...reg,
     descripcion,
+    tipoUnidad: clasificarTipoUnidad(descripcion, estado),
     mes,
     anio,
     km,
@@ -226,22 +234,43 @@ function formatearEnteroComb(n) {
 }
 
 function sincronizarOpcionesAnioComb(todos) {
-  const sel = document.getElementById("filtroAnioComb");
-  if (!sel) return;
   const aniosDisponibles = Array.from(new Set(todos.map(t => t.anio).filter(Boolean))).sort();
   if (aniosDisponibles.length === 0) return;
 
-  const actual = sel.value;
-  const opciones = aniosDisponibles.map(a => `<option value="${a}">${a}</option>`).join("") +
-    `<option value="TODOS">Todos los años</option>`;
-  sel.innerHTML = opciones;
-
-  if (actual === "TODOS" || aniosDisponibles.includes(actual)) {
-    sel.value = actual;
-  } else {
-    sel.value = aniosDisponibles[aniosDisponibles.length - 1];
-  }
+  ["filtroAnioComb", "filtroKpiCombAnio"].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const actual = sel.value;
+    sel.innerHTML = aniosDisponibles.map(a => `<option value="${a}">${a}</option>`).join("") +
+      `<option value="TODOS">Todos los años</option>`;
+    if (actual === "TODOS" || aniosDisponibles.includes(actual)) {
+      sel.value = actual;
+    } else {
+      sel.value = aniosDisponibles[aniosDisponibles.length - 1];
+    }
+  });
 }
+
+window.sincronizarFiltroAnioComb = (origen) => {
+  const selTabla = document.getElementById("filtroAnioComb");
+  const selKpi = document.getElementById("filtroKpiCombAnio");
+  if (origen === "tabla" && selTabla && selKpi) {
+    selKpi.value = selTabla.value;
+  } else if (origen === "kpi" && selTabla && selKpi) {
+    selTabla.value = selKpi.value;
+  }
+  renderCombustible();
+};
+
+window.resetearFiltrosKpiComb = () => {
+  const selAnio = document.getElementById("filtroKpiCombAnio");
+  const selMes = document.getElementById("filtroKpiCombMes");
+  const selTipo = document.getElementById("filtroKpiCombTipo");
+  if (selAnio) selAnio.value = "TODOS";
+  if (selMes) selMes.value = "TODOS";
+  if (selTipo) selTipo.value = "TODOS";
+  sincronizarFiltroAnioComb("kpi");
+};
 
 function obtenerRegistrosPorAnio() {
   const todos = registrosCombustible.map(calcularMetricasCombustible);
@@ -298,6 +327,7 @@ function actualizarIconosFiltroExcelComb() {
 window.abrirFiltroExcelComb = (event, col, titulo) => {
   event.stopPropagation();
   const pop = document.getElementById("combExcelFilterPopover");
+  const triggerBtn = event.currentTarget;
 
   if (colExcelCombActiva === col && !pop.classList.contains("hidden")) {
     cerrarFiltroExcelComb();
@@ -331,13 +361,11 @@ window.abrirFiltroExcelComb = (event, col, titulo) => {
   }).join("");
 
   actualizarEstadoSelectAllExcelComb();
-
-  const rect = event.currentTarget.getBoundingClientRect();
   pop.classList.remove("hidden");
-  const popWidth = 256;
-  const leftPos = Math.min(window.innerWidth - popWidth - 12, Math.max(12, rect.left - popWidth + 28));
-  pop.style.top = `${rect.bottom + 4}px`;
-  pop.style.left = `${leftPos}px`;
+
+  if (typeof window.ajustarPosicionPopoverExcel === "function") {
+    window.ajustarPosicionPopoverExcel(pop, triggerBtn);
+  }
 };
 
 window.cerrarFiltroExcelComb = () => {
@@ -407,12 +435,17 @@ document.addEventListener("click", (e) => {
 });
 
 window.cambiarTabCombustible = (tab) => {
-  ["detalle", "resumen", "parametros"].forEach(t => {
-    document.getElementById("view-comb-" + t).classList.toggle("hidden", t !== tab);
-    document.getElementById("tab-comb-" + t).className = t === tab
-      ? "px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm"
-      : "px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100";
+  ["detalle", "kpis", "resumen", "parametros"].forEach(t => {
+    const viewEl = document.getElementById("view-comb-" + t);
+    const tabEl = document.getElementById("tab-comb-" + t);
+    if (viewEl) viewEl.classList.toggle("hidden", t !== tab);
+    if (tabEl) {
+      tabEl.className = t === tab
+        ? "px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm"
+        : "px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100";
+    }
   });
+  if (tab === "kpis") renderKpisCombustible();
   if (tab === "parametros") renderParametrosFlota();
 };
 
@@ -457,7 +490,7 @@ window.eliminarCombustible = async (id, movil, mes) => {
 };
 
 // =========================================================================
-// PANEL EJECUTIVO DE KPIS, VELOCÍMETRO, GRÁFICOS Y RANKING DE FLOTA
+// PANEL EJECUTIVO DE KPIS (PESTAÑA INDEPENDIENTE CON FILTROS DE AÑO/MES/TIPO)
 // =========================================================================
 function calcularRankingFlota(registros) {
   const mapa = new Map();
@@ -537,40 +570,74 @@ function renderListasRankingHTML(mejores, peores, idMejor, idPeor) {
   }
 }
 
-function renderDashboardCombustible(filtrados) {
+window.renderKpisCombustible = () => {
+  const todos = registrosCombustible.map(calcularMetricasCombustible);
+  sincronizarOpcionesAnioComb(todos);
+
+  const anioSel = document.getElementById("filtroKpiCombAnio")?.value || "TODOS";
+  const mesSel = document.getElementById("filtroKpiCombMes")?.value || "TODOS";
+  const tipoSel = document.getElementById("filtroKpiCombTipo")?.value || "TODOS";
+
+  const filtrados = todos.filter(m => {
+    if (anioSel !== "TODOS" && m.anio !== anioSel) return false;
+    if (mesSel !== "TODOS" && m.mes !== mesSel) return false;
+    if (tipoSel !== "TODOS" && m.tipoUnidad !== tipoSel) return false;
+    return true;
+  });
+
   let cantOk = 0, cantExc = 0, cantGrua = 0;
   let litCamion = 0, litCamioneta = 0, litGrua = 0;
+  let totKm = 0, totLitros = 0, totLitrosDesvio = 0, totGasto = 0, totImpacto = 0;
+  let gastoConKm = 0;
   const movilesUnicos = new Set();
 
   filtrados.forEach(m => {
     movilesUnicos.add(m.movil);
+    totKm += m.km;
+    totLitros += m.litros;
+    totGasto += m.importe;
+    if (m.km > 0) gastoConKm += m.importe;
+
     if (m.estado === "OK") cantOk++;
     else if (m.estado === "EXCEDIDO") cantExc++;
     else if (m.estado === "GRUA") cantGrua++;
 
-    const descUp = String(m.descripcion || "").toUpperCase();
-    if (m.estado === "GRUA" || descUp.includes("GRÚA") || descUp.includes("GRUA")) {
-      litGrua += m.litros;
-    } else if (descUp.includes("CAMIONETA") || descUp.includes("SAVEIRO") || descUp.includes("FORTUNER") || descUp.includes("K2700")) {
-      litCamioneta += m.litros;
-    } else {
-      litCamion += m.litros;
+    if (m.estado === "EXCEDIDO" || m.estado === "OK") {
+      totLitrosDesvio += m.litrosDesvio;
+      totImpacto += m.impactoGs;
     }
+
+    if (m.tipoUnidad === "GRUA") litGrua += m.litros;
+    else if (m.tipoUnidad === "CAMIONETA") litCamioneta += m.litros;
+    else litCamion += m.litros;
   });
 
   const evaluados = cantOk + cantExc;
   const eficiencia = evaluados > 0 ? Math.round((cantOk / evaluados) * 100) : 0;
+  const costoKm = totKm > 0 ? gastoConKm / totKm : 0;
+  const precioProm = totLitros > 0 ? totGasto / totLitros : 0;
 
-  const elTot = document.getElementById("kpiCombFlotaTotal");
-  if (elTot) elTot.textContent = movilesUnicos.size;
-  const elOk = document.getElementById("kpiCombFlotaOk");
-  if (elOk) elOk.textContent = cantOk;
-  const elExc = document.getElementById("kpiCombFlotaExc");
-  if (elExc) elExc.textContent = cantExc;
-  const elGrua = document.getElementById("kpiCombFlotaGrua");
-  if (elGrua) elGrua.textContent = cantGrua;
+  document.getElementById("kpiCombFlotaTotal").textContent = movilesUnicos.size;
+  document.getElementById("kpiCombFlotaOk").textContent = cantOk;
+  document.getElementById("kpiCombFlotaExc").textContent = cantExc;
+  document.getElementById("kpiCombFlotaGrua").textContent = cantGrua;
 
-  // 1. Velocímetro SVG de Eficiencia de Flota
+  document.getElementById("kpiCombKm").textContent = `${formatearEnteroComb(totKm)} km`;
+  document.getElementById("kpiCombLitros").textContent = `${formatearNumComb(totLitros, 2)} L`;
+  document.getElementById("kpiCombCostoKm").textContent = `Gs. ${formatearEnteroComb(costoKm)}/km`;
+  document.getElementById("kpiCombPrecioProm").textContent = `Gs. ${formatearEnteroComb(precioProm)}/L`;
+
+  const elLitDesv = document.getElementById("kpiCombLitrosDesvio");
+  elLitDesv.textContent = `${totLitrosDesvio > 0 ? "+" : ""}${formatearNumComb(totLitrosDesvio, 2)} L`;
+  elLitDesv.className = `text-sm sm:text-base font-extrabold mt-0.5 ${totLitrosDesvio > 0 ? "text-red-600" : "text-emerald-700"}`;
+
+  document.getElementById("kpiCombGasto").textContent = `Gs. ${formatearEnteroComb(totGasto)}`;
+
+  const elImp = document.getElementById("kpiCombImpacto");
+  elImp.textContent = `${totImpacto > 0 ? "+" : ""}Gs. ${formatearEnteroComb(totImpacto)}`;
+  elImp.className = `text-lg font-extrabold ${totImpacto > 0 ? "text-red-600" : "text-emerald-700"}`;
+
+  // 1. Velocímetro SVG
   const gaugeEl = document.getElementById("combGaugeChart");
   if (gaugeEl) {
     const angle = -90 + (eficiencia / 100) * 180;
@@ -591,7 +658,7 @@ function renderDashboardCombustible(filtrados) {
       </div>`;
   }
 
-  // 2. Gráfico Anillo (Donut) por Tipo de Unidad
+  // 2. Gráfico Anillo (Donut)
   const donutEl = document.getElementById("combDonutChart");
   if (donutEl) {
     const totalL = litCamion + litCamioneta + litGrua;
@@ -630,7 +697,7 @@ function renderDashboardCombustible(filtrados) {
       </div>`;
   }
 
-  // 3. Gráfico Combinado Mensual (Barras Litros + Línea L/100)
+  // 3. Gráfico Combinado Mensual
   const comboEl = document.getElementById("combMonthlyComboChart");
   if (comboEl) {
     const porMes = new Map();
@@ -655,7 +722,7 @@ function renderDashboardCombustible(filtrados) {
       }));
 
     if (serie.length === 0) {
-      comboEl.innerHTML = `<p class="text-xs text-slate-500 py-8 text-center">Sin datos mensuales para graficar.</p>`;
+      comboEl.innerHTML = `<p class="text-xs text-slate-500 py-8 text-center">Sin datos mensuales para el filtro seleccionado.</p>`;
     } else {
       const maxL = Math.max(...serie.map(s => s.litros), 1);
       const maxR = Math.max(...serie.map(s => s.rend), 1);
@@ -699,10 +766,10 @@ function renderDashboardCombustible(filtrados) {
     }
   }
 
-  // 4. Rankings Top 5 Mejor / Peor Móvil
+  // 4. Rankings Top 5
   const { mejores, peores } = calcularRankingFlota(filtrados);
   renderListasRankingHTML(mejores, peores, "rankingCombMejor", "rankingCombPeor");
-}
+};
 
 // =========================================================================
 // INTEGRACIÓN AUTOMÁTICA CON TABLERO EJECUTIVO (RESUMEN GERENCIAL)
@@ -812,33 +879,9 @@ window.renderCombustible = () => {
   });
 
   actualizarIconosFiltroExcelComb();
-
-  let totKm = 0, totLitros = 0, totLitrosDesvio = 0, totGasto = 0, totImpacto = 0;
-  filtrados.forEach(m => {
-    totKm += m.km;
-    totLitros += m.litros;
-    totGasto += m.importe;
-    if (m.estado === "EXCEDIDO" || m.estado === "OK") {
-      totLitrosDesvio += m.litrosDesvio;
-      totImpacto += m.impactoGs;
-    }
-  });
-
   document.getElementById("kpiCombReg").textContent = filtrados.length;
-  document.getElementById("kpiCombKm").textContent = `${formatearEnteroComb(totKm)} km`;
-  document.getElementById("kpiCombLitros").textContent = `${formatearNumComb(totLitros, 2)} L`;
 
-  const elLitDesv = document.getElementById("kpiCombLitrosDesvio");
-  elLitDesv.textContent = `${totLitrosDesvio > 0 ? "+" : ""}${formatearNumComb(totLitrosDesvio, 2)} L`;
-  elLitDesv.className = `text-base sm:text-lg font-extrabold mt-0.5 ${totLitrosDesvio > 0 ? "text-red-600" : "text-emerald-700"}`;
-
-  document.getElementById("kpiCombGasto").textContent = `Gs. ${formatearEnteroComb(totGasto)}`;
-
-  const elImp = document.getElementById("kpiCombImpacto");
-  elImp.textContent = `${totImpacto > 0 ? "+" : ""}Gs. ${formatearEnteroComb(totImpacto)}`;
-  elImp.className = `text-lg sm:text-xl font-extrabold ${totImpacto > 0 ? "text-red-600" : "text-emerald-700"}`;
-
-  renderDashboardCombustible(filtrados);
+  renderKpisCombustible();
   actualizarSeccionCombustibleEnGerencia();
 
   const tbody = document.getElementById("tablaCombustibleDetalle");
@@ -1020,9 +1063,6 @@ window.agregarParametroFlota = () => {
 window.abrirModalCombustible = () => document.getElementById("modalImportarComb").classList.replace("hidden", "flex");
 window.cerrarModalCombustible = () => document.getElementById("modalImportarComb").classList.replace("flex", "hidden");
 
-// =========================================================================
-// IMPORTACIÓN AUTOMÁTICA (SIN SELECTORES MANUALES DE AÑO NI MES)
-// =========================================================================
 window.procesarArchivoCombustible = () => {
   const file = document.getElementById("inputArchivoComb")?.files?.[0];
   if (!file) return alert("Selecciona un archivo Excel de combustible.");
@@ -1075,7 +1115,6 @@ window.procesarArchivoCombustible = () => {
     const nuevosRegistros = [];
     const aniosDetectados = new Set();
 
-    // CASO 1: Formato agrupado por bloques (Columna "ID" con filas "MOVIL24", cargas con "Fecha", y fila subtotal vacía)
     if (col.id !== -1 && col.fecha !== -1 && col.litros !== -1) {
       let bloqueActual = null;
 
@@ -1143,7 +1182,6 @@ window.procesarArchivoCombustible = () => {
       }
       cerrarBloque();
     } else {
-      // CASO 2: Planilla plana tradicional con columna "Móvil"
       if (col.movil === -1 || col.litros === -1) {
         return alert("El archivo Excel debe incluir las columnas 'ID' / 'Móvil' y 'Litros'.");
       }
@@ -1217,7 +1255,7 @@ window.procesarArchivoCombustible = () => {
     const filtroAnio = document.getElementById("filtroAnioComb");
     if (filtroAnio) {
       filtroAnio.value = anioPrincipal;
-      renderCombustible();
+      sincronizarFiltroAnioComb("tabla");
     }
 
     cerrarModalCombustible();
