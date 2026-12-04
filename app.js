@@ -259,3 +259,278 @@ window.addEventListener("DOMContentLoaded", () => {
     iniciarSesionUI(sesionGuardada);
   }
 });
+// =========================================================================
+// MOTOR UNIVERSAL DE AUTOFILTRO ESTILO EXCEL PARA TODAS LAS TABLAS DEL SISTEMA
+// =========================================================================
+(function inicializarAutofiltrosUniversales() {
+  const TABLAS_UNIVERSALES = [
+    "tablaInventario",
+    "tablaAuditoria",
+    "tablaKardex",
+    "tablaCombustibleResumen",
+    "tablaParametrosFlota",
+    "tablaDescuentosResumen",
+    "tablaGerenciaSectores",
+    "tablaGerenciaRanking"
+  ];
+
+  const estadoFiltros = {};
+  let contextoActivo = null;
+
+  function crearPopoverUniversal() {
+    if (document.getElementById("universalExcelFilterPopover")) return;
+    const div = document.createElement("div");
+    div.id = "universalExcelFilterPopover";
+    div.className = "hidden fixed z-50 w-64 bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5";
+    div.innerHTML = `
+      <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+        <span id="univFilterTitle" class="font-bold text-[#04218a] uppercase">Columna</span>
+        <button type="button" id="univFilterClose" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="space-y-1">
+        <button type="button" id="univSortAsc" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+          <span>⬆</span> Ordenar de Menor a Mayor
+        </button>
+        <button type="button" id="univSortDesc" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+          <span>⬇</span> Ordenar de Mayor a Menor
+        </button>
+      </div>
+      <div class="border-t border-slate-200 pt-2 space-y-1.5">
+        <input type="text" id="univFilterSearch" placeholder="Buscar en esta columna..." class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0275d8]">
+        <div class="max-h-40 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
+          <label class="flex items-center gap-1.5 font-bold text-[#04218a] border-b border-slate-100 pb-1 cursor-pointer">
+            <input type="checkbox" id="univFilterSelectAll" checked>
+            <span>(Seleccionar todo)</span>
+          </label>
+          <div id="univFilterList" class="space-y-1"></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-1 border-t border-slate-200">
+        <button type="button" id="univFilterClear" class="text-[11px] font-semibold text-red-600 hover:underline">Borrar filtro</button>
+        <div class="flex gap-1.5">
+          <button type="button" id="univFilterCancel" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancelar</button>
+          <button type="button" id="univFilterApply" class="px-3 py-1 rounded bg-[#0275d8] hover:bg-[#025aa5] text-white font-bold">Aceptar</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(div);
+
+    document.getElementById("univFilterClose").onclick = cerrarPopoverUniversal;
+    document.getElementById("univFilterCancel").onclick = cerrarPopoverUniversal;
+
+    document.getElementById("univFilterSearch").oninput = () => {
+      const q = document.getElementById("univFilterSearch").value.trim().toLowerCase();
+      document.querySelectorAll(".univ-filter-item").forEach(el => {
+        el.style.display = (el.getAttribute("data-val") || "").includes(q) ? "flex" : "none";
+      });
+    };
+
+    document.getElementById("univFilterSelectAll").onchange = (e) => {
+      document.querySelectorAll(".univ-filter-item").forEach(el => {
+        if (el.style.display !== "none") {
+          const cb = el.querySelector(".univ-filter-cb");
+          if (cb) cb.checked = e.target.checked;
+        }
+      });
+    };
+
+    document.getElementById("univSortAsc").onclick = () => {
+      if (!contextoActivo) return;
+      ordenarTablaUniversal(contextoActivo.tbodyId, contextoActivo.colIdx, "ASC");
+      cerrarPopoverUniversal();
+    };
+
+    document.getElementById("univSortDesc").onclick = () => {
+      if (!contextoActivo) return;
+      ordenarTablaUniversal(contextoActivo.tbodyId, contextoActivo.colIdx, "DESC");
+      cerrarPopoverUniversal();
+    };
+
+    document.getElementById("univFilterApply").onclick = () => {
+      if (!contextoActivo) return;
+      const { tbodyId, colIdx } = contextoActivo;
+      const cbs = Array.from(document.querySelectorAll(".univ-filter-cb"));
+      const marcados = cbs.filter(cb => cb.checked).map(cb => cb.value);
+
+      if (!estadoFiltros[tbodyId]) estadoFiltros[tbodyId] = {};
+      if (marcados.length === cbs.length) {
+        delete estadoFiltros[tbodyId][colIdx];
+      } else {
+        estadoFiltros[tbodyId][colIdx] = new Set(marcados);
+      }
+
+      aplicarFiltrosTablaUniversal(tbodyId);
+      cerrarPopoverUniversal();
+    };
+
+    document.getElementById("univFilterClear").onclick = () => {
+      if (!contextoActivo) return;
+      const { tbodyId, colIdx } = contextoActivo;
+      if (estadoFiltros[tbodyId]) delete estadoFiltros[tbodyId][colIdx];
+      aplicarFiltrosTablaUniversal(tbodyId);
+      cerrarPopoverUniversal();
+    };
+
+    document.addEventListener("click", (e) => {
+      const pop = document.getElementById("universalExcelFilterPopover");
+      if (!pop || pop.classList.contains("hidden")) return;
+      if (!pop.contains(e.target) && !e.target.classList.contains("btn-univ-filter")) {
+        cerrarPopoverUniversal();
+      }
+    });
+  }
+
+  function cerrarPopoverUniversal() {
+    const pop = document.getElementById("universalExcelFilterPopover");
+    if (pop) pop.classList.add("hidden");
+    contextoActivo = null;
+  }
+
+  function leerTextoCelda(td) {
+    if (!td) return "(Vacío)";
+    const inp = td.querySelector("input");
+    if (inp) return String(inp.value || "(Vacío)").trim() || "(Vacío)";
+    const sel = td.querySelector("select");
+    if (sel) return String(sel.options[sel.selectedIndex]?.text || "(Vacío)").trim();
+    return String(td.textContent || "").trim() || "(Vacío)";
+  }
+
+  function ordenarTablaUniversal(tbodyId, colIdx, dir) {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return;
+    const rows = Array.from(tbody.querySelectorAll("tr")).filter(tr => tr.children.length > 1);
+    const factor = dir === "ASC" ? 1 : -1;
+
+    rows.sort((a, b) => {
+      const vA = leerTextoCelda(a.children[colIdx]);
+      const vB = leerTextoCelda(b.children[colIdx]);
+      const nA = Number(vA.replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, ""));
+      const nB = Number(vB.replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, ""));
+      if (!isNaN(nA) && !isNaN(nB) && /^[\+\-\d\.,\sGs%kmL]+$/.test(vA) && /^[\+\-\d\.,\sGs%kmL]+$/.test(vB)) {
+        return (nA - nB) * factor;
+      }
+      return vA.localeCompare(vB, "es", { numeric: true }) * factor;
+    });
+
+    rows.forEach(tr => tbody.appendChild(tr));
+  }
+
+  function aplicarFiltrosTablaUniversal(tbodyId) {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return;
+    const filtros = estadoFiltros[tbodyId] || {};
+    const colsActivas = Object.keys(filtros).map(Number);
+
+    Array.from(tbody.querySelectorAll("tr")).forEach(tr => {
+      if (tr.children.length <= 1) return;
+      let visible = true;
+      for (const colIdx of colsActivas) {
+        const val = leerTextoCelda(tr.children[colIdx]);
+        if (!filtros[colIdx].has(val)) {
+          visible = false;
+          break;
+        }
+      }
+      tr.style.display = visible ? "" : "none";
+    });
+
+    const table = tbody.closest("table");
+    if (table) {
+      table.querySelectorAll(".btn-univ-filter").forEach(btn => {
+        const idx = Number(btn.getAttribute("data-col"));
+        if (filtros[idx]) {
+          btn.textContent = "🔽";
+          btn.style.backgroundColor = "#fbbf24";
+          btn.style.color = "#0f172a";
+        } else {
+          btn.textContent = "▼";
+          btn.style.backgroundColor = "";
+          btn.style.color = "";
+        }
+      });
+    }
+  }
+
+  function abrirPopoverUniversal(event, tbodyId, colIdx, titulo) {
+    event.stopPropagation();
+    crearPopoverUniversal();
+    const pop = document.getElementById("universalExcelFilterPopover");
+
+    if (contextoActivo && contextoActivo.tbodyId === tbodyId && contextoActivo.colIdx === colIdx && !pop.classList.contains("hidden")) {
+      cerrarPopoverUniversal();
+      return;
+    }
+
+    contextoActivo = { tbodyId, colIdx };
+    document.getElementById("univFilterTitle").textContent = titulo;
+    document.getElementById("univFilterSearch").value = "";
+
+    const tbody = document.getElementById(tbodyId);
+    const rows = Array.from(tbody.querySelectorAll("tr")).filter(tr => tr.children.length > 1);
+    const valores = Array.from(new Set(rows.map(tr => leerTextoCelda(tr.children[colIdx])))).sort((a, b) =>
+      a.localeCompare(b, "es", { numeric: true })
+    );
+
+    const selActual = estadoFiltros[tbodyId]?.[colIdx];
+    const listEl = document.getElementById("univFilterList");
+
+    listEl.innerHTML = valores.map(val => {
+      const checked = !selActual || selActual.has(val) ? "checked" : "";
+      const esc = val.replace(/"/g, "&quot;");
+      return `
+        <label class="univ-filter-item flex items-center gap-1.5 py-0.5 px-1 rounded hover:bg-slate-100 cursor-pointer" data-val="${esc.toLowerCase()}">
+          <input type="checkbox" class="univ-filter-cb" value="${esc}" ${checked}>
+          <span class="truncate">${val}</span>
+        </label>`;
+    }).join("");
+
+    document.getElementById("univFilterSelectAll").checked = !selActual;
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    pop.classList.remove("hidden");
+    const popWidth = 256;
+    const leftPos = Math.min(window.innerWidth - popWidth - 12, Math.max(12, rect.left - popWidth + 28));
+    pop.style.top = `${rect.bottom + 4}px`;
+    pop.style.left = `${leftPos}px`;
+  }
+
+  function inyectarBotonesEnHeaders() {
+    TABLAS_UNIVERSALES.forEach(tbodyId => {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      const table = tbody.closest("table");
+      if (!table || table.dataset.univFilterReady === "1") return;
+
+      const ths = Array.from(table.querySelectorAll("thead th"));
+      ths.forEach((th, idx) => {
+        const titulo = th.textContent.trim();
+        if (!titulo || titulo.toLowerCase() === "acción" || titulo.toLowerCase() === "borrar") return;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "▼";
+        btn.setAttribute("data-col", String(idx));
+        btn.className = "btn-univ-filter no-print ml-1.5 px-1 py-0.5 rounded bg-black/15 hover:bg-black/30 text-[10px] leading-none font-bold inline-block align-middle";
+        btn.onclick = (ev) => abrirPopoverUniversal(ev, tbodyId, idx, titulo);
+        th.appendChild(btn);
+      });
+
+      table.dataset.univFilterReady = "1";
+
+      const observer = new MutationObserver(() => {
+        aplicarFiltrosTablaUniversal(tbodyId);
+      });
+      observer.observe(tbody, { childList: true });
+    });
+  }
+
+  window.limpiarTodosLosAutofiltrosGlobales = () => {
+    Object.keys(estadoFiltros).forEach(k => delete estadoFiltros[k]);
+    TABLAS_UNIVERSALES.forEach(id => aplicarFiltrosTablaUniversal(id));
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    crearPopoverUniversal();
+    inyectarBotonesEnHeaders();
+  });
+})();
