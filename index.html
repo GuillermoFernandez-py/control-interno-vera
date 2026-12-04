@@ -190,6 +190,7 @@
               <option value="CONTADO">Ya contados</option>
               <option value="DIFERENCIA">Con Diferencia (Físico ≠ F9)</option>
             </select>
+            <button type="button" onclick="limpiarFiltrosInventario()" class="px-3.5 py-2.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md border border-slate-300 transition shrink-0">Limpiar filtros Excel</button>
           </div>
           <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
             <div class="overflow-x-auto max-h-[62vh]">
@@ -457,10 +458,16 @@
 
         <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
           <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-[#04218a]">Año:</label>
+            <select id="filtroAnioComb" onchange="renderCombustible()" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+              <option value="TODOS">Todos los años</option>
+            </select>
             <button type="button" onclick="limpiarFiltrosCombustible()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Limpiar filtros Excel</button>
-            <span class="text-xs text-slate-600">Puedes alzar directamente el reporte mensual del surtidor (<b>consumos-....xls</b>) o tu historial anual.</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="vaciarDatosCombustible()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">🗑️ Vaciar Datos</button>
             <button type="button" onclick="abrirModalCombustible()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow">📤 Importar Excel Surtidor / Historial</button>
             <button type="button" onclick="exportarCombustibleExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Exportar a Excel</button>
             <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Imprimir Reporte</button>
@@ -482,6 +489,12 @@
                     <div class="flex items-center justify-between gap-1">
                       <span>Vehículo / Chapa</span>
                       <button type="button" id="btnCombFilter-descripcion" onclick="abrirFiltroExcelComb(event, 'descripcion', 'Vehículo / Chapa')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Año</span>
+                      <button type="button" id="btnCombFilter-anio" onclick="abrirFiltroExcelComb(event, 'anio', 'Año')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
                     </div>
                   </th>
                   <th class="py-2.5 px-2 border-r border-blue-400/30">
@@ -1010,21 +1023,31 @@
   <div id="modalImportarComb" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-bold text-[#04218a]">Importar Reporte de Combustible</h3>
-      <p class="text-xs text-slate-600">Acepta automáticamente reporte directo del Surtidor o Planilla Histórica Anual.</p>
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Mes al que corresponde el archivo:</label>
-        <select id="importCombMesSelector" class="w-full px-3 py-2 text-xs font-semibold border border-slate-300 rounded-md bg-white">
-          <option value="AUTO">🔍 Detectar automáticamente desde el nombre del archivo</option>
-          <option value="Enero">Enero</option><option value="Febrero">Febrero</option><option value="Marzo">Marzo</option>
-          <option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option>
-          <option value="Julio">Julio</option><option value="Agosto">Agosto</option><option value="Septiembre">Septiembre</option>
-          <option value="Octubre">Octubre</option><option value="Noviembre">Noviembre</option><option value="Diciembre">Diciembre</option>
-        </select>
+      <p class="text-xs text-slate-600">Acepta automáticamente reporte directo del Surtidor o tu Planilla Histórica Anual.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Año del reporte:</label>
+          <select id="importCombAnioSelector" class="w-full px-3 py-2 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Mes del archivo:</label>
+          <select id="importCombMesSelector" class="w-full px-3 py-2 text-xs font-semibold border border-slate-300 rounded-md bg-white">
+            <option value="AUTO">🔍 Detectar por fila / archivo</option>
+            <option value="Enero">Enero</option><option value="Febrero">Febrero</option><option value="Marzo">Marzo</option>
+            <option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option>
+            <option value="Julio">Julio</option><option value="Agosto">Agosto</option><option value="Septiembre">Septiembre</option>
+            <option value="Octubre">Octubre</option><option value="Noviembre">Noviembre</option><option value="Diciembre">Diciembre</option>
+          </select>
+        </div>
       </div>
       <input type="file" id="inputArchivoComb" accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0275d8] hover:file:bg-blue-100">
       <div class="space-y-2 text-xs">
-        <label class="flex items-center gap-2"><input type="radio" name="modoComb" value="agregar" checked> Agregar registros al historial actual</label>
-        <label class="flex items-center gap-2"><input type="radio" name="modoComb" id="radioReemplazarComb" value="reemplazar"> Reemplazar todo el historial de combustible (Solo Admin)</label>
+        <label class="flex items-center gap-2"><input type="radio" name="modoComb" value="reemplazar" checked> Reemplazar todo el historial de combustible (Solo Admin)</label>
+        <label class="flex items-center gap-2"><input type="radio" name="modoComb" value="agregar"> Agregar registros al historial actual</label>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="cerrarModalCombustible()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
