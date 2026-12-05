@@ -521,9 +521,6 @@ window.eliminarCombustible = async (id, movil, mes) => {
   await cargarDatosDesdeSupabase();
 };
 
-// =========================================================================
-// PANEL EJECUTIVO DE KPIS (CON COMPARATIVA MENSUAL ▲/▼, FILTRO POR MÓVIL Y GRÁFICOS SIN SUPERPOSICIÓN)
-// =========================================================================
 function obtenerPeriodoAnteriorComb(anioSel, mesSel, todos) {
   if (!mesSel || mesSel === "TODOS") return null;
   const idxMes = MESES_ORDEN.indexOf(mesSel);
@@ -716,7 +713,6 @@ window.renderKpisCombustible = () => {
 
   const act = resumirMetricas(filtrados);
 
-  // Alerta de auditoría si hay cargas sin kilometraje
   const alertaAud = document.getElementById("alertaAuditoriaCombKpi");
   const txtAud = document.getElementById("textoAuditoriaCombKpi");
   if (alertaAud && txtAud) {
@@ -728,7 +724,6 @@ window.renderKpisCombustible = () => {
     }
   }
 
-  // Comparativa contra mes anterior (▲ / ▼ %)
   const periodoPrev = obtenerPeriodoAnteriorComb(anioSel, mesSel, todos);
   let prev = null;
   const elVarPeriodo = document.getElementById("kpiCombVarPeriodo");
@@ -749,7 +744,6 @@ window.renderKpisCombustible = () => {
   const costoKm = act.totKm > 0 ? act.gastoConKm / act.totKm : 0;
   const precioProm = act.totLitros > 0 ? act.totGasto / act.totLitros : 0;
 
-  // Poblar Scorecards
   document.getElementById("kpiCombGasto").textContent = `Gs. ${formatearEnteroComb(act.totGasto)}`;
   document.getElementById("kpiCombPrecioProm").textContent = `Precio prom: Gs. ${formatearEnteroComb(precioProm)}/L`;
 
@@ -769,7 +763,6 @@ window.renderKpisCombustible = () => {
   elImp.className = `text-xl font-extrabold mt-1 ${act.impactoNeto > 0 ? "text-red-600" : "text-emerald-700"}`;
   document.getElementById("kpiCombCumplimientoTxt").textContent = `Cumplimiento: ${eficiencia}% (${act.cantOk}/${evaluados} ok)`;
 
-  // Badges de variación mensual
   const elGasVar = document.getElementById("kpiCombGastoVar");
   const elLitVar = document.getElementById("kpiCombLitrosVar");
   const elKmVar = document.getElementById("kpiCombKmVar");
@@ -779,13 +772,11 @@ window.renderKpisCombustible = () => {
   if (elKmVar) elKmVar.innerHTML = prev ? formatearBadgeVariacion(act.totKm, prev.totKm, false) : "";
   if (elImpVar) elImpVar.innerHTML = prev ? formatearBadgeVariacion(act.impactoNeto, prev.impactoNeto, true) : "";
 
-  // Detalle panel izquierdo
   document.getElementById("kpiCombFlotaTotal").textContent = act.movilesUnicos.size;
   document.getElementById("kpiCombFlotaOk").textContent = act.cantOk;
   document.getElementById("kpiCombFlotaExc").textContent = act.cantExc;
   document.getElementById("kpiCombFlotaGrua").textContent = act.cantGrua;
 
-  // 1. Velocímetro SVG
   const gaugeEl = document.getElementById("combGaugeChart");
   if (gaugeEl) {
     const angle = -90 + (eficiencia / 100) * 180;
@@ -806,7 +797,6 @@ window.renderKpisCombustible = () => {
       </div>`;
   }
 
-  // 2. Gráfico Anillo (Donut)
   const donutEl = document.getElementById("combDonutChart");
   if (donutEl) {
     const totalL = act.litCamion + act.litCamioneta + act.litGrua;
@@ -845,7 +835,6 @@ window.renderKpisCombustible = () => {
       </div>`;
   }
 
-  // 3. Gráfico Mensual en DOS CARRILES SEPARADOS (Elimina al 100% cualquier superposición de etiquetas)
   const comboEl = document.getElementById("combMonthlyComboChart");
   if (comboEl) {
     const porMes = new Map();
@@ -883,12 +872,10 @@ window.renderKpisCombustible = () => {
       const W = Math.max(640, serie.length * colW + 40);
       const H = 250;
 
-      // Carril Superior: Línea de Rendimiento L/100 (Y: 22 -> 92)
       const lineTop = 24;
       const lineBottom = 86;
       const lineH = lineBottom - lineTop;
 
-      // Carril Inferior: Barras de Litros (Y: 128 -> 222)
       const barTop = 128;
       const barBottom = 222;
       const barMaxH = barBottom - barTop;
@@ -937,7 +924,6 @@ window.renderKpisCombustible = () => {
 
       comboEl.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" class="w-full h-60">
-          <!-- Divisor horizontal entre carril de rendimiento y carril de litros -->
           <line x1="12" y1="104" x2="${W - 12}" y2="104" stroke="#cbd5e1" stroke-width="1"/>
           <line x1="12" y1="${barBottom}" x2="${W - 12}" y2="${barBottom}" stroke="#94a3b8" stroke-width="1.2"/>
           ${elementosSVG}
@@ -948,14 +934,10 @@ window.renderKpisCombustible = () => {
     }
   }
 
-  // 4. Rankings Top 5 con barras de impacto
   const { mejores, peores } = calcularRankingFlota(filtrados);
   renderListasRankingHTML(mejores, peores, "rankingCombMejor", "rankingCombPeor");
 };
 
-// =========================================================================
-// INTEGRACIÓN AUTOMÁTICA CON TABLERO EJECUTIVO (RESUMEN GERENCIAL)
-// =========================================================================
 function actualizarSeccionCombustibleEnGerencia() {
   const todos = registrosCombustible.map(calcularMetricasCombustible);
   if (todos.length === 0) return;
@@ -1318,7 +1300,7 @@ window.procesarArchivoCombustible = () => {
 
     const col = {
       id:      headers.findIndex(h => h === "id"),
-      movil:   headers.findIndex(h => h.includes("movil")),
+      movil:   headers.findIndex(h => h.includes("movil") || h === "id"),
       fecha:   headers.findIndex(h => h === "fecha"),
       desc:    headers.findIndex(h => h.includes("vehiculo") || h.includes("descripcion") || h.includes("chapa")),
       anio:    headers.findIndex(h => h === "anio" || h === "ano"),
@@ -1399,6 +1381,7 @@ window.procesarArchivoCombustible = () => {
       }
       cerrarBloque();
     } else {
+      if (col.movil === -1 && col.id !== -1) col.movil = col.id;
       if (col.movil === -1 || col.litros === -1) {
         return alert("El archivo Excel debe incluir las columnas 'ID' / 'Móvil' y 'Litros'.");
       }
