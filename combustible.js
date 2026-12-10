@@ -1000,12 +1000,156 @@ function actualizarSeccionCombustibleEnGerencia() {
 
   renderListasRankingHTML(mejores, peores, "gerRankingCombMejor", "gerRankingCombPeor");
 }
+let filtroBusquedaComb = "";
+let filtroBusquedaParam = "";
+let registrosPendientesImport = null;
+
+function setEstadoBotonImportar(procesando, texto = "Calcular e Importar") {
+  const btn = document.getElementById("btnConfirmarImportComb") ||
+    document.querySelector("#modalImportarComb button[onclick*='procesarArchivoCombustible']");
+  if (!btn) return;
+  btn.disabled = procesando;
+  btn.classList.toggle("opacity-60", procesando);
+  btn.classList.toggle("cursor-not-allowed", procesando);
+  btn.textContent = procesando ? "Procesando..." : texto;
+}
+
+window.filtrarBusquedaCombustible = (val) => {
+  filtroBusquedaComb = String(val || "").trim().toLowerCase();
+  renderCombustible();
+};
+
+window.filtrarBusquedaParametrosFlota = (val) => {
+  filtroBusquedaParam = String(val || "").trim().toLowerCase();
+  renderParametrosFlota();
+};
+
+function asegurarPanelVistaPreviaImport() {
+  const modal = document.getElementById("modalImportarComb");
+  if (!modal) return null;
+  let panel = document.getElementById("combVistaPreviaBox");
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "combVistaPreviaBox";
+    panel.className = "hidden mt-3 p-3 rounded-lg border border-blue-200 bg-blue-50/70 text-xs space-y-2";
+    const body = modal.querySelector(".space-y-4") || modal.querySelector("form") || modal;
+    body.appendChild(panel);
+  }
+  return panel;
+}
+
+function mostrarVistaPreviaImportacion(nuevosRegistros, aniosArr, modo) {
+  registrosPendientesImport = { nuevosRegistros, aniosArr, modo };
+  const panel = asegurarPanelVistaPreviaImport();
+  if (!panel) return;
+
+  const sinCatalogo = Array.from(new Set(
+    nuevosRegistros
+      .filter(r => !flotaCatalogo.some(f => String(f.movil).trim() === String(r.movil).trim()))
+      .map(r => r.movil)
+  ));
+
+  const totalLitros = nuevosRegistros.reduce((acc, r) => acc + (Number(r.litros) || 0), 0);
+  const totalKm = nuevosRegistros.reduce((acc, r) => acc + (Number(r.distancia_km) || 0), 0);
+
+  const muestra = nuevosRegistros.slice(0, 6).map(r => `
+    <tr class="border-t border-blue-100">
+      <td class="py-1 px-2 font-bold text-[#04218a]">${r.movil}</td>
+      <td class="py-1 px-2 text-slate-700 truncate max-w-[160px]">${r.descripcion}</td>
+      <td class="py-1 px-2 text-slate-600">${r.mes}</td>
+      <td class="py-1 px-2 text-right font-mono">${formatearNumComb(r.litros, 1)} L</td>
+      <td class="py-1 px-2 text-right font-mono">${formatearEnteroComb(r.distancia_km)} km</td>
+    </tr>
+  `).join("");
+
+  panel.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="font-bold text-[#04218a]">Vista previa: ${nuevosRegistros.length} registros (${aniosArr.join(", ") || "2026"})</span>
+      <span class="text-slate-600 font-mono">${formatearNumComb(totalLitros, 1)} L - ${formatearEnteroComb(totalKm)} km</span>
+    </div>
+    ${sinCatalogo.length > 0 ? `
+      <div class="p-2 rounded bg-amber-100/80 border border-amber-300 text-amber-900 text-[11px]">
+        <b>Móviles no registrados en catálogo:</b> ${sinCatalogo.join(", ")} (se importarán igual con su ID).
+      </div>
+    ` : ""}
+    <div class="max-h-36 overflow-auto rounded border border-blue-200 bg-white">
+      <table class="w-full text-left text-[11px]">
+        <thead class="bg-slate-100 text-slate-600">
+          <tr>
+            <th class="py-1 px-2">Móvil</th>
+            <th class="py-1 px-2">Descripción</th>
+            <th class="py-1 px-2">Período</th>
+            <th class="py-1 px-2 text-right">Litros</th>
+            <th class="py-1 px-2 text-right">Km</th>
+          </tr>
+        </thead>
+        <tbody>${muestra}</tbody>
+      </table>
+    </div>
+    <div class="flex justify-end gap-2 pt-1">
+      <button type="button" onclick="cancelarVistaPreviaImport()" class="px-3 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs">
+        Cancelar
+      </button>
+      <button type="button" onclick="confirmarGuardadoImportComb()" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+        Confirmar e Importar (${nuevosRegistros.length})
+      </button>
+    </div>
+  `;
+  panel.classList.remove("hidden");
+}
+
+window.cancelarVistaPreviaImport = () => {
+  registrosPendientesImport = null;
+  const panel = document.getElementById("combVistaPreviaBox");
+  if (panel) {
+    panel.classList.add("hidden");
+    panel.innerHTML = "";
+  }
+  setEstadoBotonImportar(false);
+};
+
+window.confirmarGuardadoImportComb = async () => {
+  if (!registrosPendientesImport) return;
+  const { nuevosRegistros, aniosArr, modo } = registrosPendientesImport;
+  const anioPorDefecto = aniosArr[aniosArr.length - 1] || String(new Date().getFullYear());
+
+  try {
+    setEstadoBotonImportar(true, "Guardando...");
+    if (modo === "reemplazar") {
+      const { error: delErr } = await supabaseClient.from("combustible").delete().neq("id", 0);
+      if (delErr) throw new Error("Error limpiando historial anterior: " + delErr.message);
+    }
+
+    const { error } = await supabaseClient.from("combustible").insert(nuevosRegistros);
+    if (error) throw new Error("Error importando combustible: " + error.message);
+
+    await cargarDatosDesdeSupabase();
+
+    const filtroAnio = document.getElementById("filtroAnioComb");
+    if (filtroAnio) {
+      filtroAnio.value = anioPorDefecto;
+      sincronizarFiltroAnioComb("tabla");
+    }
+
+    cancelarVistaPreviaImport();
+    cerrarModalCombustible();
+    alert(`¡Listo! Se detectó automáticamente el año ${aniosArr.join(", ")} y se cargaron ${nuevosRegistros.length} registros.`);
+  } catch (err) {
+    alert(err.message || "Ocurrió un error al guardar en Supabase.");
+  } finally {
+    setEstadoBotonImportar(false);
+  }
+};
 
 window.renderCombustible = () => {
   const columnasFiltradas = Object.keys(filtrosExcelComb);
   const baseAnio = obtenerRegistrosPorAnio();
 
   const filtrados = baseAnio.filter(m => {
+    if (filtroBusquedaComb) {
+      const txt = `${m.movil || ""} ${m.descripcion || ""}`.toLowerCase();
+      if (!txt.includes(filtroBusquedaComb)) return false;
+    }
     for (const col of columnasFiltradas) {
       const val = obtenerValorVisibleColComb(m, col);
       if (!filtrosExcelComb[col].has(val)) return false;
@@ -1179,7 +1323,13 @@ function renderResumenFlota(baseAnio) {
 window.renderParametrosFlota = () => {
   const tbody = document.getElementById("tablaParametrosFlota");
   if (!tbody) return;
-  const ordenados = [...flotaCatalogo].sort((a, b) => String(a.movil).localeCompare(String(b.movil), undefined, { numeric: true }));
+  const ordenados = [...flotaCatalogo]
+    .filter(item => {
+      if (!filtroBusquedaParam) return true;
+      const txt = `${item.movil || ""} ${item.descripcion || ""}`.toLowerCase();
+      return txt.includes(filtroBusquedaParam);
+    })
+    .sort((a, b) => String(a.movil).localeCompare(String(b.movil), undefined, { numeric: true }));
 
   if (ordenados.length === 0) {
     tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-500">No hay móviles cargados en el catálogo.</td></tr>`;
