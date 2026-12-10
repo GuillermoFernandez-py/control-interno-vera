@@ -579,6 +579,12 @@
             </div>
           </div>
 
+          <!-- BUSCADOR RÁPIDO REGISTRO MENSUAL -->
+          <div class="no-print flex justify-end">
+            <input type="text" placeholder="Buscar móvil o chapa..." oninput="filtrarBusquedaCombustible(this.value)"
+              class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#0275d8] w-64">
+          </div>
+
           <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
             <div class="overflow-x-auto max-h-[70vh]">
               <table class="w-full text-left border-collapse text-xs">
@@ -906,10 +912,17 @@
               <button type="button" onclick="agregarParametroFlota()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-bold px-3 py-1.5 rounded shadow">+ Agregar Móvil</button>
             </div>
           </div>
+
+          <!-- BUSCADOR RÁPIDO PARÁMETROS DE FLOTA -->
+          <div class="no-print flex justify-end">
+            <input type="text" placeholder="Buscar en parámetros..." oninput="filtrarBusquedaParametrosFlota(this.value)"
+              class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#0275d8] w-64">
+          </div>
+
           <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
             <div class="overflow-x-auto max-h-[55vh]">
               <table class="w-full text-left border-collapse text-xs">
-<thead class="sticky top-0 z-10">
+                <thead class="sticky top-0 z-10">
                   <tr class="bg-[#04218a] text-white font-bold">
                     <th class="py-2.5 px-3 text-center border-r border-blue-400/30 w-24">Móvil N°</th>
                     <th class="py-2.5 px-3 border-r border-blue-400/30">Chapa / Descripción del Vehículo</th>
@@ -1371,7 +1384,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="cerrarModalCombustible()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
-        <button type="button" onclick="procesarArchivoCombustible()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Calcular e Importar</button>
+        <button type="button" id="btnConfirmarImportComb" onclick="procesarArchivoCombustible()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Calcular e Importar</button>
       </div>
     </div>
   </div>
@@ -1491,11 +1504,11 @@
   </script>
 
   <!-- SCRIPTS MODULARES DE LA APLICACIÓN -->
-  <script src="app.js"></script>
-  <script src="inventario.js"></script>
-  <script src="remisiones.js"></script>
-  <script src="combustible.js"></script>
-  <script src="descuentos.js"></script>
-  <script src="gerencia.js"></script>
+  <script src="app.js?v=20261210"></script>
+  <script src="inventario.js?v=20261210"></script>
+  <script src="remisiones.js?v=20261210"></script>
+  <script src="combustible.js?v=20261210"></script>
+  <script src="descuentos.js?v=20261210"></script>
+  <script src="gerencia.js?v=20261210"></script>
 </body>
 </html>
