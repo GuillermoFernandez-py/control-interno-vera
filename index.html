@@ -1372,19 +1372,36 @@
     </div>
   </div>
 
-  <!-- MODAL IMPORTAR EXCEL COMBUSTIBLE -->
+<!-- MODAL IMPORTAR EXCEL COMBUSTIBLE (CRUCE AUTOMÁTICO 2 ARCHIVOS) -->
   <div id="modalImportarComb" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <h3 class="text-lg font-bold text-[#04218a]">Importar Reporte de Combustible</h3>
-      <p class="text-xs text-slate-600">El sistema detectará <b>automáticamente el año y el mes</b> desde los datos o fechas del archivo Excel.</p>
-      <input type="file" id="inputArchivoComb" accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0275d8] hover:file:bg-blue-100">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Importar Reportes de Combustible (Automático)</h3>
+      <p class="text-xs text-slate-600">
+        Sube los dos reportes crudos descargados de la plataforma. El sistema los limpiará y cruzará automáticamente por <b>ID / Móvil</b>.
+      </p>
+
+      <div class="space-y-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+        <div>
+          <label class="block text-xs font-bold text-[#04218a] mb-1">1. Archivo de Distancias Reales (<code>rptFleetDistances</code> / 1.xls) *</label>
+          <input type="file" id="inputArchivoCombDist" accept=".xlsx,.xls,.csv"
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-[#04218a] hover:file:bg-blue-200">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#04218a] mb-1">2. Archivo de Recargas / Surtidor (<code>rptFleetRefueling</code> / 2.xls) *</label>
+          <input type="file" id="inputArchivoComb" accept=".xlsx,.xls,.csv"
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-100 file:text-emerald-900 hover:file:bg-emerald-200">
+        </div>
+      </div>
+
       <div class="space-y-2 text-xs">
         <label class="flex items-center gap-2"><input type="radio" name="modoComb" value="agregar" checked> Agregar registros al historial actual</label>
         <label class="flex items-center gap-2"><input type="radio" name="modoComb" value="reemplazar"> Reemplazar todo el historial de combustible (Solo Admin)</label>
       </div>
+
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="cerrarModalCombustible()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
-        <button type="button" id="btnConfirmarImportComb" onclick="procesarArchivoCombustible()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Calcular e Importar</button>
+        <button type="button" id="btnConfirmarImportComb" onclick="procesarArchivoCombustible()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Cruzar, Calcular y Previsualizar</button>
       </div>
     </div>
   </div>
