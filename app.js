@@ -10,6 +10,7 @@ let inventario = [];
 let movimientos = [];
 let remisiones = [];
 let registrosCombustible = [];
+let descuentos = [];
 let sectorRemActual = "LOGISTICA";
 let usuarioActual = "";
 let rolActual = "SECTOR";
@@ -239,9 +240,9 @@ async function cargarDatosDesdeSupabase() {
       .select("*")
       .order("fecha", { ascending: false });
 
-    if (descData && typeof renderDescuentos === "function") {
+    if (descData) {
       descuentos = descData;
-      renderDescuentos();
+      if (typeof renderDescuentos === "function") renderDescuentos();
     }
   }
 
