@@ -96,9 +96,9 @@ function obtenerValorVisibleColRem(r, col) {
   if (col === "antiguedad") {
     if (r.devuelta_firmada) return "Archivada";
     const dias = calcularDiasTranscurridos(r.fecha);
-    if (dias > 5) return `🔴 Atrasada (+5 días)`;
-    if (dias >= 3) return `🟡 En seguimiento (3-5 días)`;
-    return `🟢 Reciente (0-2 días)`;
+    if (dias > 5) return "🔴 Atrasada (+5 días)";
+    if (dias >= 3) return "🟡 En seguimiento (3-5 días)";
+    return "🟢 Reciente (0-2 días)";
   }
   if (col === "devuelta_firmada") return r.devuelta_firmada ? "✅ Devuelta firmada" : "⏳ Pendiente firma";
   if (col === "cargado_por") return String(r.cargado_por || "-");
@@ -407,7 +407,7 @@ window.renderTablaRemisiones = () => {
 
     const btnPdfHtml = r.pdf_url
       ? `<button type="button" onclick="verPdfRemision('${r.pdf_url}')" title="Abrir PDF completo" class="inline-flex whitespace-nowrap items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-[#04218a] border border-blue-300 hover:bg-blue-200 transition">📄 PDF</button>`
-      : ``;
+      : "";
 
     const btnBorrarHtml = esAdmin()
       ? `<button type="button" onclick="eliminarRemision(${r.id}, '${r.nro_remision}')" class="text-red-600 hover:text-red-800 font-bold text-xs px-2 py-0.5 rounded hover:bg-red-50">✕</button>`
@@ -416,7 +416,7 @@ window.renderTablaRemisiones = () => {
     const obsEscapada = String(r.observacion || "").replace(/"/g, "&quot;");
 
     return `
-      <tr class="hover:bg-blue-50/50 ${!r.devuelta_firmada && dias > 5 ? 'bg-red-50/35' : (!r.devuelta_firmada ? 'bg-amber-50/30' : '')}">
+      <tr class="hover:bg-blue-50/50 ${!r.devuelta_firmada && dias > 5 ? "bg-red-50/35" : (!r.devuelta_firmada ? "bg-amber-50/30" : "")}">
         <td class="py-1.5 px-2 text-center font-mono font-bold text-slate-800 border-r border-slate-200">${r.item || "-"}</td>
         <td class="py-1.5 px-2.5 text-center font-mono font-bold text-[#04218a] border-r border-slate-200">
           <div class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
@@ -740,10 +740,10 @@ window.exportarRemisionesExcel = () => {
     "FECHA": formatearFechaPY(r.fecha),
     "CANT. REM. ARCH.": r.cant_arch ?? 0,
     "OBSERVACION": r.observacion || "",
-    "ESTADO FIRMA": r.devuelta_firmada ? `DEVUELTA FIRMADA (${r.confirmado_por || 'OK'})` : `PENDIENTE (${calcularDiasTranscurridos(r.fecha)} días)`,
+    "ESTADO FIRMA": r.devuelta_firmada ? `DEVUELTA FIRMADA (${r.confirmado_por || "OK"})` : `PENDIENTE (${calcularDiasTranscurridos(r.fecha)} días)`,
     "CARGADO POR": r.cargado_por || ""
   })));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, NOMBRES_SECTOR[sectorRemActual]);
-  XLSX.writeFile(wb, `Remisiones_${NOMBRES_SECTOR[sectorRemActual]}_${mesFiltro || 'Historial'}.xlsx`);
+  XLSX.writeFile(wb, `Remisiones_${NOMBRES_SECTOR[sectorRemActual]}_${mesFiltro || "Historial"}.xlsx`);
 };
