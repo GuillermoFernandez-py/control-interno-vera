@@ -496,6 +496,35 @@
       #appContainer .mv-workspace > main { width:100%; padding:16px 12px; }
     }
     @media print { #appContainer .mv-workspace { display:block; } #appContainer #barraModulosPrincipales { display:none !important; } #appContainer .mv-workspace > main { width:100%; padding:0; } }
+    /* ERP MV 2.0 — Etapa 3: presentación operativa, sin cambios de lógica */
+    @media screen {
+      #appContainer { --op-surface:#fff; --op-border:#d5dee8; --op-text:#243b53; --op-stripe:#f6f8fb; --op-hover:#eaf2fa; --op-focus:#2563a6; }
+      body.dark-mode #appContainer { --op-surface:#202c3b; --op-border:#3b4b5d; --op-text:#e2e8f0; --op-stripe:#253344; --op-hover:#30445a; --op-focus:#93c5fd; }
+      #appContainer main .glass-panel, #appContainer main .steel-toolbar { border-radius:10px !important; border-color:var(--op-border) !important; box-shadow:0 2px 6px #102a430a; }
+      #appContainer main .steel-toolbar { background:var(--op-surface) !important; }
+      #appContainer main .steel-toolbar::before, #appContainer main .steel-toolbar::after { display:none; }
+      #appContainer main table { font-size:13px; line-height:1.45; }
+      #appContainer main thead tr[class~="bg-[#0275d8]"], #appContainer main thead tr[class~="bg-[#04218a]"] { background:#19344f !important; border-bottom:1px solid #46627a !important; }
+      #appContainer main th { letter-spacing:.015em; }
+      #appContainer main tbody tr:nth-child(even):not([class*="bg-"]) { background-color:var(--op-stripe); }
+      #appContainer main tbody tr:hover:not([class*="bg-"]) { background-color:var(--op-hover) !important; }
+      #appContainer main tbody td { border-color:var(--op-border); }
+      #appContainer main :is(input:not([type]),input[type="text"],input[type="search"],input[type="number"],input[type="date"],input[type="month"],select,textarea), body > div[id^="modal"] :is(input:not([type]),input[type="text"],input[type="number"],input[type="date"],select,textarea) { border-radius:7px !important; }
+      #appContainer main :is(input,select,textarea,button):focus-visible, body > div[id^="modal"] :is(input,select,textarea,button):focus-visible { outline:2px solid #438bd0 !important; outline-offset:2px; }
+      #appContainer main :is(input,select,textarea)::placeholder { color:#64748b; opacity:1; }
+      body.dark-mode #appContainer main :is(input,textarea)::placeholder { color:#a8b8ca; }
+      #appContainer main button { border-radius:7px !important; transition:background-color .15s,border-color .15s,box-shadow .15s; }
+      #appContainer main button:disabled { cursor:not-allowed; }
+      /* Acciones secundarias: solo las llamadas de impresión, exportación y plantilla. */
+      #appContainer main button:is([onclick^="imprimir"],[onclick^="exportar"],[onclick^="descargarPlantilla"]) { background:var(--op-surface) !important; color:var(--op-text) !important; border:1px solid var(--op-border) !important; box-shadow:none !important; }
+      #appContainer main button:is([onclick^="imprimir"],[onclick^="exportar"],[onclick^="descargarPlantilla"]):hover:not(:disabled) { background:var(--op-hover) !important; border-color:var(--op-focus) !important; }
+      body > div[id^="modal"].fixed { backdrop-filter:blur(3px); }
+      body > div[id^="modal"].fixed > div { border-radius:14px !important; max-height:calc(100dvh - 2rem); overflow-y:auto; box-shadow:0 20px 60px #0004; }
+      body > div[id^="modal"].fixed button { border-radius:7px !important; }
+      body > div[id^="modal"].fixed input[type="file"] { padding:10px; border:1px dashed #94a3b8; border-radius:8px; }
+      body.dark-mode #appContainer main textarea, body.dark-mode > div[id^="modal"] textarea { background:#14181f; color:#f8fafc; border-color:#424d5c; }
+      @media (prefers-reduced-motion:reduce) { #appContainer main button { transition:none; } }
+    }
   </style>
 </head>
 <body class="antialiased">
