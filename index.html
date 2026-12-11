@@ -415,6 +415,46 @@
       opacity: .55;
       cursor: not-allowed;
     }
+
+    /* MV ERP - Etapa 1: identidad visual, sin cambios de lógica */
+    #appContainer .mv-top-banner {
+      background: #10263f;
+      border-top: 3px solid #16a34a;
+      border-bottom: 1px solid #294761;
+      box-shadow: none;
+      padding-top: 12px; padding-bottom: 12px;
+    }
+    #appContainer .mv-top-banner h1 { letter-spacing: -.035em; }
+    #appContainer .mv-status-tray {
+      background: #19344f; border: 1px solid #3b566f;
+      border-radius: 10px; box-shadow: none;
+    }
+    #appContainer .mv-nav-strip {
+      background: #19344f; border: 0; border-bottom: 2px solid #15803d;
+      box-shadow: none;
+    }
+    #barraModulosPrincipales button[id^="mod-"] {
+      align-items: center; justify-content: center; gap: 9px;
+      background: #284761 !important; border-color: #46627a !important;
+      box-shadow: none; font-weight: 600;
+    }
+    #barraModulosPrincipales button[id^="mod-"]:not(.hidden) { display: inline-flex; }
+    #barraModulosPrincipales button[id^="mod-"].hidden { display: none !important; }
+    #barraModulosPrincipales button[id^="mod-"].bg-\[\#16a34a\],
+    #barraModulosPrincipales button[id^="mod-"].bg-\[\#16a34a\]:hover:not(:disabled) {
+      background: #087747 !important; border-color: #48b981 !important;
+      box-shadow: inset 0 -3px 0 #65d99b;
+    }
+    #barraModulosPrincipales svg { width: 19px; height: 19px; flex-shrink: 0; }
+    #appContainer .control-interno-bg { background: #f1f5f9; }
+    body.dark-mode #appContainer .mv-top-banner { background: #101c2b; border-top-color: #16a34a; border-bottom-color: #334155; }
+    body.dark-mode #appContainer .mv-nav-strip { background: #172638; }
+    body.dark-mode #appContainer .mv-status-tray { background: #1e3043; border-color: #475569; }
+    body.dark-mode #appContainer .control-interno-bg { background: #151e2b; }
+    @media (max-width: 640px) {
+      #barraModulosPrincipales button[id^="mod-"] { flex: 1 1 145px; padding: 10px 12px; }
+    }
+    @media print { #appContainer .control-interno-bg { background: white !important; } }
   </style>
 </head>
 <body class="antialiased">
@@ -498,11 +538,11 @@
       <!-- Franja metálica de navegación de módulos -->
       <nav id="barraModulosPrincipales" aria-label="Módulos del sistema" class="no-print mv-nav-strip px-4 py-2.5">
         <div class="max-w-[96rem] mx-auto flex flex-wrap items-center justify-center sm:justify-start gap-2">
-          <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold bg-[#16a34a] text-white">📦 Inventarios</button>
-          <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold">📋 Remisiones</button>
-          <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold">⛽ Combustibles</button>
-          <button type="button" onclick="cambiarModulo('descuentos')" id="mod-descuentos" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold">💸 Descuentos</button>
-          <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold">📊 Resumen Gerencial</button>
+          <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold bg-[#16a34a] text-white"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg><span>Inventarios</span></button>
+          <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 19h4"/></svg><span>Remisiones</span></button>
+          <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M2 22h14M3 10h12M15 13h2a2 2 0 0 1 2 2v3a2 2 0 0 0 4 0V9l-4-4M21 7v4h2"/></svg><span>Combustibles</span></button>
+          <button type="button" onclick="cambiarModulo('descuentos')" id="mod-descuentos" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 16l10-8M8 9h.01M16 15h.01"/><circle cx="8" cy="9" r="1.5"/><circle cx="16" cy="15" r="1.5"/></svg><span>Descuentos</span></button>
+          <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16V5"/></svg><span>Resumen Gerencial</span></button>
         </div>
       </nav>
     </header>
