@@ -1,266 +1,1524 @@
-function fmtEnteroPY(n) {
-  return Math.round(Number(n || 0)).toLocaleString("es-PY");
-}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Departamento de Control Interno | Metalúrgica Vera S.A.E.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff'/%3E%3Cpath d='M8 46 L18 18 L27 34 L36 18 L44 46 H37 L33 30 L27 41 L21 30 L16 46 Z' fill='%2304218a'/%3E%3Cpath d='M40 20 L48 46 L56 20 H49.5 L48 29 L46.5 20 Z' fill='%2316a34a'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background-color: #d8e0ea;
+      color: #0f172a;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
 
-window.renderResumenGerencial = () => {
-  if (!tieneAccesoTotal()) return;
-  const mesGer = document.getElementById("filtroMesGerencia")?.value || "";
+    .font-industrial {
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: -0.02em;
+    }
 
-  // 1. KPIs de Inventario
-  const totalItems = Array.isArray(inventario) ? inventario.length : 0;
-  const contados = (inventario || []).filter(i => i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined);
-  const sinDiferencia = contados.filter(i => Number(i.cantidadFisica) === Number(i.stockF9 || 0));
-  const conDiferencia = contados.length - sinDiferencia.length;
+    .mv-top-banner {
+      background-color: #031b70;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(125deg, #021559 0%, #052699 52%, #031966 100%);
+      background-size: 16px 16px, 100% 100%;
+      border-top: 3px solid #16a34a;
+      border-bottom: 3px solid #0f172a;
+      box-shadow: 0 6px 20px rgba(2, 18, 72, 0.35);
+    }
 
-  const exactitudNum = contados.length > 0 ? (sinDiferencia.length / contados.length) * 100 : 100;
-  const avanceNum = totalItems > 0 ? (contados.length / totalItems) * 100 : 0;
+    .login-bg {
+      min-height: calc(100vh - 118px);
+      background-color: #0f172a;
+      background-image: linear-gradient(rgba(3, 27, 112, 0.22), rgba(15, 23, 42, 0.38)), url('./fondo-mv.jpg');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
 
-  document.getElementById("gerExactitud").textContent = exactitudNum.toFixed(1) + "%";
-  document.getElementById("gerExactitudSub").textContent = `${conDiferencia} ítems con diferencia sobre ${contados.length} auditados`;
-  const barExact = document.getElementById("gerExactitudBar");
-  if (barExact) barExact.style.width = `${Math.max(0, Math.min(100, exactitudNum))}%`;
+    .control-interno-bg {
+      min-height: calc(100vh - 165px);
+      background-color: #dfe6ef;
+      background-image:
+        linear-gradient(to right, rgba(4, 33, 138, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(4, 33, 138, 0.045) 1px, transparent 1px),
+        radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.85) 0%, transparent 50%),
+        linear-gradient(160deg, #eef2f7 0%, #dce4ee 50%, #cdd8e6 100%);
+      background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+      transition: background 0.25s ease;
+    }
 
-  document.getElementById("gerAvanceConteo").textContent = avanceNum.toFixed(1) + "%";
-  document.getElementById("gerAvanceSub").textContent = `${contados.length} de ${totalItems} ítems totales`;
-  const barAvance = document.getElementById("gerAvanceBar");
-  if (barAvance) barAvance.style.width = `${Math.max(0, Math.min(100, avanceNum))}%`;
+    .glass-panel {
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
 
-  // 2. KPIs de Remisiones
-  const listaRem = Array.isArray(remisiones) ? remisiones : [];
-  const remMes = mesGer ? listaRem.filter(r => String(r.fecha || "").startsWith(mesGer)) : listaRem;
-  const devMes = remMes.filter(r => r.devuelta_firmada).length;
-  const cumpRemPct = remMes.length > 0 ? (devMes / remMes.length) * 100 : 100;
+    .glass-login {
+      background-color: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
 
-  const pendGlobal = listaRem.filter(r => !r.devuelta_firmada);
-  const atrasadas5d = pendGlobal.filter(r => calcularDiasTranscurridos(r.fecha) > 5);
-  const riesgoPct = pendGlobal.length > 0 ? (atrasadas5d.length / pendGlobal.length) * 100 : 0;
+    .cream-input {
+      background-color: #fef9e7;
+      border: 1px solid #d6cfa8;
+    }
+    .cream-input:focus {
+      background-color: #ffffff;
+      border-color: #0275d8;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(2, 117, 216, 0.25);
+    }
 
-  document.getElementById("gerTotalRemMes").textContent = fmtEnteroPY(remMes.length);
-  const subRemMes = document.getElementById("gerTotalRemSub");
-  if (subRemMes) subRemMes.textContent = `${devMes} devueltas (${cumpRemPct.toFixed(0)}%) en ${mesGer || "todo el historial"}`;
-  const barRemCump = document.getElementById("gerRemCumplBar");
-  if (barRemCump) barRemCump.style.width = `${Math.max(0, Math.min(100, cumpRemPct))}%`;
+    /* ================= MODO OSCURO PROFESIONAL ================= */
+    body.dark-mode {
+      background-color: #090d16;
+      color: #e2e8f0;
+    }
+    body.dark-mode .control-interno-bg {
+      background-color: #0b1120;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        radial-gradient(circle at 15% 10%, rgba(30, 58, 138, 0.22) 0%, transparent 55%),
+        linear-gradient(160deg, #0b1120 0%, #0f172a 55%, #111827 100%);
+    }
+    body.dark-mode .glass-panel {
+      background-color: #162033;
+      border-color: #293852 !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    body.dark-mode h2.text-\[\#04218a\],
+    body.dark-mode h3.text-\[\#04218a\],
+    body.dark-mode p.text-\[\#04218a\],
+    body.dark-mode span.text-\[\#04218a\],
+    body.dark-mode td.text-\[\#04218a\],
+    body.dark-mode label.text-\[\#04218a\] {
+      color: #7dd3fc !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .text-slate-700 {
+      color: #cbd5e1 !important;
+    }
+    body.dark-mode .text-slate-600,
+    body.dark-mode .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    body.dark-mode .text-indigo-900 {
+      color: #a5b4fc !important;
+    }
+    body.dark-mode tbody.bg-white {
+      background-color: #162033 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode tbody tr:hover {
+      background-color: rgba(56, 189, 248, 0.09) !important;
+    }
+    body.dark-mode .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-300 {
+      border-color: #293852 !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-100 {
+      background-color: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .bg-slate-200 {
+      background-color: #293852 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
+    body.dark-mode select {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .cream-input {
+      background-color: #272315 !important;
+      color: #fef08a !important;
+      border-color: #6b5e28 !important;
+    }
+    body.dark-mode .bg-\[\#fef3e2\] {
+      background-color: #1e2536 !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode #excelFilterPopover,
+    body.dark-mode #combExcelFilterPopover,
+    body.dark-mode #descExcelFilterPopover,
+    body.dark-mode #invExcelFilterPopover,
+    body.dark-mode [id*="FilterPopover"],
+    body.dark-mode #modalCarga > div,
+    body.dark-mode #modalImportarPdfRem > div,
+    body.dark-mode #modalImportarRem > div,
+    body.dark-mode #modalImportarComb > div,
+    body.dark-mode #modalImportarDesc > div,
+    body.dark-mode #modalMovimiento > div {
+      background-color: #162033 !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #334155 !important;
+    }
+    body.dark-mode [id*="FilterPopover"] .bg-white,
+    body.dark-mode #excelFilterPopover .bg-white,
+    body.dark-mode #combExcelFilterPopover .bg-white,
+    body.dark-mode #descExcelFilterPopover .bg-white {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode [id*="FilterPopover"] label:hover,
+    body.dark-mode [id*="FilterPopover"] button:hover {
+      background-color: #1e293b !important;
+    }
+    body.dark-mode .bg-emerald-50\/20 {
+      background-color: rgba(16, 185, 129, 0.08) !important;
+      border-color: rgba(16, 185, 129, 0.3) !important;
+    }
+    body.dark-mode .bg-red-50\/20 {
+      background-color: rgba(239, 68, 68, 0.08) !important;
+      border-color: rgba(239, 68, 68, 0.3) !important;
+    }
+    body.dark-mode .comb-rank-card {
+      background-color: #0f172a !important;
+      border-color: #293852 !important;
+    }
+    body.dark-mode svg text {
+      fill: #cbd5e1 !important;
+    }
+    body.dark-mode svg rect.svg-pill-bg {
+      fill: #0f172a !important;
+      stroke: #334155 !important;
+    }
 
-  document.getElementById("gerRemAtrasadas").textContent = fmtEnteroPY(atrasadas5d.length);
-  document.getElementById("gerRemPendGlobal").textContent = `${pendGlobal.length} pendientes de firma en total`;
-  const barRemRiesgo = document.getElementById("gerRemRiesgoBar");
-  if (barRemRiesgo) barRemRiesgo.style.width = `${Math.max(0, Math.min(100, riesgoPct))}%`;
+    @media print {
+      .no-print { display: none !important; }
+      .control-interno-bg { background: #ffffff !important; }
+      .glass-panel { background: #ffffff !important; box-shadow: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
 
-  // 3. Tabla por Departamento
-  document.getElementById("tablaGerenciaSectores").innerHTML = ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].map(sec => {
-    const lista = remMes.filter(r => r.sector === sec);
-    const dev = lista.filter(r => r.devuelta_firmada).length;
-    const pend = lista.length - dev;
-    const pct = lista.length > 0 ? Math.round((dev / lista.length) * 100) : 100;
-    return `
-      <tr>
-        <td class="py-2.5 px-3 font-semibold text-slate-900">${NOMBRES_SECTOR[sec]}</td>
-        <td class="py-2.5 px-3 text-center font-medium">${lista.length}</td>
-        <td class="py-2.5 px-3 text-center text-emerald-700 font-semibold">${dev}</td>
-        <td class="py-2.5 px-3 text-center text-amber-600 font-semibold">${pend}</td>
-        <td class="py-2.5 px-3 text-right font-bold text-slate-900">${pct}%</td>
-      </tr>`;
-  }).join("");
+  <!-- PANTALLA DE LOGIN -->
+  <div id="loginScreen" class="min-h-screen flex flex-col">
+    <div class="mv-top-banner text-white py-5 px-4">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-5">
+        <div class="bg-white px-4 py-2.5 rounded-xl shadow-lg border border-slate-200/90 flex items-center shrink-0">
+          <img src="logo-mv.png.png" alt="Metalúrgica Vera S.A.E." class="h-12 sm:h-14 w-auto object-contain">
+        </div>
+        <div class="text-center sm:text-left sm:border-l-2 sm:border-emerald-400/50 sm:pl-5">
+          <span class="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300 mb-0.5">Sistema de Gestión y Auditoría</span>
+          <h1 class="font-industrial text-2xl sm:text-3xl font-bold text-white leading-tight">Departamento de Control Interno</h1>
+          <p class="text-xs sm:text-sm text-slate-200 mt-1 font-medium tracking-wide">Precisión en cada proceso, respaldo en cada gestión.</p>
+        </div>
+      </div>
+    </div>
 
-  // 4. Ranking de Responsables con Pendientes
-  const conteoPersonas = {};
-  pendGlobal.forEach(r => {
-    const nombre = (r.observacion || "SIN ESPECIFICAR").trim();
-    const clave = `${nombre}|||${r.sector}`;
-    conteoPersonas[clave] = (conteoPersonas[clave] || 0) + 1;
-  });
+    <div class="login-bg flex-1 flex items-center justify-center p-4">
+      <div class="glass-login rounded-2xl shadow-2xl max-w-sm w-full p-7 space-y-5 border border-white/80">
+        <div class="text-center border-b border-slate-200 pb-3">
+          <h2 class="font-industrial text-xl font-bold text-[#04218a]">Acceso al Sistema</h2>
+          <p class="text-xs text-slate-600 font-medium mt-1">Ingrese con su usuario y contraseña asignada</p>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1">Usuario</label>
+            <input type="text" id="loginUser" placeholder="Ej: Guillermo" autocomplete="username" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1">Contraseña</label>
+            <input type="password" id="loginPass" placeholder="••••" autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
+          </div>
+          <p id="loginError" class="text-xs text-red-700 font-semibold hidden bg-red-100 p-2 rounded border border-red-300"></p>
+          <button type="button" id="btnLogin" class="w-full bg-[#04218a] hover:bg-blue-800 text-white font-bold text-sm py-2.5 rounded-lg shadow-lg transition">
+            Ingresar al Sistema
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  const ranking = Object.entries(conteoPersonas)
-    .map(([k, count]) => {
-      const [persona, sec] = k.split("|||");
-      return { persona, sector: NOMBRES_SECTOR[sec] || sec, count };
-    })
-    .sort((a, b) => b.count - a.count);
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="appContainer" class="hidden min-h-screen flex flex-col">
+    <header class="mv-top-banner text-white py-4 px-4">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <div class="bg-white px-4 py-2 rounded-xl shadow-lg border border-slate-200/90 flex items-center shrink-0">
+            <img src="logo-mv.png.png" alt="Metalúrgica Vera S.A.E." class="h-11 sm:h-12 w-auto object-contain">
+          </div>
+          <div class="sm:border-l-2 sm:border-emerald-400/50 sm:pl-4">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">Auditoría &amp; Trazabilidad Operativa</span>
+            <h1 class="font-industrial text-2xl sm:text-3xl font-bold text-white leading-tight">Departamento de Control Interno</h1>
+            <p class="text-xs sm:text-sm text-slate-200 mt-0.5 font-medium tracking-wide">Precisión en cada proceso, respaldo en cada gestión.</p>
+          </div>
+        </div>
 
-  const tbodyRank = document.getElementById("tablaGerenciaRanking");
-  if (ranking.length === 0) {
-    tbodyRank.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-xs text-emerald-700 font-semibold">No hay remisiones pendientes de devolución.</td></tr>`;
-  } else {
-    tbodyRank.innerHTML = ranking.map(item => `
-      <tr>
-        <td class="py-2 px-3 font-medium text-slate-900">${item.persona}</td>
-        <td class="py-2 px-3 text-center text-xs text-slate-500">${item.sector}</td>
-        <td class="py-2 px-3 text-center font-bold text-rose-600">${item.count}</td>
-      </tr>`).join("");
-  }
+        <div class="no-print flex flex-wrap items-center justify-center gap-2">
+          <span id="syncStatus" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-amber-500/20 text-amber-200 border border-amber-400/40">● Conectando...</span>
+          <span id="usuarioActivoBadge" class="text-xs bg-white/15 px-3 py-1.5 rounded-lg border border-white/25 font-semibold"></span>
+          <button type="button" id="btnToggleDarkMode" onclick="alternarModoOscuro()" title="Alternar tema claro / oscuro" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-white/25 shadow transition">🌙 Oscuro</button>
+          <button type="button" id="btnRespaldoTotal" onclick="descargarBackupCompleto()" title="Descarga un Excel consolidado con todos los módulos del departamento" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-600 shadow transition">💾 Respaldo Total</button>
+          <button type="button" onclick="cerrarSesion()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition">Salir</button>
+        </div>
+      </div>
 
-  // 5. Resumen Ejecutivo de Combustible
-  const listaComb = Array.isArray(registrosCombustible) ? registrosCombustible : [];
-  const badgePeriodo = document.getElementById("gerCombPeriodoBadge");
-  if (badgePeriodo) badgePeriodo.textContent = mesGer ? `Filtro Mes: ${mesGer}` : "Acumulado General";
+      <div id="barraModulosPrincipales" class="no-print max-w-7xl mx-auto mt-4 pt-3 border-t border-white/15 flex flex-wrap justify-center sm:justify-start gap-2">
+        <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#16a34a] text-white shadow-md transition">📦 Inventarios</button>
+        <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">📋 Remisiones</button>
+        <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">⛽ Combustibles</button>
+        <button type="button" onclick="cambiarModulo('descuentos')" id="mod-descuentos" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">💸 Descuentos</button>
+        <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">📊 Resumen Gerencial</button>
+      </div>
+    </header>
 
-  let totalLitros = 0;
-  let totalGasto = 0;
-  let totalImpacto = 0;
-  let totalLitrosDesvio = 0;
-  let enRango = 0;
-  let evaluables = 0;
-  const porMovil = new Map();
+    <main class="control-interno-bg flex-1 px-4 py-6">
 
-  listaComb.forEach(r => {
-    if (typeof window.calcularMetricasCombustible === "function") {
-      const m = window.calcularMetricasCombustible(r);
-      totalLitros += Number(m.litros || 0);
-      totalGasto += Number(m.importe || 0);
-      totalImpacto += Number(m.impactoGs || 0);
-      totalLitrosDesvio += Number(m.litrosDesvio || 0);
+      <!-- MÓDULO 1: CONTROL DE INVENTARIO -->
+      <div id="modulo-inventario" class="max-w-7xl mx-auto space-y-4">
+        <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a] text-center">Control de Inventario</h2>
 
-      if (m.estado === "AHORRO" || m.estado === "EN RANGO" || m.estado === "EXCEDIDO") {
-        evaluables++;
-        if (m.estado === "AHORRO" || m.estado === "EN RANGO") enRango++;
+        <div class="no-print flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5 glass-panel p-1 rounded-lg border border-slate-300/80">
+            <button type="button" onclick="cambiarTab('inventario')" id="tab-inventario" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#0275d8] text-white shadow-sm">Inventario General (<span id="kpiItems">0</span>)</button>
+            <button type="button" onclick="cambiarTab('auditoria')" id="tab-auditoria" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100">Diferencias (<span id="kpiDiferencias">0</span>)</button>
+            <button type="button" onclick="cambiarTab('kardex')" id="tab-kardex" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100">Historial de Movimientos / Auditoría</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="descargarPlantilla()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-md shadow transition">Plantilla Excel</button>
+            <button type="button" onclick="imprimirReporte(false)" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">Imprimir reporte</button>
+            <button type="button" onclick="imprimirReporte(true)" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">Imprimir ordenado</button>
+            <button type="button" onclick="exportarExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">Exportar Excel</button>
+            <button type="button" onclick="abrirModalCarga()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2.5 rounded-md shadow transition">Cargar inventario</button>
+          </div>
+        </div>
+
+        <div id="view-inventario" class="space-y-3">
+          <div class="no-print flex flex-col sm:flex-row gap-2">
+            <input type="text" id="buscador" oninput="renderTabla()" placeholder="Buscar por código o producto..." class="flex-1 px-4 py-2.5 text-sm glass-panel rounded-md border border-slate-300/80 focus:outline-none focus:ring-2 focus:ring-[#0275d8]">
+            <select id="filtroEstado" onchange="renderTabla()" class="px-3 py-2.5 text-sm glass-panel rounded-md border border-slate-300/80">
+              <option value="TODOS">Todos los productos</option>
+              <option value="PENDIENTE">No contados (Pendientes)</option>
+              <option value="CONTADO">Ya contados</option>
+              <option value="DIFERENCIA">Con Diferencia (Físico ≠ F9)</option>
+            </select>
+            <button type="button" onclick="limpiarFiltrosInventario()" class="px-3.5 py-2.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md border border-slate-300 transition shrink-0">Limpiar filtros Excel</button>
+          </div>
+          <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
+            <div class="overflow-x-auto max-h-[62vh]">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-[#0275d8] text-white text-xs font-bold border-b border-blue-700">
+                    <th class="py-3 px-3 border-r border-blue-400/40">Codigo</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Descripción de Producto</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">UM</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Unidades</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Stock F9</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Diferencia</th>
+                    <th class="py-3 px-3 text-center border-r border-blue-400/40">Cantidad Fisica</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Ubicación</th>
+                    <th class="no-print py-3 px-3 text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaInventario" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-auditoria" class="hidden space-y-3">
+          <div class="no-print flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 glass-panel p-3.5 rounded-md border border-slate-300">
+            <p class="text-xs text-slate-700">Comparativa automática entre <b>Stock F9</b> y <b>Cantidad Fisica</b> ingresada. <span class="text-[#04218a] font-semibold">(Solo el Administrador Guillermo puede aplicar el ajuste masivo al Stock F9).</span></p>
+            <button type="button" id="btnAplicarAjustes" onclick="aplicarAjustesAuditoria()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow shrink-0">🔒 Aplicar Ajustes al Stock F9</button>
+          </div>
+          <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
+            <div class="overflow-x-auto max-h-[60vh]">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-[#0275d8] text-white text-xs font-bold">
+                    <th class="py-3 px-3 border-r border-blue-400/40">Codigo</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Descripción de Producto</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">UM</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Stock F9</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Cantidad Fisica</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Diferencia</th>
+                    <th class="py-3 px-3">Ubicación</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaAuditoria" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-kardex" class="hidden">
+          <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
+            <div class="overflow-x-auto max-h-[62vh]">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-[#0275d8] text-white text-xs font-bold">
+                    <th class="py-3 px-3 border-r border-blue-400/40">Fecha / Hora</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Tipo</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Codigo / Ref.</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Descripción</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Cantidad</th>
+                    <th class="py-3 px-3 text-right border-r border-blue-400/40">Saldo Stock F9</th>
+                    <th class="py-3 px-3 border-r border-blue-400/40">Motivo / Detalle</th>
+                    <th class="py-3 px-3">Responsable</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaKardex" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÓDULO 2: CONTROL DE REMISIONES -->
+      <div id="modulo-remisiones" class="hidden max-w-7xl mx-auto space-y-4">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a]">
+            Control de Remisiones - <span id="tituloSectorRem" class="text-[#0275d8]">Logística</span>
+          </h2>
+          <div id="selectorSectoresRem" class="no-print flex flex-wrap gap-1.5 glass-panel p-1.5 rounded-lg border border-slate-300">
+            <button type="button" onclick="cambiarSectorRem('LOGISTICA')" id="sec-LOGISTICA" class="px-4 py-2 rounded-md text-xs font-bold bg-[#04218a] text-white shadow">🚚 Logística</button>
+            <button type="button" onclick="cambiarSectorRem('MANTENIMIENTO')" id="sec-MANTENIMIENTO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">🔧 Mantenimiento</button>
+            <button type="button" onclick="cambiarSectorRem('DEPOSITO')" id="sec-DEPOSITO" class="px-4 py-2 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">🏭 Depósito</button>
+          </div>
+        </div>
+
+        <div id="alertaCorrelatividad" class="hidden bg-red-50 border-l-4 border-red-600 p-3.5 rounded-md shadow-sm flex items-start gap-3">
+          <span class="text-lg leading-none">🚨</span>
+          <div class="text-xs text-red-900">
+            <p class="font-bold uppercase">Alerta de Control Interno: Salto de Correlatividad Detectado</p>
+            <p id="textoCorrelatividad" class="mt-0.5 font-medium"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-[#0275d8]">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Remisiones de Hoy</p>
+            <p id="kpiRemHoy" class="text-2xl font-bold text-[#04218a] mt-0.5">0</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-indigo-600">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total del Mes Seleccionado</p>
+            <p id="kpiRemMes" class="text-2xl font-bold text-indigo-900 mt-0.5">0</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-amber-500">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Pendientes de Firma</p>
+            <p id="kpiRemPendientes" class="text-2xl font-bold text-amber-600 mt-0.5">0</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-emerald-600">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Devueltas Firmadas</p>
+            <p id="kpiRemFirmadas" class="text-2xl font-bold text-emerald-700 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-slate-700">Mes de archivo:</label>
+            <input type="month" id="filtroMesRem" onchange="renderTablaRemisiones()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white">
+            <button type="button" onclick="verTodosLosMesesRem()" class="px-2.5 py-1.5 text-xs font-medium bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Ver todo el historial</button>
+            <button type="button" onclick="limpiarFiltrosRem()" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:underline">Limpiar filtros Excel</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="abrirModalImportarPdfRem()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">📄 Importar PDFs (Lote)</button>
+            <button type="button" onclick="abrirModalImportarRem()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Importar Excel</button>
+            <button type="button" onclick="exportarRemisionesExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Exportar Mes a Excel</button>
+            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Imprimir Planilla</button>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
+          <div class="overflow-x-auto max-h-[68vh]">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-[#f8d7be] text-slate-900 text-xs font-bold border-b border-amber-300 select-none">
+                  <th class="py-2.5 px-2 text-center border-r border-amber-300/70 w-16">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>ITEM</span>
+                      <button type="button" id="btnFilter-item" onclick="abrirFiltroExcelRem(event, 'item', 'ITEM')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Nº REMISION</span>
+                      <button type="button" id="btnFilter-nro_remision" onclick="abrirFiltroExcelRem(event, 'nro_remision', 'Nº REMISION')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Nº REG.</span>
+                      <button type="button" id="btnFilter-nro_reg" onclick="abrirFiltroExcelRem(event, 'nro_reg', 'Nº REG.')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>FECHA</span>
+                      <button type="button" id="btnFilter-fecha" onclick="abrirFiltroExcelRem(event, 'fecha', 'FECHA')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>CANT. ARCH.</span>
+                      <button type="button" id="btnFilter-cant_arch" onclick="abrirFiltroExcelRem(event, 'cant_arch', 'CANT. ARCH.')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-3 border-r border-amber-300/70">
+                    <div class="flex items-center justify-between gap-1">
+                      <span>OBSERVACION (QUIÉN RETIRA)</span>
+                      <button type="button" id="btnFilter-observacion" onclick="abrirFiltroExcelRem(event, 'observacion', 'OBSERVACION')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>ANTIGÜEDAD</span>
+                      <button type="button" id="btnFilter-antiguedad" onclick="abrirFiltroExcelRem(event, 'antiguedad', 'ANTIGÜEDAD')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>DEVOLUCIÓN FIRMADA</span>
+                      <button type="button" id="btnFilter-devuelta_firmada" onclick="abrirFiltroExcelRem(event, 'devuelta_firmada', 'DEVOLUCIÓN FIRMADA')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-amber-300/70">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>CARGADO POR</span>
+                      <button type="button" id="btnFilter-cargado_por" onclick="abrirFiltroExcelRem(event, 'cargado_por', 'CARGADO POR')" class="no-print px-1 py-0.5 rounded bg-white/75 hover:bg-white border border-amber-400/80 text-[10px] leading-none text-slate-700">▼</button>
+                    </div>
+                  </th>
+                  <th class="no-print py-2.5 px-2 text-center w-12">Borrar</th>
+                </tr>
+              </thead>
+              <tbody id="tablaRemisiones" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- POPOVER AUTOFILTRO ESTILO EXCEL PARA REMISIONES -->
+      <div id="excelFilterPopover" class="hidden fixed z-50 w-64 max-h-[82vh] overflow-y-auto bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+          <span id="excelFilterTitle" class="font-bold text-[#04218a] uppercase">Columna</span>
+          <button type="button" onclick="cerrarFiltroExcelRem()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+
+        <div class="space-y-1">
+          <button type="button" onclick="ordenarDesdeExcelRem('ASC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬆</span> Ordenar de Menor a Mayor
+          </button>
+          <button type="button" onclick="ordenarDesdeExcelRem('DESC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬇</span> Ordenar de Mayor a Menor
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-2 space-y-1.5">
+          <input type="text" id="excelFilterSearch" oninput="filtrarCheckboxesExcelRem()" placeholder="Buscar en esta columna..." class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0275d8]">
+          <div class="max-h-36 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
+            <label class="flex items-center gap-1.5 font-bold text-[#04218a] border-b border-slate-100 pb-1 cursor-pointer">
+              <input type="checkbox" id="excelFilterSelectAll" onchange="toggleSelectAllExcelRem(this.checked)" checked>
+              <span>(Seleccionar todo)</span>
+            </label>
+            <div id="excelFilterList" class="space-y-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-slate-200">
+          <button type="button" onclick="limpiarColumnaExcelRem()" class="text-[11px] font-semibold text-red-600 hover:underline">Borrar filtro</button>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="cerrarFiltroExcelRem()" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancelar</button>
+            <button type="button" onclick="aplicarFiltroExcelRem()" class="px-3 py-1 rounded bg-[#0275d8] hover:bg-[#025aa5] text-white font-bold">Aceptar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÓDULO 3: CONSUMO DE COMBUSTIBLE -->
+      <div id="modulo-combustible" class="hidden max-w-[96rem] mx-auto space-y-4">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a]">Control de Flota y Rendimiento de Combustible</h2>
+          <div class="no-print flex flex-wrap gap-1.5 glass-panel p-1 rounded-lg border border-slate-300">
+            <button type="button" onclick="cambiarTabCombustible('detalle')" id="tab-comb-detalle" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm">Registro Mensual (<span id="kpiCombReg">0</span>)</button>
+            <button type="button" onclick="cambiarTabCombustible('kpis')" id="tab-comb-kpis" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">📊 Tablero Gerencial KPIs</button>
+            <button type="button" onclick="cambiarTabCombustible('resumen')" id="tab-comb-resumen" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">Resumen Acumulado por Móvil</button>
+            <button type="button" onclick="cambiarTabCombustible('parametros')" id="tab-comb-parametros" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">⚙️ Parámetros de Flota (L/100)</button>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 1: REGISTRO MENSUAL -->
+        <div id="view-comb-detalle" class="space-y-3">
+          <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs font-bold text-[#04218a]">Año:</label>
+              <select id="filtroAnioComb" onchange="sincronizarFiltroAnioComb('tabla')" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+                <option value="TODOS" selected>Todos los años</option>
+              </select>
+              <button type="button" onclick="limpiarFiltrosCombustible()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Limpiar filtros Excel</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="vaciarDatosCombustible()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">🗑️ Vaciar Datos</button>
+              <button type="button" onclick="abrirModalCombustible()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 rounded-md shadow">📤 Importar Excel Surtidor / Historial</button>
+              <button type="button" onclick="exportarCombustibleExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Exportar a Excel</button>
+              <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Imprimir Reporte</button>
+            </div>
+          </div>
+
+          <!-- BUSCADOR RÁPIDO REGISTRO MENSUAL -->
+          <div class="no-print flex justify-end">
+            <input type="text" placeholder="Buscar móvil o chapa..." oninput="filtrarBusquedaCombustible(this.value)"
+              class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#0275d8] w-64">
+          </div>
+
+          <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
+            <div class="overflow-x-auto max-h-[70vh]">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-[#04218a] text-white font-bold select-none">
+                    <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <span>Móvil N°</span>
+                        <button type="button" id="btnCombFilter-movil" onclick="abrirFiltroExcelComb(event, 'movil', 'Móvil N°')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2.5 border-r border-blue-400/30">
+                      <div class="flex items-center justify-between gap-1">
+                        <span>Vehículo / Chapa</span>
+                        <button type="button" id="btnCombFilter-descripcion" onclick="abrirFiltroExcelComb(event, 'descripcion', 'Vehículo / Chapa')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <span>Año</span>
+                        <button type="button" id="btnCombFilter-anio" onclick="abrirFiltroExcelComb(event, 'anio', 'Año')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <span>Mes</span>
+                        <button type="button" id="btnCombFilter-mes" onclick="abrirFiltroExcelComb(event, 'mes', 'Mes')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Distancia (km)</span>
+                        <button type="button" id="btnCombFilter-distancia_km" onclick="abrirFiltroExcelComb(event, 'distancia_km', 'Distancia (km)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Litros (L)</span>
+                        <button type="button" id="btnCombFilter-litros" onclick="abrirFiltroExcelComb(event, 'litros', 'Litros (L)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Rend. Real</span>
+                        <button type="button" id="btnCombFilter-rend_real" onclick="abrirFiltroExcelComb(event, 'rend_real', 'Rend. Real (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Permitido</span>
+                        <button type="button" id="btnCombFilter-permitido" onclick="abrirFiltroExcelComb(event, 'permitido', 'Permitido (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Desvío</span>
+                        <button type="button" id="btnCombFilter-desvio" onclick="abrirFiltroExcelComb(event, 'desvio', 'Desvío (L/100)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Litros Exc./Aho.</span>
+                        <button type="button" id="btnCombFilter-litros_desvio" onclick="abrirFiltroExcelComb(event, 'litros_desvio', 'Litros Exc./Aho.')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <span>Estado</span>
+                        <button type="button" id="btnCombFilter-estado" onclick="abrirFiltroExcelComb(event, 'estado', 'Estado')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Precio</span>
+                        <button type="button" id="btnCombFilter-precio" onclick="abrirFiltroExcelComb(event, 'precio', 'Precio (Gs./L)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Importe Total</span>
+                        <button type="button" id="btnCombFilter-importe_gs" onclick="abrirFiltroExcelComb(event, 'importe_gs', 'Importe Total (Gs.)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                      <div class="inline-flex items-center justify-end gap-1">
+                        <span>Impacto Desvío</span>
+                        <button type="button" id="btnCombFilter-impacto_gs" onclick="abrirFiltroExcelComb(event, 'impacto_gs', 'Impacto Desvío (Gs.)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                      </div>
+                    </th>
+                    <th class="no-print py-2.5 px-1.5 text-center">Borrar</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaCombustibleDetalle" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: TABLERO GERENCIAL DE KPIS -->
+        <div id="view-comb-kpis" class="hidden space-y-4">
+          <div class="no-print glass-panel p-3.5 rounded-xl border border-slate-300 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center gap-1.5">
+                <label class="text-xs font-bold text-[#04218a]">📅 Año:</label>
+                <select id="filtroKpiCombAnio" onchange="sincronizarFiltroAnioComb('kpi')" class="px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+                  <option value="TODOS">Todos los años</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label class="text-xs font-bold text-[#04218a]">🗓️ Mes:</label>
+                <select id="filtroKpiCombMes" onchange="renderKpisCombustible()" class="px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+                  <option value="TODOS">Todos los meses</option>
+                  <option value="Enero">Enero</option>
+                  <option value="Febrero">Febrero</option>
+                  <option value="Marzo">Marzo</option>
+                  <option value="Abril">Abril</option>
+                  <option value="Mayo">Mayo</option>
+                  <option value="Junio">Junio</option>
+                  <option value="Julio">Julio</option>
+                  <option value="Agosto">Agosto</option>
+                  <option value="Septiembre">Septiembre</option>
+                  <option value="Octubre">Octubre</option>
+                  <option value="Noviembre">Noviembre</option>
+                  <option value="Diciembre">Diciembre</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label class="text-xs font-bold text-[#04218a]">🚛 Tipo:</label>
+                <select id="filtroKpiCombTipo" onchange="renderKpisCombustible()" class="px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a]">
+                  <option value="TODOS">Toda la flota</option>
+                  <option value="CAMION">Camiones</option>
+                  <option value="CAMIONETA">Camionetas / Utilitarios</option>
+                  <option value="GRUA">Grúas / Horómetro</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label class="text-xs font-bold text-[#04218a]">🚐 Móvil:</label>
+                <select id="filtroKpiCombMovil" onchange="renderKpisCombustible()" class="px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-md bg-white text-[#04218a] max-w-[230px]">
+                  <option value="TODOS">Todos los móviles</option>
+                </select>
+              </div>
+              <button type="button" onclick="resetearFiltrosKpiComb()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md">Ver todo</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="kpiCombVarPeriodo" class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">Vista acumulada</span>
+              <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-1.5 rounded-md shadow">🖨️ Imprimir</button>
+            </div>
+          </div>
+
+          <div id="alertaAuditoriaCombKpi" class="hidden bg-amber-50 border-l-4 border-amber-500 p-3 rounded-lg shadow-xs flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs text-amber-950">
+              <span class="text-base">⚠️</span>
+              <div>
+                <span class="font-extrabold uppercase">Auditoría de Integridad de Datos:</span>
+                <span id="textoAuditoriaCombKpi" class="font-medium ml-1"></span>
+              </div>
+            </div>
+            <button type="button" onclick="cambiarTabCombustible('detalle')" class="no-print text-[11px] font-bold text-amber-900 underline shrink-0">Revisar en tabla</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="glass-panel rounded-xl p-3.5 border-t-4 border-[#04218a]">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Gasto Total Flota</span>
+                <span id="kpiCombGastoVar" class="text-[11px] font-extrabold"></span>
+              </div>
+              <p id="kpiCombGasto" class="text-xl font-extrabold text-slate-900 mt-1">Gs. 0</p>
+              <p id="kpiCombPrecioProm" class="text-[11px] font-semibold text-slate-500 mt-1">Precio prom: Gs. 0/L</p>
+            </div>
+
+            <div class="glass-panel rounded-xl p-3.5 border-t-4 border-indigo-600">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Combustible Cargado</span>
+                <span id="kpiCombLitrosVar" class="text-[11px] font-extrabold"></span>
+              </div>
+              <p id="kpiCombLitros" class="text-xl font-extrabold text-indigo-900 mt-1">0 L</p>
+              <p id="kpiCombLitrosDesvio" class="text-[11px] font-bold text-slate-600 mt-1">Desvío: 0 L</p>
+            </div>
+
+            <div class="glass-panel rounded-xl p-3.5 border-t-4 border-sky-600">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Recorrido &amp; Costo/Km</span>
+                <span id="kpiCombKmVar" class="text-[11px] font-extrabold"></span>
+              </div>
+              <p id="kpiCombKm" class="text-xl font-extrabold text-[#04218a] mt-1">0 km</p>
+              <p id="kpiCombCostoKm" class="text-[11px] font-bold text-sky-700 mt-1">Costo: Gs. 0 / km</p>
+            </div>
+
+            <div class="glass-panel rounded-xl p-3.5 border-t-4 border-red-600">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Sobrecosto por Excesos</span>
+                <span class="text-[10px] font-bold text-red-600">Pérdida</span>
+              </div>
+              <p id="kpiCombSobrecosto" class="text-xl font-extrabold text-red-600 mt-1">+Gs. 0</p>
+              <p id="kpiCombAhorroSub" class="text-[11px] font-bold text-emerald-700 mt-1">Ahorro compensado: -Gs. 0</p>
+            </div>
+
+            <div class="glass-panel rounded-xl p-3.5 border-t-4 border-amber-500">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Impacto Neto Desvío</span>
+                <span id="kpiCombImpactoVar" class="text-[11px] font-extrabold"></span>
+              </div>
+              <p id="kpiCombImpacto" class="text-xl font-extrabold text-red-600 mt-1">Gs. 0</p>
+              <p id="kpiCombCumplimientoTxt" class="text-[11px] font-semibold text-slate-600 mt-1">Cumplimiento: 0%</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div class="lg:col-span-4 space-y-3 flex flex-col justify-between">
+              <div class="glass-panel rounded-xl p-4 border border-slate-300">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+                  <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🧭 Índice de Cumplimiento (L/100)</span>
+                  <span class="text-[10px] font-semibold text-slate-500">Evaluaciones</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <div id="combGaugeChart" class="flex flex-col items-center justify-center shrink-0"></div>
+                  <div class="space-y-1.5 text-xs flex-1 border-l border-slate-200 pl-3">
+                    <div class="flex justify-between">
+                      <span class="text-slate-600 font-medium">Unidades Únicas:</span>
+                      <span id="kpiCombFlotaTotal" class="font-extrabold text-slate-900">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-emerald-700 font-semibold">Controles En Rango:</span>
+                      <span id="kpiCombFlotaOk" class="font-extrabold text-emerald-700">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-red-600 font-semibold">Controles Excedidos:</span>
+                      <span id="kpiCombFlotaExc" class="font-extrabold text-red-600">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-amber-600 font-semibold">Grúas / Horómetro:</span>
+                      <span id="kpiCombFlotaGrua" class="font-extrabold text-amber-600">0</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-panel rounded-xl p-4 border border-slate-300 flex-1 flex flex-col justify-between">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+                  <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">🚛 Participación de Consumo</span>
+                  <span class="text-[10px] font-semibold text-slate-500">Por tipo de flota</span>
+                </div>
+                <div id="combDonutChart" class="flex items-center gap-4 my-auto"></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                <div>
+                  <span class="text-xs font-bold text-[#04218a] uppercase tracking-wide">📈 Evolución Mensual de Consumo y Rendimiento</span>
+                  <p id="subtituloEvolucionComb" class="text-[11px] text-slate-500">Panel superior: Rendimiento real promedio (L/100 km) • Panel inferior: Volumen cargado (Litros)</p>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-bold">
+                  <span class="inline-flex items-center gap-1.5 text-[#0275d8]"><span class="w-2.5 h-2.5 rounded-full bg-[#0275d8]"></span>Rend. Real (L/100)</span>
+                  <span class="inline-flex items-center gap-1.5 text-amber-600"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span>Litros Cargados</span>
+                </div>
+              </div>
+              <div id="combMonthlyComboChart" class="w-full overflow-x-auto my-auto"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="glass-panel rounded-xl p-4 border border-red-200 bg-red-50/15">
+              <div class="flex items-center justify-between border-b border-red-200 pb-2 mb-3">
+                <span class="text-xs font-extrabold text-red-800 uppercase tracking-wide">🚨 Top 5 Mayor Sobrecosto (Excedidos sobre Límite)</span>
+                <span class="text-[10px] font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">Prioridad Auditoría</span>
+              </div>
+              <div id="rankingCombPeor" class="space-y-2"></div>
+            </div>
+
+            <div class="glass-panel rounded-xl p-4 border border-emerald-200 bg-emerald-50/15">
+              <div class="flex items-center justify-between border-b border-emerald-200 pb-2 mb-3">
+                <span class="text-xs font-extrabold text-emerald-800 uppercase tracking-wide">🏆 Top 5 Mayor Ahorro (Eficiencia bajo Límite)</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Buen Desempeño</span>
+              </div>
+              <div id="rankingCombMejor" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 3: RESUMEN ACUMULADO POR MÓVIL -->
+        <div id="view-comb-resumen" class="hidden glass-panel rounded-md overflow-hidden border border-slate-300">
+          <div class="overflow-x-auto max-h-[65vh]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-[#0275d8] text-white font-bold">
+                  <th class="py-2.5 px-2.5 text-center border-r border-blue-400/30">Móvil N°</th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">Vehículo / Chapa</th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Meses Reg.</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Distancia Total (km)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Combustible Total (L)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Rend. Prom. (L/100)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Permitido (L/100)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Balance Litros</th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">Meses Exc.</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Gasto Total (Gs.)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Sobrecosto Excesos (Gs.)</th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">Ahorro Eficiencia (Gs.)</th>
+                  <th class="py-2.5 px-2.5 text-right">Impacto Neto (Gs.)</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCombustibleResumen" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 4: PARÁMETROS DE FLOTA -->
+        <div id="view-comb-parametros" class="hidden space-y-3">
+          <div class="glass-panel p-4 rounded-lg border border-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-[#04218a]">Catálogo Oficial de Móviles y Consumo Permitido (L/100 km)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Cuando importes un reporte del surtidor, el sistema buscará aquí el límite permitido de cada móvil.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <input type="text" id="nuevoParamMovil" placeholder="Móvil N°" class="w-20 px-2.5 py-1.5 text-xs border rounded bg-white">
+              <input type="text" id="nuevoParamDesc" placeholder="Chapa y Modelo" class="w-48 px-2.5 py-1.5 text-xs border rounded bg-white">
+              <input type="number" step="any" id="nuevoParamPerm" placeholder="L/100 km" class="w-24 px-2.5 py-1.5 text-xs border rounded bg-white">
+              <button type="button" onclick="agregarParametroFlota()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-bold px-3 py-1.5 rounded shadow">+ Agregar Móvil</button>
+            </div>
+          </div>
+
+          <!-- BUSCADOR RÁPIDO PARÁMETROS DE FLOTA -->
+          <div class="no-print flex justify-end">
+            <input type="text" placeholder="Buscar en parámetros..." oninput="filtrarBusquedaParametrosFlota(this.value)"
+              class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#0275d8] w-64">
+          </div>
+
+          <div class="glass-panel rounded-md overflow-hidden border border-slate-300">
+            <div class="overflow-x-auto max-h-[55vh]">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-[#04218a] text-white font-bold">
+                    <th class="py-2.5 px-3 text-center border-r border-blue-400/30 w-24">Móvil N°</th>
+                    <th class="py-2.5 px-3 border-r border-blue-400/30">Chapa / Descripción del Vehículo</th>
+                    <th class="py-2.5 px-3 text-center border-r border-blue-400/30 w-44">Tipo de Control</th>
+                    <th class="py-2.5 px-3 text-center border-r border-blue-400/30 w-44">Promedio Permitido (L/100 km)</th>
+                    <th class="no-print py-2.5 px-2 text-center w-20">Eliminar</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaParametrosFlota" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POPOVER AUTOFILTRO ESTILO EXCEL PARA COMBUSTIBLE -->
+      <div id="combExcelFilterPopover" class="hidden fixed z-50 w-64 max-h-[82vh] overflow-y-auto bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+          <span id="combExcelFilterTitle" class="font-bold text-[#04218a] uppercase">Columna</span>
+          <button type="button" onclick="cerrarFiltroExcelComb()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+
+        <div class="space-y-1">
+          <button type="button" onclick="ordenarDesdeExcelComb('ASC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬆</span> Ordenar de Menor a Mayor
+          </button>
+          <button type="button" onclick="ordenarDesdeExcelComb('DESC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬇</span> Ordenar de Mayor a Menor
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-2 space-y-1.5">
+          <input type="text" id="combExcelFilterSearch" oninput="filtrarCheckboxesExcelComb()" placeholder="Buscar en esta columna..." class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0275d8]">
+          <div class="max-h-36 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
+            <label class="flex items-center gap-1.5 font-bold text-[#04218a] border-b border-slate-100 pb-1 cursor-pointer">
+              <input type="checkbox" id="combExcelFilterSelectAll" onchange="toggleSelectAllExcelComb(this.checked)" checked>
+              <span>(Seleccionar todo)</span>
+            </label>
+            <div id="combExcelFilterList" class="space-y-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-slate-200">
+          <button type="button" onclick="limpiarColumnaExcelComb()" class="text-[11px] font-semibold text-red-600 hover:underline">Borrar filtro</button>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="cerrarFiltroExcelComb()" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancelar</button>
+            <button type="button" onclick="aplicarFiltroExcelComb()" class="px-3 py-1 rounded bg-[#0275d8] hover:bg-[#025aa5] text-white font-bold">Aceptar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÓDULO 4: CONTROL DE DESCUENTOS -->
+      <div id="modulo-descuentos" class="hidden max-w-[96rem] mx-auto space-y-4">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a]">Control de Descuentos</h2>
+          <div class="no-print flex flex-wrap gap-1.5 glass-panel p-1 rounded-lg border border-slate-300">
+            <button type="button" onclick="cambiarTabDescuentos('detalle')" id="tab-desc-detalle" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-[#0275d8] text-white shadow-sm">Detalle de Descuentos (<span id="kpiDescItems">0</span>)</button>
+            <button type="button" onclick="cambiarTabDescuentos('resumen')" id="tab-desc-resumen" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-700 hover:bg-slate-100">Resumen Consolidado por Funcionario</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-red-600">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Pendiente a Descontar</p>
+            <p id="kpiDescPendiente" class="text-lg sm:text-xl font-bold text-red-700 mt-0.5">Gs. 0</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-amber-500">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">En Plan de Cuotas</p>
+            <p id="kpiDescCuotas" class="text-lg sm:text-xl font-bold text-amber-700 mt-0.5">Gs. 0</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-emerald-600">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Ya Descontado</p>
+            <p id="kpiDescDescontado" class="text-lg sm:text-xl font-bold text-emerald-700 mt-0.5">Gs. 0</p>
+          </div>
+          <div class="glass-panel rounded-lg p-3.5 border-l-4 border-[#0275d8]">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Funcionarios con Saldo</p>
+            <p id="kpiDescPersonas" class="text-lg sm:text-xl font-bold text-[#04218a] mt-0.5">0</p>
+          </div>
+        </div>
+
+        <div class="no-print glass-panel p-3 rounded-lg flex flex-wrap items-center justify-between gap-3 border border-slate-300">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="fDescNombre" oninput="renderDescuentos()" placeholder="Buscar funcionario..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+            <input type="text" id="fDescArticulo" oninput="renderDescuentos()" placeholder="Código o artículo..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+            <input type="month" id="fDescMes" onchange="renderDescuentos()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+            <button type="button" onclick="limpiarFiltrosDescuentos()" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:underline">Limpiar filtros Excel</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="abrirModalImportarDesc()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">📤 Importar Excel</button>
+            <button type="button" onclick="exportarDescuentosExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Exportar a Excel</button>
+            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Imprimir Planilla</button>
+          </div>
+        </div>
+
+        <div class="no-print bg-[#fef3e2] border border-amber-300 rounded-lg p-3.5 shadow-sm">
+          <p class="text-xs font-bold text-[#04218a] mb-2 uppercase tracking-wide">➕ Registrar Nuevo Descuento</p>
+          <div class="grid grid-cols-2 sm:grid-cols-6 lg:grid-cols-12 gap-2 items-end">
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Fecha *</label>
+              <input type="date" id="descFecha" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div class="col-span-2 lg:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Funcionario *</label>
+              <input type="text" id="descNombre" placeholder="Ej: MARCIAL MARTINEZ" class="w-full px-2.5 py-1.5 text-xs uppercase bg-white border border-slate-300 rounded">
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Código</label>
+              <input type="text" id="descCodigo" oninput="autocompletarArticuloDescuento()" placeholder="16396" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div class="col-span-2 lg:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Artículo / Herramienta *</label>
+              <input type="text" id="descArticulo" placeholder="Descripción..." class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Cant.</label>
+              <input type="number" id="descCantidad" value="1" min="0" step="any" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Precio Un.</label>
+              <input type="number" id="descPrecioUn" placeholder="31693" min="0" step="any" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Estado</label>
+              <select id="descEstado" class="w-full px-1.5 py-1.5 text-xs bg-white border border-slate-300 rounded">
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="EN CUOTAS">En Cuotas</option>
+                <option value="DESCONTADO">Descontado</option>
+              </select>
+            </div>
+            <div class="col-span-2 lg:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Observación</label>
+              <div class="flex gap-1">
+                <input type="text" id="descObservacion" placeholder="Obs..." class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded">
+                <button type="button" onclick="agregarDescuento()" class="bg-[#1e7e34] hover:bg-[#155724] text-white font-bold text-xs px-3 py-1.5 rounded shadow shrink-0">Guardar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-desc-detalle" class="glass-panel rounded-md overflow-hidden border border-slate-300">
+          <div class="overflow-x-auto max-h-[62vh]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-[#04218a] text-white font-bold select-none">
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Fecha</span>
+                      <button type="button" id="btnDescFilter-fecha" onclick="abrirFiltroExcelDesc(event, 'fecha', 'Fecha')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">
+                    <div class="flex items-center justify-between gap-1">
+                      <span>Nombre</span>
+                      <button type="button" id="btnDescFilter-nombre" onclick="abrirFiltroExcelDesc(event, 'nombre', 'Nombre')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Código</span>
+                      <button type="button" id="btnDescFilter-codigo" onclick="abrirFiltroExcelDesc(event, 'codigo', 'Código')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">
+                    <div class="flex items-center justify-between gap-1">
+                      <span>Artículos</span>
+                      <button type="button" id="btnDescFilter-articulo" onclick="abrirFiltroExcelDesc(event, 'articulo', 'Artículos')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Cant.</span>
+                      <button type="button" id="btnDescFilter-cantidad" onclick="abrirFiltroExcelDesc(event, 'cantidad', 'Cantidad')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Precio Un.</span>
+                      <button type="button" id="btnDescFilter-precio_un" onclick="abrirFiltroExcelDesc(event, 'precio_un', 'Precio Un.')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 text-right border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <span>Total (Gs.)</span>
+                      <button type="button" id="btnDescFilter-total" onclick="abrirFiltroExcelDesc(event, 'total', 'Total (Gs.)')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2 text-center border-r border-blue-400/30">
+                    <div class="inline-flex items-center justify-center gap-1">
+                      <span>Estado</span>
+                      <button type="button" id="btnDescFilter-estado" onclick="abrirFiltroExcelDesc(event, 'estado', 'Estado')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="py-2.5 px-2.5 border-r border-blue-400/30">
+                    <div class="flex items-center justify-between gap-1">
+                      <span>Observación</span>
+                      <button type="button" id="btnDescFilter-observacion" onclick="abrirFiltroExcelDesc(event, 'observacion', 'Observación')" class="no-print px-1 py-0.5 rounded bg-white/20 hover:bg-white/35 text-[10px] leading-none text-white">▼</button>
+                    </div>
+                  </th>
+                  <th class="no-print py-2.5 px-1.5 text-center">Borrar</th>
+                </tr>
+              </thead>
+              <tbody id="tablaDescuentosDetalle" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="view-desc-resumen" class="hidden glass-panel rounded-md overflow-hidden border border-slate-300">
+          <div class="overflow-x-auto max-h-[62vh]">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-[#0275d8] text-white font-bold">
+                  <th class="py-2.5 px-3 border-r border-blue-400/30">Funcionario</th>
+                  <th class="py-2.5 px-3 text-center border-r border-blue-400/30">Cant. Ítems</th>
+                  <th class="py-2.5 px-3 text-right border-r border-blue-400/30">Pendiente (Gs.)</th>
+                  <th class="py-2.5 px-3 text-right border-r border-blue-400/30">En Cuotas (Gs.)</th>
+                  <th class="py-2.5 px-3 text-right border-r border-blue-400/30">Ya Descontado (Gs.)</th>
+                  <th class="py-2.5 px-3 text-right">Total Acumulado (Gs.)</th>
+                </tr>
+              </thead>
+              <tbody id="tablaDescuentosResumen" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- POPOVER AUTOFILTRO ESTILO EXCEL PARA DESCUENTOS -->
+      <div id="descExcelFilterPopover" class="hidden fixed z-50 w-64 max-h-[82vh] overflow-y-auto bg-white rounded-lg shadow-2xl border border-slate-300 p-3 text-xs text-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+          <span id="descExcelFilterTitle" class="font-bold text-[#04218a] uppercase">Columna</span>
+          <button type="button" onclick="cerrarFiltroExcelDesc()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+
+        <div class="space-y-1">
+          <button type="button" onclick="ordenarDesdeExcelDesc('ASC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬆</span> Ordenar de Menor a Mayor
+          </button>
+          <button type="button" onclick="ordenarDesdeExcelDesc('DESC')" class="w-full text-left px-2 py-1.5 rounded hover:bg-blue-50 font-semibold text-slate-700 flex items-center gap-2">
+            <span>⬇</span> Ordenar de Mayor a Menor
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-2 space-y-1.5">
+          <input type="text" id="descExcelFilterSearch" oninput="filtrarCheckboxesExcelDesc()" placeholder="Buscar en esta columna..." class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0275d8]">
+          <div class="max-h-36 overflow-y-auto border border-slate-200 rounded p-1.5 space-y-1 bg-white">
+            <label class="flex items-center gap-1.5 font-bold text-[#04218a] border-b border-slate-100 pb-1 cursor-pointer">
+              <input type="checkbox" id="descExcelFilterSelectAll" onchange="toggleSelectAllExcelDesc(this.checked)" checked>
+              <span>(Seleccionar todo)</span>
+            </label>
+            <div id="descExcelFilterList" class="space-y-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-slate-200">
+          <button type="button" onclick="limpiarColumnaExcelDesc()" class="text-[11px] font-semibold text-red-600 hover:underline">Borrar filtro</button>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="cerrarFiltroExcelDesc()" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Cancelar</button>
+            <button type="button" onclick="aplicarFiltroExcelDesc()" class="px-3 py-1 rounded bg-[#0275d8] hover:bg-[#025aa5] text-white font-bold">Aceptar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÓDULO 5: RESUMEN GERENCIAL -->
+      <div id="modulo-gerencia" class="hidden max-w-7xl mx-auto space-y-5">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a]">Tablero Ejecutivo de Control Interno</h2>
+          <div class="no-print flex items-center gap-2">
+            <label class="text-xs font-bold text-slate-700">Mes de reporte:</label>
+            <input type="month" id="filtroMesGerencia" onchange="renderResumenGerencial()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white">
+            <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow">Imprimir Informe Gerencia</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-panel rounded-xl p-4 border-t-4 border-emerald-600">
+            <p class="text-xs font-bold text-slate-500 uppercase">Exactitud de Inventario</p>
+            <p id="gerExactitud" class="text-3xl font-extrabold text-emerald-700 mt-1">100%</p>
+            <p id="gerExactitudSub" class="text-[11px] text-slate-600 mt-1">0 ítems con diferencia</p>
+          </div>
+          <div class="glass-panel rounded-xl p-4 border-t-4 border-[#0275d8]">
+            <p class="text-xs font-bold text-slate-500 uppercase">Avance de Conteo Físico</p>
+            <p id="gerAvanceConteo" class="text-3xl font-extrabold text-[#04218a] mt-1">0%</p>
+            <p id="gerAvanceSub" class="text-[11px] text-slate-600 mt-1">0 de 0 ítems contados</p>
+          </div>
+          <div class="glass-panel rounded-xl p-4 border-t-4 border-indigo-600">
+            <p class="text-xs font-bold text-slate-500 uppercase">Remisiones Emitidas (Mes)</p>
+            <p id="gerTotalRemMes" class="text-3xl font-extrabold text-indigo-900 mt-1">0</p>
+            <p id="gerTotalRemSub" class="text-[11px] text-slate-600 mt-1">Suma de los 3 sectores</p>
+          </div>
+          <div class="glass-panel rounded-xl p-4 border-t-4 border-red-600">
+            <p class="text-xs font-bold text-slate-500 uppercase">Remisiones Atrasadas (+5d)</p>
+            <p id="gerRemAtrasadas" class="text-3xl font-extrabold text-red-600 mt-1">0</p>
+            <p id="gerRemPendGlobal" class="text-[11px] text-slate-600 mt-1">0 pendientes totales</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="glass-panel rounded-xl p-5 border border-slate-300 space-y-3">
+            <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide border-b pb-2">Desempeño de Remisiones por Departamento (Mes)</h3>
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 font-bold">
+                  <th class="py-2 px-3">Departamento</th>
+                  <th class="py-2 px-3 text-center">Emitidas</th>
+                  <th class="py-2 px-3 text-center">Devueltas</th>
+                  <th class="py-2 px-3 text-center">Pendientes</th>
+                  <th class="py-2 px-3 text-right">% Cumplimiento</th>
+                </tr>
+              </thead>
+              <tbody id="tablaGerenciaSectores" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+
+          <div class="glass-panel rounded-xl p-5 border border-slate-300 space-y-3">
+            <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide border-b pb-2">Ranking: Personas / Choferes con Remisiones Sin Devolver</h3>
+            <div class="overflow-y-auto max-h-60">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-amber-50 text-amber-900 font-bold">
+                    <th class="py-2 px-3">Responsable / Chofer (Observación)</th>
+                    <th class="py-2 px-3 text-center">Sector</th>
+                    <th class="py-2 px-3 text-center">Pendientes</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaGerenciaRanking" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESUMEN EJECUTIVO DE COMBUSTIBLE EN TABLERO GERENCIAL -->
+        <div class="glass-panel rounded-xl p-5 border border-slate-300 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide">⛽ Control de Flota y Consumo de Combustible</h3>
+            <span id="gerCombPeriodoBadge" class="text-xs font-bold text-[#0275d8] bg-blue-50 px-2.5 py-0.5 rounded-full">Año 2026</span>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Eficiencia de Flota</p>
+              <p id="gerCombEficiencia" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0%</p>
+              <p id="gerCombEficienciaSub" class="text-[11px] text-slate-600">0 de 0 en rango</p>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Gasto Total Combustible</p>
+              <p id="gerCombGasto" class="text-xl font-extrabold text-slate-900 mt-0.5">Gs. 0</p>
+              <p id="gerCombLitros" class="text-[11px] text-slate-600">0 L cargados</p>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Impacto Neto Desvío</p>
+              <p id="gerCombImpacto" class="text-xl font-extrabold text-red-600 mt-0.5">Gs. 0</p>
+              <p id="gerCombBalanceL" class="text-[11px] text-slate-600">0 L desvío</p>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Móvil Mayor Desvío</p>
+              <p id="gerCombPeorMovil" class="text-lg font-extrabold text-red-700 mt-0.5">-</p>
+              <p id="gerCombPeorDetalle" class="text-[11px] text-slate-600 truncate">Sin excesos</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="border border-emerald-200 rounded-lg p-3 bg-emerald-50/20">
+              <p class="text-xs font-bold text-emerald-800 uppercase border-b border-emerald-200 pb-1.5 mb-2">🏆 Ranking Mejor Rendimiento (Mayor Ahorro)</p>
+              <div id="gerRankingCombMejor" class="space-y-1.5 text-xs"></div>
+            </div>
+            <div class="border border-red-200 rounded-lg p-3 bg-red-50/20">
+              <p class="text-xs font-bold text-red-800 uppercase border-b border-red-200 pb-1.5 mb-2">🚨 Ranking Mayor Desvío (Excedidos)</p>
+              <div id="gerRankingCombPeor" class="space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL CARGA ARCHIVO INVENTARIO -->
+  <div id="modalCarga" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Cargar inventario desde Excel</h3>
+      <p class="text-xs text-slate-600">Encabezados reconocidos: <b>Codigo, Descripción de Producto, UM, Unidades, Stock F9, Cantidad Fisica, Ubicación</b></p>
+      <input type="file" id="inputArchivo" accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0275d8] hover:file:bg-blue-100">
+      <div class="space-y-2 text-xs">
+        <label class="flex items-center gap-2"><input type="radio" name="modoCarga" value="combinar" checked> Actualizar existentes y agregar nuevos</label>
+        <label id="lblModoReemplazar" class="flex items-center gap-2"><input type="radio" name="modoCarga" id="radioReemplazar" value="reemplazar"> Reemplazar todo el inventario actual (Solo Admin)</label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalCarga()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" onclick="procesarArchivo()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Importar Datos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IMPORTAR PDFs DE REMISIONES EN LOTE -->
+  <div id="modalImportarPdfRem" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Importar Notas de Remisión PDF en Lote</h3>
+      <p class="text-xs text-slate-600">
+        Selecciona todos los archivos <b>.pdf</b> de tu carpeta. El sistema extraerá automáticamente <b>Nº REMISION</b>, <b>Nº REG.</b>, <b>FECHA</b> y clasificará cada documento según su <b>Dirección del punto de partida</b>.
+      </p>
+
+      <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Asignación de Sector:</label>
+          <select id="pdfRemModoSector" class="w-full px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded bg-white">
+            <option value="AUTO">🤖 Detectar automáticamente desde "Punto de partida" del PDF</option>
+            <option value="ACTUAL">📌 Cargar todos en la pestaña actual</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Cant. Arch. por defecto:</label>
+            <input type="number" id="pdfRemCantArchDefault" value="2" min="0" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Estado inicial de firma:</label>
+            <select id="pdfRemFirmaDefault" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white">
+              <option value="false">⏳ Pendiente firma</option>
+              <option value="true">✅ Ya firmada</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <input type="file" id="inputArchivosPdfRem" accept=".pdf" multiple class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100">
+
+      <div id="progresoPdfRem" class="hidden text-xs font-semibold text-[#04218a] bg-blue-50 p-2.5 rounded border border-blue-200"></div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalImportarPdfRem()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" id="btnProcesarPdfRem" onclick="procesarArchivosPdfRemisiones()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Extraer y Cargar PDFs</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IMPORTAR EXCEL REMISIONES -->
+  <div id="modalImportarRem" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Importar Remisiones a <span id="modalRemSectorNombre">Logística</span></h3>
+      <p class="text-xs text-slate-600">Sube tu planilla Excel con las columnas: <b>ITEM, Nº REMISION, Nº REG., FECHA, CANT. REM. ARCH., OBSERVACION</b></p>
+      <input type="file" id="inputArchivoRem" accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0275d8] hover:file:bg-blue-100">
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalImportarRem()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" onclick="procesarArchivoRemisiones()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Importar Planilla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IMPORTAR EXCEL COMBUSTIBLE (CRUCE AUTOMÁTICO 2 ARCHIVOS) -->
+  <div id="modalImportarComb" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Importar Reportes de Combustible (Automático)</h3>
+      <p class="text-xs text-slate-600">
+        Sube los dos reportes crudos descargados de la plataforma. El sistema los limpiará y cruzará automáticamente por <b>ID / Móvil</b>.
+      </p>
+
+      <div class="space-y-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+        <div>
+          <label class="block text-xs font-bold text-[#04218a] mb-1">1. Archivo de Distancias Reales (<code>rptFleetDistances</code> / 1.xls) *</label>
+          <input type="file" id="inputArchivoCombDist" accept=".xlsx,.xls,.csv"
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-[#04218a] hover:file:bg-blue-200">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#04218a] mb-1">2. Archivo de Recargas / Surtidor (<code>rptFleetRefueling</code> / 2.xls) *</label>
+          <input type="file" id="inputArchivoComb" accept=".xlsx,.xls,.csv"
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-100 file:text-emerald-900 hover:file:bg-emerald-200">
+        </div>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <label class="flex items-center gap-2"><input type="radio" name="modoComb" value="agregar" checked> Agregar registros al historial actual</label>
+        <label class="flex items-center gap-2"><input type="radio" name="modoComb" value="reemplazar"> Reemplazar todo el historial de combustible (Solo Admin)</label>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalCombustible()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" id="btnConfirmarImportComb" onclick="procesarArchivoCombustible()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Cruzar, Calcular y Previsualizar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IMPORTAR EXCEL DESCUENTOS -->
+  <div id="modalImportarDesc" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Importar Planilla de Descuentos</h3>
+      <p class="text-xs text-slate-600">Acepta tanto tu planilla editada (<b>Control_Descuentos_Personal_MV.xlsx</b>) como planillas con celdas combinadas en la columna <b>NOMBRE</b>.</p>
+      <input type="file" id="inputArchivoDesc" accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0275d8] hover:file:bg-blue-100">
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalImportarDesc()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" onclick="procesarArchivoDescuentos()" class="px-4 py-2 text-xs font-semibold bg-[#1e7e34] text-white rounded-md hover:bg-[#155724]">Importar Descuentos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MOVIMIENTO INVENTARIO -->
+  <div id="modalMovimiento" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-[#04218a]">Registrar Movimiento de Stock</h3>
+      <p id="movItemInfo" class="text-xs font-medium text-blue-800 bg-blue-50 p-2.5 rounded border border-blue-200"></p>
+      <input type="hidden" id="movCodigo">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Tipo</label>
+          <select id="movTipo" class="w-full px-3 py-2 text-sm border rounded-md">
+            <option value="ENTRADA">Entrada (+)</option>
+            <option value="SALIDA">Salida (-)</option>
+            <option value="AJUSTE">Fijar Stock F9 Exacto</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Cantidad</label>
+          <input type="number" id="movCantidad" min="0" step="any" class="w-full px-3 py-2 text-sm border rounded-md">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Motivo / N° Remito / OT</label>
+        <input type="text" id="movMotivo" placeholder="Ej: Remito 001-00234 / Conteo Depósito" class="w-full px-3 py-2 text-sm border rounded-md">
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Responsable</label>
+        <input type="text" id="movResponsable" readonly class="w-full px-3 py-2 text-sm border rounded-md bg-slate-100 text-slate-700 font-semibold">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalMov()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md">Cancelar</button>
+        <button type="button" onclick="guardarMovimiento()" class="px-4 py-2 text-xs font-semibold bg-[#0275d8] text-white rounded-md hover:bg-[#025aa5]">Guardar Movimiento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROLADOR DE MODO OSCURO Y POSICIONAMIENTO RESPONSIVO DE POPOVERS EXCEL -->
+  <script>
+    function aplicarTemaVisual(esOscuro) {
+      document.body.classList.toggle("dark-mode", esOscuro);
+      const btn = document.getElementById("btnToggleDarkMode");
+      if (btn) {
+        btn.textContent = esOscuro ? "☀️ Claro" : "🌙 Oscuro";
+      }
+    }
+
+    window.alternarModoOscuro = () => {
+      const esOscuro = !document.body.classList.contains("dark-mode");
+      localStorage.setItem("mv_tema_oscuro", esOscuro ? "1" : "0");
+      aplicarTemaVisual(esOscuro);
+    };
+
+    if (localStorage.getItem("mv_tema_oscuro") === "1") {
+      aplicarTemaVisual(true);
+    }
+
+    window.ajustarPosicionPopoverExcel = (pop, triggerBtn) => {
+      if (!pop || !triggerBtn || pop.classList.contains("hidden")) return;
+      pop.style.maxHeight = `${Math.max(240, window.innerHeight - 24)}px`;
+      pop.style.overflowY = "auto";
+
+      const rect = triggerBtn.getBoundingClientRect();
+      const popRect = pop.getBoundingClientRect();
+      const popW = popRect.width || 256;
+      const popH = popRect.height || 340;
+      const margen = 10;
+
+      let leftPos = rect.left - popW + 28;
+      if (leftPos < margen) leftPos = rect.left;
+      if (leftPos + popW > window.innerWidth - margen) {
+        leftPos = window.innerWidth - popW - margen;
+      }
+      leftPos = Math.max(margen, leftPos);
+
+      let topPos = rect.bottom + 4;
+      if (topPos + popH > window.innerHeight - margen) {
+        const topArriba = rect.top - popH - 4;
+        if (topArriba >= margen) {
+          topPos = topArriba;
+        } else {
+          topPos = Math.max(margen, window.innerHeight - popH - margen);
+        }
       }
 
-      const key = String(m.movNum || r.movil || "S/N");
-      if (!porMovil.has(key)) {
-        porMovil.set(key, {
-          movil: key,
-          desc: m.desc || r.descripcion || "",
-          impactoGs: 0,
-          litrosDesvio: 0,
-          litros: 0
+      pop.style.left = `${Math.round(leftPos)}px`;
+      pop.style.top = `${Math.round(topPos)}px`;
+    };
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[id^='btnFilter-'], [id^='btnDescFilter-'], [id^='btnCombFilter-'], [id^='btnInvFilter-']");
+      if (!btn) return;
+      requestAnimationFrame(() => {
+        ["excelFilterPopover", "descExcelFilterPopover", "combExcelFilterPopover", "invExcelFilterPopover"].forEach(id => {
+          const pop = document.getElementById(id);
+          if (pop && !pop.classList.contains("hidden")) {
+            window.ajustarPosicionPopoverExcel(pop, btn);
+          }
         });
-      }
-      const agg = porMovil.get(key);
-      agg.impactoGs += Number(m.impactoGs || 0);
-      agg.litrosDesvio += Number(m.litrosDesvio || 0);
-      agg.litros += Number(m.litros || 0);
-    } else {
-      const l = Number(r.litros || 0);
-      const imp = Number(r.importe_gs || 0);
-      totalLitros += l;
-      totalGasto += imp;
-    }
-  });
+      });
+    }, true);
+  </script>
 
-  const eficPct = evaluables > 0 ? Math.round((enRango / evaluables) * 100) : 0;
-  const elEfic = document.getElementById("gerCombEficiencia");
-  const elEficSub = document.getElementById("gerCombEficienciaSub");
-  const elGasto = document.getElementById("gerCombGasto");
-  const elLitros = document.getElementById("gerCombLitros");
-  const elImp = document.getElementById("gerCombImpacto");
-  const elBalL = document.getElementById("gerCombBalanceL");
-  const elPeorMov = document.getElementById("gerCombPeorMovil");
-  const elPeorDet = document.getElementById("gerCombPeorDetalle");
-
-  if (elEfic) elEfic.textContent = `${eficPct}%`;
-  if (elEficSub) elEficSub.textContent = `${enRango} de ${evaluables} controles en rango`;
-  if (elGasto) elGasto.textContent = `Gs. ${fmtEnteroPY(totalGasto)}`;
-  if (elLitros) elLitros.textContent = `${fmtEnteroPY(totalLitros)} L cargados`;
-  if (elImp) {
-    elImp.textContent = `${totalImpacto >= 0 ? "+" : "-"}Gs. ${fmtEnteroPY(Math.abs(totalImpacto))}`;
-    elImp.className = `text-xl font-extrabold mt-1 ${totalImpacto > 0 ? "text-rose-600" : "text-emerald-700"}`;
-  }
-  if (elBalL) elBalL.textContent = `${totalLitrosDesvio >= 0 ? "+" : ""}${totalLitrosDesvio.toFixed(1)} L desvío neto`;
-
-  const arrMoviles = Array.from(porMovil.values());
-  const peor = [...arrMoviles].sort((a, b) => b.impactoGs - a.impactoGs)[0];
-  if (elPeorMov && elPeorDet) {
-    if (peor && peor.impactoGs > 0) {
-      elPeorMov.textContent = `Móvil ${peor.movil}`;
-      elPeorDet.textContent = `${peor.desc} (+Gs. ${fmtEnteroPY(peor.impactoGs)})`;
-    } else {
-      elPeorMov.textContent = "Sin excesos";
-      elPeorDet.textContent = "Flota dentro de parámetros";
-    }
-  }
-
-  const elRankMejor = document.getElementById("gerRankingCombMejor");
-  const elRankPeor = document.getElementById("gerRankingCombPeor");
-
-  if (elRankMejor) {
-    const topAhorro = [...arrMoviles].filter(x => x.impactoGs < 0).sort((a, b) => a.impactoGs - b.impactoGs).slice(0, 5);
-    elRankMejor.innerHTML = topAhorro.length
-      ? topAhorro.map((x, idx) => `
-          <div class="flex items-center justify-between py-1 px-2 rounded-lg bg-white border border-slate-200/80">
-            <span class="font-medium text-slate-800 truncate">${idx + 1}. Móvil ${x.movil} — ${x.desc}</span>
-            <span class="font-bold text-emerald-700 shrink-0 ml-2">-Gs. ${fmtEnteroPY(Math.abs(x.impactoGs))}</span>
-          </div>`).join("")
-      : `<p class="text-slate-500 text-xs py-2">Sin registros con ahorro en el período.</p>`;
-  }
-
-  if (elRankPeor) {
-    const topExceso = [...arrMoviles].filter(x => x.impactoGs > 0).sort((a, b) => b.impactoGs - a.impactoGs).slice(0, 5);
-    elRankPeor.innerHTML = topExceso.length
-      ? topExceso.map((x, idx) => `
-          <div class="flex items-center justify-between py-1 px-2 rounded-lg bg-white border border-slate-200/80">
-            <span class="font-medium text-slate-800 truncate">${idx + 1}. Móvil ${x.movil} — ${x.desc}</span>
-            <span class="font-bold text-rose-600 shrink-0 ml-2">+Gs. ${fmtEnteroPY(x.impactoGs)}</span>
-          </div>`).join("")
-      : `<p class="text-slate-500 text-xs py-2">Sin registros excedidos en el período.</p>`;
-  }
-};
-
-window.descargarBackupCompleto = () => {
-  if (!tieneAccesoTotal()) return;
-  const wb = XLSX.utils.book_new();
-
-  const wsInv = XLSX.utils.json_to_sheet(inventario.map(i => {
-    const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
-    return {
-      "Codigo": i.codigo,
-      "Descripción de Producto": i.descripcion,
-      "UM": i.um,
-      "Unidades": i.unidades,
-      "Stock F9": i.stockF9,
-      "Diferencia": tieneFisico ? (Number(i.cantidadFisica) - Number(i.stockF9 || 0)) : "",
-      "Cantidad Fisica": tieneFisico ? i.cantidadFisica : "",
-      "Ubicación": i.ubicacion || ""
-    };
-  }));
-  XLSX.utils.book_append_sheet(wb, wsInv, "Inventario");
-
-  const wsKar = XLSX.utils.json_to_sheet(movimientos.map(m => ({
-    "Fecha": m.fecha, "Tipo": m.tipo, "Codigo": m.codigo, "Descripcion": m.descripcion,
-    "Cantidad": m.cantidad, "Saldo": m.saldo, "Motivo": m.motivo || "", "Responsable": m.responsable || ""
-  })));
-  XLSX.utils.book_append_sheet(wb, wsKar, "Kardex_Movimientos");
-
-  ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].forEach(sec => {
-    const listaSec = remisiones.filter(r => r.sector === sec).map(r => ({
-      "ITEM": r.item, "Nº REMISION": r.nro_remision, "Nº REG.": r.nro_reg || "", "FECHA": formatearFechaPY(r.fecha),
-      "CANT. REM. ARCH.": r.cant_arch ?? 0, "OBSERVACION": r.observacion || "",
-      "ESTADO FIRMA": r.devuelta_firmada ? `DEVUELTA (${r.confirmado_por || "OK"})` : "PENDIENTE", "CARGADO POR": r.cargado_por || ""
-    }));
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(listaSec), "Rem_" + NOMBRES_SECTOR[sec]);
-  });
-
-  const wsComb = XLSX.utils.json_to_sheet(registrosCombustible.map(r => {
-    const m = typeof window.calcularMetricasCombustible === "function" ? window.calcularMetricasCombustible(r) : r;
-    return {
-      "Móvil N°": m.movNum ?? r.movil,
-      "Vehículo / Chapa": m.desc ?? r.descripcion,
-      "Mes": r.mes,
-      "Distancia (km)": m.km ?? r.distancia_km,
-      "Combustible (L)": Number((m.litros ?? r.litros ?? 0).toFixed(3)),
-      "Rendimiento Real": Number((m.rendReal ?? 0).toFixed(2)),
-      "Permitido": m.permitido ?? "",
-      "Litros Desvio": Number((m.litrosDesvio ?? 0).toFixed(3)),
-      "Estado": m.estado ?? "",
-      "Importe Total (Gs.)": Math.round(m.importe ?? r.importe_gs ?? 0),
-      "Impacto Desvio (Gs.)": Math.round(m.impactoGs ?? 0)
-    };
-  }));
-  XLSX.utils.book_append_sheet(wb, wsComb, "Combustible_Flota");
-
-  if (Array.isArray(descuentos) && descuentos.length > 0) {
-    const wsDesc = XLSX.utils.json_to_sheet(descuentos.map(d => ({
-      "FECHA": d.fecha,
-      "NOMBRE": d.nombre,
-      "CODIGO": d.codigo || "",
-      "ARTICULOS": d.articulo,
-      "CANTIDAD": Number(d.cantidad) || 0,
-      "PRECIO UN": Number(d.precio_un) || 0,
-      "TOTAL": (Number(d.cantidad) || 0) * (Number(d.precio_un) || 0),
-      "ESTADO": d.estado,
-      "OBSERVACION": d.observacion || ""
-    })));
-    XLSX.utils.book_append_sheet(wb, wsDesc, "Descuentos");
-  }
-
-  XLSX.writeFile(wb, `RESPALDO_TOTAL_ControlInterno_MV_${new Date().toISOString().slice(0, 10)}.xlsx`);
-};
+  <!-- SCRIPTS MODULARES DE LA APLICACIÓN -->
+  <script src="app.js?v=20261211"></script>
+  <script src="inventario.js?v=20261211"></script>
+  <script src="remisiones.js?v=20261211"></script>
+  <script src="combustible.js?v=20261211"></script>
+  <script src="descuentos.js?v=20261211"></script>
+  <script src="gerencia.js?v=20261211"></script>
+</body>
+</html>
