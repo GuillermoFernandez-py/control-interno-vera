@@ -322,6 +322,44 @@ const ORDEN_MESES_COMB = [
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
 ];
 
+function normalizarClaveTexto(txt) {
+  return String(txt || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function obtenerColSeguro(fila, candidatos) {
+  if (typeof obtenerCol === "function") {
+    return obtenerCol(fila, candidatos);
+  }
+  if (!fila || typeof fila !== "object") return undefined;
+  const claves = Object.keys(fila);
+  for (const cand of candidatos) {
+    const cNorm = normalizarClaveTexto(cand);
+    const matchExacto = claves.find(k => normalizarClaveTexto(k) === cNorm);
+    if (matchExacto !== undefined) return fila[matchExacto];
+  }
+  for (const cand of candidatos) {
+    const cNorm = normalizarClaveTexto(cand);
+    const matchParcial = claves.find(k => normalizarClaveTexto(k).includes(cNorm));
+    if (matchParcial !== undefined) return fila[matchParcial];
+  }
+  return undefined;
+}
+
+function compararClavesFlota(a, b) {
+  const strA = String(a ?? "");
+  const strB = String(b ?? "");
+  const esNumA = /^\d+$/.test(strA);
+  const esNumB = /^\d+$/.test(strB);
+  if (esNumA && esNumB) return Number(strA) - Number(strB);
+  if (esNumA && !esNumB) return -1;
+  if (!esNumA && esNumB) return 1;
+  return strA.localeCompare(strB, "es", { numeric: true });
+}
+
 function formatearNumeroPY(num, decimales = 2) {
   const n = Number(num || 0);
   return n.toLocaleString("es-PY", {
@@ -350,7 +388,7 @@ function normalizarClaveMovil(val) {
 }
 
 function normalizarNombreMes(val) {
-  const s = String(val ?? "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const s = normalizarClaveTexto(val);
   if (!s) return "";
   const mapa = {
     "1": "Enero", "01": "Enero", "ene": "Enero", "enero": "Enero",
@@ -553,16 +591,23 @@ function calcularMetricasCombustible(reg) {
     impactoGs = 0;
   } else {
     rendReal = (litros / km) * 100;
-    desvio = rendReal - permitido;
-    litrosDesvio = (desvio / 100) * km;
-    impactoGs = litrosDesvio * precio;
+    const desvioBruto = rendReal - permitido;
 
-    if (desvio > 0.25) {
+    if (desvioBruto > 0.25) {
       estado = "EXCEDIDO";
-    } else if (desvio < -0.25) {
+      desvio = desvioBruto;
+      litrosDesvio = (desvio / 100) * km;
+      impactoGs = litrosDesvio * precio;
+    } else if (desvioBruto < -0.25) {
       estado = "AHORRO";
+      desvio = desvioBruto;
+      litrosDesvio = (desvio / 100) * km;
+      impactoGs = litrosDesvio * precio;
     } else {
       estado = "EN RANGO";
+      desvio = 0;
+      litrosDesvio = 0;
+      impactoGs = 0;
     }
   }
 
@@ -591,6 +636,56 @@ function obtenerRegistrosCombFiltradosPorAnio() {
   const selAnio = document.getElementById("filtroAnioComb")?.value || "TODOS";
   if (selAnio === "TODOS") return registrosCombustible || [];
   return (registrosCombustible || []).filter(r => extraerAnioRegistro(r) === selAnio);
+}
+
+function obtenerFilasCombustibleFiltradasYOrdenadas() {
+  const baseAnio = obtenerRegistrosCombFiltradosPorAnio();
+
+  let filas = baseAnio
+    .map(r => ({ raw: r, m: calcularMetricasCombustible(r) }))
+    .filter(({ raw, m }) => {
+      if (textoBusquedaCombustible) {
+        const matchBusq =
+          m.movNum.toLowerCase().includes(textoBusquedaCombustible) ||
+          m.desc.toLowerCase().includes(textoBusquedaCombustible) ||
+          m.mes.toLowerCase().includes(textoBusquedaCombustible);
+        if (!matchBusq) return false;
+      }
+      for (const [colKey, setVals] of Object.entries(filtrosExcelComb)) {
+        const valStr = String(obtenerValorColumnaComb(m, raw, colKey) ?? "");
+        if (!setVals.has(valStr)) return false;
+      }
+      return true;
+    });
+
+  if (ordenExcelComb.col && ordenExcelComb.dir) {
+    const factor = ordenExcelComb.dir === "ASC" ? 1 : -1;
+    const colKey = ordenExcelComb.col;
+    filas.sort((a, b) => {
+      const vA = obtenerValorColumnaComb(a.m, a.raw, colKey);
+      const vB = obtenerValorColumnaComb(b.m, b.raw, colKey);
+      if (colKey === "mes") {
+        const iA = ORDEN_MESES_COMB.indexOf(String(vA));
+        const iB = ORDEN_MESES_COMB.indexOf(String(vB));
+        if (iA >= 0 && iB >= 0) return (iA - iB) * factor;
+      }
+      const nA = Number(vA);
+      const nB = Number(vB);
+      if (!isNaN(nA) && !isNaN(nB) && String(vA) !== "" && String(vB) !== "") {
+        return (nA - nB) * factor;
+      }
+      return String(vA).localeCompare(String(vB), "es", { numeric: true }) * factor;
+    });
+  } else {
+    filas.sort((a, b) => {
+      const mA = ORDEN_MESES_COMB.indexOf(a.m.mes);
+      const mB = ORDEN_MESES_COMB.indexOf(b.m.mes);
+      if (mA !== mB) return (mA === -1 ? 99 : mA) - (mB === -1 ? 99 : mB);
+      return compararClavesFlota(normalizarClaveMovil(a.m.movNum), normalizarClaveMovil(b.m.movNum));
+    });
+  }
+
+  return filas;
 }
 
 window.cambiarTabCombustible = (tab) => {
@@ -783,7 +878,7 @@ window.aplicarFiltroExcelComb = () => {
     filtrosExcelComb[columnaFiltroCombAbierta] = new Set(marcados);
   }
   cerrarFiltroExcelComb();
-  renderTablaCombustibleDetalle();
+  renderCombustible();
 };
 
 window.limpiarColumnaExcelComb = () => {
@@ -793,14 +888,14 @@ window.limpiarColumnaExcelComb = () => {
     ordenExcelComb = { col: null, dir: null };
   }
   cerrarFiltroExcelComb();
-  renderTablaCombustibleDetalle();
+  renderCombustible();
 };
 
 window.ordenarDesdeExcelComb = (dir) => {
   if (!columnaFiltroCombAbierta) return;
   ordenExcelComb = { col: columnaFiltroCombAbierta, dir };
   cerrarFiltroExcelComb();
-  renderTablaCombustibleDetalle();
+  renderCombustible();
 };
 
 window.limpiarFiltrosCombustible = () => {
@@ -829,7 +924,7 @@ document.addEventListener("click", (e) => {
 
 window.filtrarBusquedaCombustible = (texto) => {
   textoBusquedaCombustible = String(texto || "").trim().toLowerCase();
-  renderTablaCombustibleDetalle();
+  renderCombustible();
 };
 
 function renderTablaCombustibleDetalle() {
@@ -837,51 +932,7 @@ function renderTablaCombustibleDetalle() {
   if (!tbody) return;
   actualizarIndicadoresBotonesComb();
 
-  const baseAnio = obtenerRegistrosCombFiltradosPorAnio();
-
-  let filas = baseAnio
-    .map(r => ({ raw: r, m: calcularMetricasCombustible(r) }))
-    .filter(({ raw, m }) => {
-      if (textoBusquedaCombustible) {
-        const matchBusq =
-          m.movNum.toLowerCase().includes(textoBusquedaCombustible) ||
-          m.desc.toLowerCase().includes(textoBusquedaCombustible) ||
-          m.mes.toLowerCase().includes(textoBusquedaCombustible);
-        if (!matchBusq) return false;
-      }
-      for (const [colKey, setVals] of Object.entries(filtrosExcelComb)) {
-        const valStr = String(obtenerValorColumnaComb(m, raw, colKey) ?? "");
-        if (!setVals.has(valStr)) return false;
-      }
-      return true;
-    });
-
-  if (ordenExcelComb.col && ordenExcelComb.dir) {
-    const factor = ordenExcelComb.dir === "ASC" ? 1 : -1;
-    const colKey = ordenExcelComb.col;
-    filas.sort((a, b) => {
-      const vA = obtenerValorColumnaComb(a.m, a.raw, colKey);
-      const vB = obtenerValorColumnaComb(b.m, b.raw, colKey);
-      if (colKey === "mes") {
-        const iA = ORDEN_MESES_COMB.indexOf(String(vA));
-        const iB = ORDEN_MESES_COMB.indexOf(String(vB));
-        if (iA >= 0 && iB >= 0) return (iA - iB) * factor;
-      }
-      const nA = Number(vA);
-      const nB = Number(vB);
-      if (!isNaN(nA) && !isNaN(nB) && String(vA) !== "" && String(vB) !== "") {
-        return (nA - nB) * factor;
-      }
-      return String(vA).localeCompare(String(vB), "es", { numeric: true }) * factor;
-    });
-  } else {
-    filas.sort((a, b) => {
-      const mA = ORDEN_MESES_COMB.indexOf(a.m.mes);
-      const mB = ORDEN_MESES_COMB.indexOf(b.m.mes);
-      if (mA !== mB) return (mA === -1 ? 99 : mA) - (mB === -1 ? 99 : mB);
-      return Number(normalizarClaveMovil(a.m.movNum)) - Number(normalizarClaveMovil(b.m.movNum));
-    });
-  }
+  const filas = obtenerFilasCombustibleFiltradasYOrdenadas();
 
   if (filas.length === 0) {
     tbody.innerHTML = `<tr><td colspan="15" class="py-8 text-center text-slate-500">No hay registros de combustible que coincidan con el filtro.</td></tr>`;
@@ -984,7 +1035,7 @@ function poblarFiltroMovilKpiComb() {
   });
 
   const ordenados = Array.from(mapaMoviles.entries()).sort((a, b) =>
-    Number(normalizarClaveMovil(a[0])) - Number(normalizarClaveMovil(b[0]))
+    compararClavesFlota(normalizarClaveMovil(a[0]), normalizarClaveMovil(b[0]))
   );
 
   sel.innerHTML = `<option value="TODOS">Todos los móviles (${ordenados.length})</option>` +
@@ -1315,18 +1366,20 @@ function renderGraficoMensualComboComb(todosCalculados, fAnio, fTipo, fMov) {
   }).join("");
 
   cont.innerHTML = `
-    <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="w-full h-auto min-w-[520px]">
-      <line x1="${padL}" y1="${topRend + hRend}" x2="${w - padR}" y2="${topRend + hRend}" stroke="#cbd5e1" stroke-dasharray="3 3" />
-      <text x="${padL - 6}" y="${topRend + 8}" text-anchor="end" font-size="9" font-weight="700" fill="#0275d8">${maxRend.toFixed(0)}</text>
-      <text x="${padL - 6}" y="${topRend + hRend}" text-anchor="end" font-size="9" font-weight="700" fill="#64748b">0</text>
-      ${polylinePts ? `<polyline fill="none" stroke="#0275d8" stroke-width="2.5" points="${polylinePts}" />` : ""}
-      ${puntosHtml}
+    <div class="w-full overflow-x-auto">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="h-auto block" style="min-width:${w}px">
+        <line x1="${padL}" y1="${topRend + hRend}" x2="${w - padR}" y2="${topRend + hRend}" stroke="#cbd5e1" stroke-dasharray="3 3" />
+        <text x="${padL - 6}" y="${topRend + 8}" text-anchor="end" font-size="9" font-weight="700" fill="#0275d8">${maxRend.toFixed(0)}</text>
+        <text x="${padL - 6}" y="${topRend + hRend}" text-anchor="end" font-size="9" font-weight="700" fill="#64748b">0</text>
+        ${polylinePts ? `<polyline fill="none" stroke="#0275d8" stroke-width="2.5" points="${polylinePts}" />` : ""}
+        ${puntosHtml}
 
-      <line x1="${padL}" y1="${topLit + hLit}" x2="${w - padR}" y2="${topLit + hLit}" stroke="#94a3b8" />
-      <text x="${padL - 6}" y="${topLit + 8}" text-anchor="end" font-size="9" font-weight="700" fill="#b45309">${maxLitros >= 1000 ? (maxLitros / 1000).toFixed(1) + "k" : Math.round(maxLitros)}</text>
-      <text x="${padL - 6}" y="${topLit + hLit}" text-anchor="end" font-size="9" font-weight="700" fill="#64748b">0</text>
-      ${barrasHtml}
-    </svg>
+        <line x1="${padL}" y1="${topLit + hLit}" x2="${w - padR}" y2="${topLit + hLit}" stroke="#94a3b8" />
+        <text x="${padL - 6}" y="${topLit + 8}" text-anchor="end" font-size="9" font-weight="700" fill="#b45309">${maxLitros >= 1000 ? (maxLitros / 1000).toFixed(1) + "k" : Math.round(maxLitros)}</text>
+        <text x="${padL - 6}" y="${topLit + hLit}" text-anchor="end" font-size="9" font-weight="700" fill="#64748b">0</text>
+        ${barrasHtml}
+      </svg>
+    </div>
   `;
 }
 
@@ -1431,11 +1484,10 @@ function renderTablaCombustibleResumen() {
   const tbody = document.getElementById("tablaCombustibleResumen");
   if (!tbody) return;
 
-  const baseAnio = obtenerRegistrosCombFiltradosPorAnio();
+  const filasFiltradas = obtenerFilasCombustibleFiltradasYOrdenadas();
   const grupos = new Map();
 
-  baseAnio.forEach(r => {
-    const m = calcularMetricasCombustible(r);
+  filasFiltradas.forEach(({ m }) => {
     const clave = normalizarClaveMovil(m.movNum);
     if (!grupos.has(clave)) {
       grupos.set(clave, {
@@ -1467,7 +1519,7 @@ function renderTablaCombustibleResumen() {
   });
 
   const lista = Array.from(grupos.values()).sort((a, b) =>
-    Number(normalizarClaveMovil(a.movNum)) - Number(normalizarClaveMovil(b.movNum))
+    compararClavesFlota(normalizarClaveMovil(a.movNum), normalizarClaveMovil(b.movNum))
   );
 
   if (lista.length === 0) {
@@ -1545,7 +1597,7 @@ function renderParametrosFlota() {
   }
 
   const ordenados = [...parametrosFlota]
-    .sort((a, b) => Number(normalizarClaveMovil(a.movil)) - Number(normalizarClaveMovil(b.movil)))
+    .sort((a, b) => compararClavesFlota(normalizarClaveMovil(a.movil), normalizarClaveMovil(b.movil)))
     .filter(p => {
       if (!textoBusquedaParametrosFlota) return true;
       return (
@@ -1750,7 +1802,7 @@ function leerFilasLimpiasDesdeLibro(wb) {
   let mejorPuntaje = 0;
 
   for (let r = 0; r < Math.min(20, matriz.length); r++) {
-    const celdas = matriz[r].map(c => String(c || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+    const celdas = matriz[r].map(c => normalizarClaveTexto(c));
     let puntaje = 0;
     const tieneMovil = celdas.some(c => c === "movil" || c === "móvil" || c.includes("movil") || c.includes("vehiculo") || c.includes("unidad") || c.includes("interno"));
     const tieneId = celdas.some(c => c === "id" || c.includes("codigo") || c.includes("patente") || c.includes("chapa"));
@@ -1811,7 +1863,7 @@ function detectarMesDesdeTexto(texto, fallbackMes) {
   }
   if (!texto) return ORDEN_MESES_COMB[new Date().getMonth()];
 
-  const s = String(texto).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const s = normalizarClaveTexto(texto);
   for (const m of ORDEN_MESES_COMB) {
     if (s.includes(m.toLowerCase())) return m;
   }
@@ -1844,12 +1896,12 @@ function detectarAnioDesdeTexto(texto, fallbackAnio) {
 }
 
 function extraerCamposDistancia(fila) {
-  const idRaw = obtenerCol(fila, ["id", "codigo", "cod", "patente", "chapa"]) ?? "";
-  const movilRaw = obtenerCol(fila, ["movil", "n° movil", "nro movil", "num movil", "vehiculo", "unidad", "interno", "nombre"]) ?? "";
-  const descRaw = obtenerCol(fila, ["descripcion", "vehiculo / chapa", "detalle", "modelo", "observacion"]) ?? "";
-  const kmRaw = obtenerCol(fila, ["dist. en km", "distancia (km)", "distancia", "km", "kms", "kilometros", "kilometraje", "recorrido"]) ?? 0;
-  const mesRaw = obtenerCol(fila, ["mes", "periodo", "fecha", "fecha inicio", "desde"]) ?? "";
-  const anioRaw = obtenerCol(fila, ["ano", "anio", "gestion", "fecha", "periodo"]) ?? "";
+  const idRaw = obtenerColSeguro(fila, ["id", "codigo", "cod", "patente", "chapa"]) ?? "";
+  const movilRaw = obtenerColSeguro(fila, ["movil", "n° movil", "nro movil", "num movil", "vehiculo", "unidad", "interno", "nombre"]) ?? "";
+  const descRaw = obtenerColSeguro(fila, ["descripcion", "vehiculo / chapa", "detalle", "modelo", "observacion"]) ?? "";
+  const kmRaw = obtenerColSeguro(fila, ["dist. en km", "distancia (km)", "distancia", "km", "kms", "kilometros", "kilometraje", "recorrido"]) ?? 0;
+  const mesRaw = obtenerColSeguro(fila, ["mes", "periodo", "fecha", "fecha inicio", "desde"]) ?? "";
+  const anioRaw = obtenerColSeguro(fila, ["ano", "anio", "gestion", "fecha", "periodo"]) ?? "";
 
   const textoMovil = String(movilRaw || "").trim();
   const textoId = String(idRaw || "").trim();
@@ -1868,15 +1920,15 @@ function extraerCamposDistancia(fila) {
 }
 
 function extraerCamposRecarga(fila) {
-  const idRaw = obtenerCol(fila, ["id", "codigo", "cod", "patente", "chapa"]) ?? "";
-  const movilRaw = obtenerCol(fila, ["movil", "n° movil", "nro movil", "num movil", "vehiculo", "unidad", "interno", "nombre"]) ?? "";
-  const descRaw = obtenerCol(fila, ["descripcion", "vehiculo / chapa", "detalle", "modelo", "surtidor", "observacion"]) ?? "";
-  const litrosRaw = obtenerCol(fila, ["litros", "litros (l)", "lts", "volumen", "cantidad", "cant.", "combustible"]) ?? 0;
-  const importeRaw = obtenerCol(fila, ["importe total", "importe total (gs.)", "importe", "monto", "total", "total (gs.)", "valor", "gs."]) ?? 0;
-  const precioRaw = obtenerCol(fila, ["precio", "precio (gs./l)", "precio un.", "precio unitario", "p. unit", "valor litro"]) ?? 0;
-  const kmRaw = obtenerCol(fila, ["dist. en km", "distancia (km)", "distancia", "km", "kms", "kilometraje"]) ?? null;
-  const mesRaw = obtenerCol(fila, ["mes", "periodo", "fecha", "fecha carga", "fecha/hora"]) ?? "";
-  const anioRaw = obtenerCol(fila, ["ano", "anio", "gestion", "fecha", "periodo"]) ?? "";
+  const idRaw = obtenerColSeguro(fila, ["id", "codigo", "cod", "patente", "chapa"]) ?? "";
+  const movilRaw = obtenerColSeguro(fila, ["movil", "n° movil", "nro movil", "num movil", "vehiculo", "unidad", "interno", "nombre"]) ?? "";
+  const descRaw = obtenerColSeguro(fila, ["descripcion", "vehiculo / chapa", "detalle", "modelo", "surtidor", "observacion"]) ?? "";
+  const litrosRaw = obtenerColSeguro(fila, ["litros", "litros (l)", "lts", "volumen", "cantidad", "cant.", "combustible"]) ?? 0;
+  const importeRaw = obtenerColSeguro(fila, ["importe total", "importe total (gs.)", "importe", "monto", "total", "total (gs.)", "valor", "gs."]) ?? 0;
+  const precioRaw = obtenerColSeguro(fila, ["precio", "precio (gs./l)", "precio un.", "precio unitario", "p. unit", "valor litro"]) ?? 0;
+  const kmRaw = obtenerColSeguro(fila, ["dist. en km", "distancia (km)", "distancia", "km", "kms", "kilometraje"]) ?? null;
+  const mesRaw = obtenerColSeguro(fila, ["mes", "periodo", "fecha", "fecha carga", "fecha/hora"]) ?? "";
+  const anioRaw = obtenerColSeguro(fila, ["ano", "anio", "gestion", "fecha", "periodo"]) ?? "";
 
   const textoMovil = String(movilRaw || "").trim();
   const textoId = String(idRaw || "").trim();
@@ -1987,10 +2039,18 @@ window.procesarArchivoCombustible = async () => {
     });
 
     const todasLasClaves = Array.from(new Set([...mapaRecargas.keys(), ...mapaDistancias.keys()]))
-      .sort((a, b) => Number(a) - Number(b));
+      .sort(compararClavesFlota);
+
+    const existentesSet = new Set(
+      (modo === "agregar" ? (registrosCombustible || []) : []).map(r => {
+        const mTmp = calcularMetricasCombustible(r);
+        return `${normalizarClaveMovil(mTmp.movNum)}|${mTmp.anio}|${normalizarClaveTexto(mTmp.mes)}`;
+      })
+    );
 
     const registrosPreparados = [];
     const alertas = [];
+    let duplicadosDetectados = 0;
 
     todasLasClaves.forEach(clave => {
       const rec = mapaRecargas.get(clave);
@@ -2030,11 +2090,20 @@ window.procesarArchivoCombustible = async () => {
         alertas.push(`Móvil ${movNum} (${desc}): no está en Parámetros de Flota, se usó 11.0 L/100 km por defecto.`);
       }
 
+      const anioReg = rec?.anio || dist?.anio || anioDetectado;
+      const mesReg = rec?.mes || dist?.mes || mesDetectado;
+      const firmaPeriodo = `${normalizarClaveMovil(movNum)}|${anioReg}|${normalizarClaveTexto(mesReg)}`;
+
+      if (modo === "agregar" && existentesSet.has(firmaPeriodo)) {
+        duplicadosDetectados++;
+        obsCruce += " • ⚠️ Ya existe registro en el período";
+      }
+
       const registroDB = {
         movil: movNum,
         descripcion: desc,
-        anio: rec?.anio || dist?.anio || anioDetectado,
-        mes: rec?.mes || dist?.mes || mesDetectado,
+        anio: anioReg,
+        mes: mesReg,
         distancia_km: km,
         litros: Number(litros.toFixed(3)),
         permitido: param ? Number(param.permitido) : (tipoFlota === "GRUA" ? 0 : 11.0),
@@ -2051,6 +2120,10 @@ window.procesarArchivoCombustible = async () => {
         kmDesdeRecarga
       });
     });
+
+    if (duplicadosDetectados > 0) {
+      alertas.unshift(`Se detectaron ${duplicadosDetectados} móvil(es) ya cargados en ${mesDetectado} ${anioDetectado}; si confirmas en modo Agregar se sumarán como nuevo registro.`);
+    }
 
     if (registrosPreparados.length === 0) {
       alert("No se encontraron registros válidos para cruzar en los archivos seleccionados.");
@@ -2100,7 +2173,7 @@ function mostrarVistaPreviaCombustible(datos, alertas) {
       <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900">Litros: ${formatearNumeroPY(totLitros, 2)} L</span>
       <span class="px-3 py-1 rounded-full bg-slate-200 text-slate-900">Importe: Gs. ${formatearEnteroPY(totImporte)}</span>
       <span class="px-3 py-1 rounded-full ${totImpacto > 0 ? "bg-red-100 text-red-800" : "bg-emerald-100 text-emerald-800"}">Impacto Desvío: ${totImpacto > 0 ? "+" : ""}Gs. ${formatearEnteroPY(totImpacto)}</span>
-      ${alertas.length > 0 ? `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">⚠️ ${alertas.length} observación(es)</span>` : ""}
+      ${alertas.length > 0 ? `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300" title="${alertas.join(" | ").replace(/"/g, "&quot;")}">⚠️ ${alertas.length} observación(es)</span>` : ""}
     `;
   }
 
@@ -2199,26 +2272,23 @@ window.vaciarDatosCombustible = async () => {
 };
 
 window.exportarCombustibleExcel = () => {
-  const baseAnio = obtenerRegistrosCombFiltradosPorAnio();
-  const filasExport = baseAnio.map(r => {
-    const m = calcularMetricasCombustible(r);
-    return {
-      "Móvil N°": m.movNum,
-      "Vehículo / Chapa": m.desc,
-      "Año": m.anio,
-      "Mes": m.mes,
-      "Distancia (km)": m.km,
-      "Litros (L)": Number(m.litros.toFixed(2)),
-      "Rend. Real (L/100)": m.esGruaSinKm ? "N/A" : Number(m.rendReal.toFixed(2)),
-      "Permitido (L/100)": m.permitido,
-      "Desvío (L/100)": m.esGruaSinKm ? 0 : Number(m.desvio.toFixed(2)),
-      "Litros Exc./Aho.": Number(m.litrosDesvio.toFixed(2)),
-      "Estado": m.estado,
-      "Precio (Gs./L)": Math.round(m.precio),
-      "Importe Total (Gs.)": Math.round(m.importe),
-      "Impacto Desvío (Gs.)": Math.round(m.impactoGs)
-    };
-  });
+  const filasVisibles = obtenerFilasCombustibleFiltradasYOrdenadas();
+  const filasExport = filasVisibles.map(({ m }) => ({
+    "Móvil N°": m.movNum,
+    "Vehículo / Chapa": m.desc,
+    "Año": m.anio,
+    "Mes": m.mes,
+    "Distancia (km)": m.km,
+    "Litros (L)": Number(m.litros.toFixed(2)),
+    "Rend. Real (L/100)": m.esGruaSinKm ? "N/A" : Number(m.rendReal.toFixed(2)),
+    "Permitido (L/100)": m.permitido,
+    "Desvío (L/100)": m.esGruaSinKm ? 0 : Number(m.desvio.toFixed(2)),
+    "Litros Exc./Aho.": Number(m.litrosDesvio.toFixed(2)),
+    "Estado": m.estado,
+    "Precio (Gs./L)": Math.round(m.precio),
+    "Importe Total (Gs.)": Math.round(m.importe),
+    "Impacto Desvío (Gs.)": Math.round(m.impactoGs)
+  }));
 
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.json_to_sheet(filasExport);
