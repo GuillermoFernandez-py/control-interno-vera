@@ -57,6 +57,9 @@ let flotaCatalogo = [
 let filtrosExcelComb = {};
 let ordenExcelComb = { col: "mes", dir: "ASC" };
 let colExcelCombActiva = null;
+let filtroBusquedaComb = "";
+let filtroBusquedaParam = "";
+let registrosPendientesImport = null;
 
 function cargarCatalogoLocal() {
   const guardado = localStorage.getItem("mv_flota_catalogo_v3");
@@ -170,7 +173,7 @@ function separarMesYAnio(mesRaw) {
   };
 }
 
-function clasificarTipoUnidad(descripcion, estado) {
+function clasificarTipoUnidad(descripcion) {
   const descUp = String(descripcion || "").toUpperCase();
   if (descUp.includes("GRÚA") || descUp.includes("GRUA")) return "GRUA";
   if (descUp.includes("CAMIONETA") || descUp.includes("SAVEIRO") || descUp.includes("FORTUNER") || descUp.includes("K2700")) return "CAMIONETA";
@@ -209,7 +212,7 @@ function calcularMetricasCombustible(reg) {
   return {
     ...reg,
     descripcion,
-    tipoUnidad: clasificarTipoUnidad(descripcion, estado),
+    tipoUnidad: clasificarTipoUnidad(descripcion),
     mes,
     anio,
     km,
@@ -289,7 +292,9 @@ window.sincronizarFiltroAnioComb = (origen) => {
   } else if (origen === "kpi" && selTabla && selKpi) {
     selTabla.value = selKpi.value;
   }
-  renderCombustible();
+  if (typeof window.renderCombustible === "function") {
+    window.renderCombustible();
+  }
 };
 
 window.resetearFiltrosKpiComb = () => {
@@ -305,7 +310,8 @@ window.resetearFiltrosKpiComb = () => {
 };
 
 function obtenerRegistrosPorAnio() {
-  const todos = registrosCombustible.map(calcularMetricasCombustible);
+  const base = Array.isArray(window.registrosCombustible) ? window.registrosCombustible : [];
+  const todos = base.map(calcularMetricasCombustible);
   sincronizarOpcionesAnioComb(todos);
   const anioSel = document.getElementById("filtroAnioComb")?.value || "TODOS";
   if (anioSel === "TODOS") return todos;
@@ -478,19 +484,25 @@ window.cambiarTabCombustible = (tab) => {
     }
   });
   if (tab === "kpis") renderKpisCombustible();
+  if (tab === "resumen") renderCombustibleResumen();
   if (tab === "parametros") renderParametrosFlota();
 };
 
 window.limpiarFiltrosCombustible = () => {
   filtrosExcelComb = {};
   ordenExcelComb = { col: "mes", dir: "ASC" };
+  filtroBusquedaComb = "";
+  const inputBusq = document.querySelector("#view-comb-detalle input[oninput*='filtrarBusquedaCombustible']");
+  if (inputBusq) inputBusq.value = "";
   cerrarFiltroExcelComb();
   renderCombustible();
   if (typeof limpiarTodosLosAutofiltrosGlobales === "function") limpiarTodosLosAutofiltrosGlobales();
 };
 
 window.vaciarDatosCombustible = async () => {
-  if (!esAdmin()) return alert("Permiso denegado: Solo el Administrador (Guillermo) puede vaciar los datos.");
+  if (typeof esAdmin === "function" && !esAdmin()) {
+    return alert("Permiso denegado: Solo el Administrador (Guillermo) puede vaciar los datos.");
+  }
   if (!confirm("⚠️ ¿Estás seguro de BORRAR TODOS los registros cargados en el módulo de Combustible? Las columnas y filtros quedarán intactos para que subas tu Excel limpio.")) return;
 
   const { error } = await supabaseClient.from("combustible").delete().neq("id", 0);
@@ -503,7 +515,8 @@ window.vaciarDatosCombustible = async () => {
 window.actualizarPermitidoComb = async (id, nuevoPerm) => {
   const val = nuevoPerm === "" ? 0 : Number(nuevoPerm);
   if (isNaN(val) || val < 0) return;
-  const reg = registrosCombustible.find(r => r.id === id);
+  const base = Array.isArray(window.registrosCombustible) ? window.registrosCombustible : [];
+  const reg = base.find(r => r.id === id);
   if (!reg) return;
   reg.permitido = val;
 
@@ -513,7 +526,9 @@ window.actualizarPermitidoComb = async (id, nuevoPerm) => {
 };
 
 window.eliminarCombustible = async (id, movil, mes) => {
-  if (!esAdmin()) return alert("Permiso denegado: Solo el Administrador (Guillermo) puede eliminar registros.");
+  if (typeof esAdmin === "function" && !esAdmin()) {
+    return alert("Permiso denegado: Solo el Administrador (Guillermo) puede eliminar registros.");
+  }
   if (!confirm(`¿Seguro que deseas eliminar el registro del Móvil ${movil} (${mes})?`)) return;
 
   const { error } = await supabaseClient.from("combustible").delete().eq("id", id);
@@ -651,7 +666,8 @@ function renderListasRankingHTML(mejores, peores, idMejor, idPeor) {
 }
 
 window.renderKpisCombustible = () => {
-  const todos = registrosCombustible.map(calcularMetricasCombustible);
+  const base = Array.isArray(window.registrosCombustible) ? window.registrosCombustible : [];
+  const todos = base.map(calcularMetricasCombustible);
   sincronizarOpcionesAnioComb(todos);
   sincronizarOpcionesMovilKpi(todos);
 
@@ -938,8 +954,9 @@ window.renderKpisCombustible = () => {
   renderListasRankingHTML(mejores, peores, "rankingCombMejor", "rankingCombPeor");
 };
 
-function actualizarSeccionCombustibleEnGerencia() {
-  const todos = registrosCombustible.map(calcularMetricasCombustible);
+window.actualizarSeccionCombustibleEnGerencia = () => {
+  const base = Array.isArray(window.registrosCombustible) ? window.registrosCombustible : [];
+  const todos = base.map(calcularMetricasCombustible);
   if (todos.length === 0) return;
 
   const anios = Array.from(new Set(todos.map(t => t.anio))).sort();
@@ -999,11 +1016,7 @@ function actualizarSeccionCombustibleEnGerencia() {
   }
 
   renderListasRankingHTML(mejores, peores, "gerRankingCombMejor", "gerRankingCombPeor");
-}
-
-let filtroBusquedaComb = "";
-let filtroBusquedaParam = "";
-let registrosPendientesImport = null;
+};
 
 function setEstadoBotonImportar(procesando, texto = "Cruzar, Calcular y Previsualizar") {
   const btn = document.getElementById("btnConfirmarImportComb") ||
@@ -1022,6 +1035,265 @@ window.filtrarBusquedaCombustible = (val) => {
 
 window.filtrarBusquedaParametrosFlota = (val) => {
   filtroBusquedaParam = String(val || "").trim().toLowerCase();
+  renderParametrosFlota();
+};
+
+window.renderCombustible = () => {
+  const tbody = document.getElementById("tablaCombustibleDetalle");
+  const baseAnio = obtenerRegistrosPorAnio();
+
+  const kpiReg = document.getElementById("kpiCombReg");
+  if (kpiReg) kpiReg.textContent = baseAnio.length;
+
+  let filas = baseAnio.filter(m => {
+    if (filtroBusquedaComb) {
+      const texto = `${m.movil} ${m.descripcion} ${m.mes} ${m.anio}`.toLowerCase();
+      if (!texto.includes(filtroBusquedaComb)) return false;
+    }
+    for (const [col, setVals] of Object.entries(filtrosExcelComb)) {
+      if (setVals && !setVals.has(obtenerValorVisibleColComb(m, col))) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  filas.sort((a, b) => {
+    const dir = ordenExcelComb.dir === "DESC" ? -1 : 1;
+    const col = ordenExcelComb.col;
+    if (col === "mes") {
+      const d = MESES_ORDEN.indexOf(a.mes) - MESES_ORDEN.indexOf(b.mes);
+      if (d !== 0) return d * dir;
+      return String(a.movil).localeCompare(String(b.movil), undefined, { numeric: true });
+    }
+    const vA = obtenerValorVisibleColComb(a, col);
+    const vB = obtenerValorVisibleColComb(b, col);
+    const nA = Number(vA.replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, ""));
+    const nB = Number(vB.replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, ""));
+    if (!isNaN(nA) && !isNaN(nB) && /^[\+\-\d\.,]+$/.test(vA) && /^[\+\-\d\.,]+$/.test(vB)) {
+      return (nA - nB) * dir;
+    }
+    return vA.localeCompare(vB, "es", { numeric: true }) * dir;
+  });
+
+  actualizarIconosFiltroExcelComb();
+
+  if (tbody) {
+    if (filas.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="15" class="py-8 text-center text-slate-500">No hay registros de combustible para los filtros seleccionados.</td></tr>`;
+    } else {
+      tbody.innerHTML = filas.map(m => {
+        const badgeEstado = m.estado === "EXCEDIDO"
+          ? `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-[10px]">🔴 Excedido</span>`
+          : m.estado === "OK"
+            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">🟢 En Rango</span>`
+            : m.estado === "GRUA"
+              ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">🏗️ Grúa</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">⚪ Sin datos</span>`;
+
+        const desvTexto = (m.estado === "SIN_DATOS" || m.estado === "GRUA")
+          ? `<span class="text-slate-400">-</span>`
+          : `<span class="font-mono font-bold ${m.desvioL100 > 0 ? "text-red-600" : "text-emerald-700"}">${m.desvioL100 > 0 ? "+" : ""}${formatearNumComb(m.desvioL100, 2)}</span>`;
+
+        const litDesvTexto = (m.estado === "SIN_DATOS" || m.estado === "GRUA")
+          ? `<span class="text-slate-400">-</span>`
+          : `<span class="font-mono font-bold ${m.litrosDesvio > 0 ? "text-red-600" : "text-emerald-700"}">${m.litrosDesvio > 0 ? "+" : ""}${formatearNumComb(m.litrosDesvio, 2)}</span>`;
+
+        const impDesvTexto = (m.estado === "SIN_DATOS" || m.estado === "GRUA")
+          ? `<span class="text-slate-400">-</span>`
+          : `<span class="font-mono font-bold ${m.impactoGs > 0 ? "text-red-600" : "text-emerald-700"}">${m.impactoGs > 0 ? "+" : ""}${formatearEnteroComb(m.impactoGs)}</span>`;
+
+        const idEsc = String(m.id ?? "").replace(/'/g, "\\'");
+        const movEsc = String(m.movil ?? "").replace(/'/g, "\\'");
+        const mesEsc = String(`${m.mes} ${m.anio}`).replace(/'/g, "\\'");
+
+        return `
+          <tr class="hover:bg-blue-50/40">
+            <td class="py-2 px-2 text-center font-bold text-[#04218a] border-r border-slate-100">${m.movil}</td>
+            <td class="py-2 px-2.5 font-medium text-slate-800 border-r border-slate-100">${m.descripcion}</td>
+            <td class="py-2 px-2 text-center text-slate-700 border-r border-slate-100">${m.anio}</td>
+            <td class="py-2 px-2 text-slate-700 border-r border-slate-100">${m.mes}</td>
+            <td class="py-2 px-2 text-right font-mono border-r border-slate-100">${m.km > 0 ? formatearEnteroComb(m.km) : "0"}</td>
+            <td class="py-2 px-2 text-right font-mono font-semibold border-r border-slate-100">${formatearNumComb(m.litros, 2)}</td>
+            <td class="py-2 px-2 text-right font-mono border-r border-slate-100">${m.rendReal > 0 ? formatearNumComb(m.rendReal, 2) : "-"}</td>
+            <td class="py-2 px-2 text-right border-r border-slate-100">
+              <input type="number" step="any" min="0" value="${m.permitido}"
+                onchange="actualizarPermitidoComb('${idEsc}', this.value)"
+                class="w-16 px-1.5 py-0.5 text-right font-mono text-xs border border-slate-300 rounded bg-white">
+            </td>
+            <td class="py-2 px-2 text-right border-r border-slate-100">${desvTexto}</td>
+            <td class="py-2 px-2 text-right border-r border-slate-100">${litDesvTexto}</td>
+            <td class="py-2 px-2 text-center border-r border-slate-100 whitespace-nowrap">${badgeEstado}</td>
+            <td class="py-2 px-2 text-right font-mono border-r border-slate-100">${m.precioLitro > 0 ? formatearEnteroComb(m.precioLitro) : "-"}</td>
+            <td class="py-2 px-2 text-right font-mono font-bold text-slate-900 border-r border-slate-100">${formatearEnteroComb(m.importe)}</td>
+            <td class="py-2 px-2 text-right border-r border-slate-100">${impDesvTexto}</td>
+            <td class="no-print py-2 px-1.5 text-center">
+              <button type="button" onclick="eliminarCombustible('${idEsc}', '${movEsc}', '${mesEsc}')" class="text-red-600 hover:text-red-800 font-bold px-1.5 py-0.5 rounded hover:bg-red-50" title="Eliminar registro">✕</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+  }
+
+  if (!document.getElementById("view-comb-kpis")?.classList.contains("hidden")) {
+    renderKpisCombustible();
+  }
+  if (!document.getElementById("view-comb-resumen")?.classList.contains("hidden")) {
+    renderCombustibleResumen();
+  }
+  if (!document.getElementById("view-comb-parametros")?.classList.contains("hidden")) {
+    renderParametrosFlota();
+  }
+  actualizarSeccionCombustibleEnGerencia();
+};
+
+window.renderCombustibleResumen = () => {
+  const tbody = document.getElementById("tablaCombustibleResumen");
+  if (!tbody) return;
+
+  const baseAnio = obtenerRegistrosPorAnio();
+  const mapa = new Map();
+
+  baseAnio.forEach(m => {
+    const key = String(m.movil || "").trim();
+    if (!key) return;
+    if (!mapa.has(key)) {
+      mapa.set(key, {
+        movil: key,
+        descripcion: m.descripcion,
+        meses: new Set(),
+        km: 0,
+        litros: 0,
+        permitido: m.permitido,
+        litrosDesvio: 0,
+        mesesExc: 0,
+        importe: 0,
+        sobrecosto: 0,
+        ahorro: 0,
+        impactoGs: 0
+      });
+    }
+    const obj = mapa.get(key);
+    obj.meses.add(`${m.mes} ${m.anio}`);
+    obj.km += m.km;
+    obj.litros += m.litros;
+    if (m.permitido > 0) obj.permitido = m.permitido;
+    obj.importe += m.importe;
+    if (m.estado === "OK" || m.estado === "EXCEDIDO") {
+      obj.litrosDesvio += m.litrosDesvio;
+      obj.impactoGs += m.impactoGs;
+      if (m.impactoGs > 0) obj.sobrecosto += m.impactoGs;
+      else obj.ahorro += m.impactoGs;
+    }
+    if (m.estado === "EXCEDIDO") obj.mesesExc++;
+  });
+
+  const filas = Array.from(mapa.values()).sort((a, b) =>
+    a.movil.localeCompare(b.movil, undefined, { numeric: true })
+  );
+
+  if (filas.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="13" class="py-8 text-center text-slate-500">Sin datos para el resumen por móvil.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filas.map(v => {
+    const rendProm = v.km > 0 ? (v.litros / v.km) * 100 : 0;
+    return `
+      <tr class="hover:bg-blue-50/40">
+        <td class="py-2 px-2.5 text-center font-bold text-[#04218a] border-r border-slate-100">${v.movil}</td>
+        <td class="py-2 px-2.5 font-medium text-slate-800 border-r border-slate-100">${v.descripcion}</td>
+        <td class="py-2 px-2 text-center border-r border-slate-100">${v.meses.size}</td>
+        <td class="py-2 px-2.5 text-right font-mono border-r border-slate-100">${formatearEnteroComb(v.km)}</td>
+        <td class="py-2 px-2.5 text-right font-mono border-r border-slate-100">${formatearNumComb(v.litros, 2)}</td>
+        <td class="py-2 px-2.5 text-right font-mono border-r border-slate-100">${rendProm > 0 ? formatearNumComb(rendProm, 2) : "-"}</td>
+        <td class="py-2 px-2.5 text-right font-mono border-r border-slate-100">${v.permitido > 0 ? formatearNumComb(v.permitido, 1) : "0 (Grúa)"}</td>
+        <td class="py-2 px-2.5 text-right font-mono font-bold border-r border-slate-100 ${v.litrosDesvio > 0 ? "text-red-600" : "text-emerald-700"}">${v.litrosDesvio > 0 ? "+" : ""}${formatearNumComb(v.litrosDesvio, 2)}</td>
+        <td class="py-2 px-2 text-center font-bold border-r border-slate-100 ${v.mesesExc > 0 ? "text-red-600" : "text-slate-600"}">${v.mesesExc}</td>
+        <td class="py-2 px-2.5 text-right font-mono font-bold border-r border-slate-100">${formatearEnteroComb(v.importe)}</td>
+        <td class="py-2 px-2.5 text-right font-mono text-red-600 border-r border-slate-100">+${formatearEnteroComb(v.sobrecosto)}</td>
+        <td class="py-2 px-2.5 text-right font-mono text-emerald-700 border-r border-slate-100">-${formatearEnteroComb(Math.abs(v.ahorro))}</td>
+        <td class="py-2 px-2.5 text-right font-mono font-extrabold ${v.impactoGs > 0 ? "text-red-600" : "text-emerald-700"}">${v.impactoGs > 0 ? "+" : ""}${formatearEnteroComb(v.impactoGs)}</td>
+      </tr>`;
+  }).join("");
+};
+
+window.renderParametrosFlota = () => {
+  const tbody = document.getElementById("tablaParametrosFlota");
+  if (!tbody) return;
+
+  const lista = flotaCatalogo
+    .filter(f => {
+      if (!filtroBusquedaParam) return true;
+      return `${f.movil} ${f.descripcion} ${f.permitido}`.toLowerCase().includes(filtroBusquedaParam);
+    })
+    .sort((a, b) => String(a.movil).localeCompare(String(b.movil), undefined, { numeric: true }));
+
+  tbody.innerHTML = lista.map(f => {
+    const perm = Number(f.permitido) || 0;
+    const tipoControl = perm === 0 ? "Grúa / Horómetro" : "Rendimiento L/100 km";
+    const movEsc = String(f.movil).replace(/'/g, "\\'");
+    return `
+      <tr class="hover:bg-blue-50/40">
+        <td class="py-2 px-3 text-center font-bold text-[#04218a] border-r border-slate-100">${f.movil}</td>
+        <td class="py-2 px-3 border-r border-slate-100">
+          <input type="text" value="${String(f.descripcion || "").replace(/"/g, "&quot;")}"
+            onchange="editarDescripcionParametro('${movEsc}', this.value)"
+            class="w-full px-2 py-1 text-xs border border-slate-200 rounded bg-white">
+        </td>
+        <td class="py-2 px-3 text-center text-slate-600 border-r border-slate-100">${tipoControl}</td>
+        <td class="py-2 px-3 text-center border-r border-slate-100">
+          <input type="number" step="any" min="0" value="${perm}"
+            onchange="editarPermitidoParametro('${movEsc}', this.value)"
+            class="w-24 px-2 py-1 text-right font-mono text-xs border border-slate-300 rounded bg-white">
+        </td>
+        <td class="no-print py-2 px-2 text-center">
+          <button type="button" onclick="eliminarParametroFlota('${movEsc}')" class="text-red-600 hover:text-red-800 font-bold px-1.5 py-0.5 rounded hover:bg-red-50">✕</button>
+        </td>
+      </tr>`;
+  }).join("");
+};
+
+window.agregarParametroFlota = () => {
+  const mov = String(document.getElementById("nuevoParamMovil")?.value || "").trim();
+  const desc = String(document.getElementById("nuevoParamDesc")?.value || "").trim();
+  const perm = parsearNumeroFlexible(document.getElementById("nuevoParamPerm")?.value || 0);
+  if (!mov || !desc) return alert("Ingresa el número de móvil y la descripción/chapa.");
+
+  const idx = flotaCatalogo.findIndex(f => String(f.movil).trim() === mov);
+  if (idx >= 0) {
+    flotaCatalogo[idx] = { movil: mov, descripcion: desc, permitido: perm };
+  } else {
+    flotaCatalogo.push({ movil: mov, descripcion: desc, permitido: perm });
+  }
+  guardarCatalogoLocal();
+  document.getElementById("nuevoParamMovil").value = "";
+  document.getElementById("nuevoParamDesc").value = "";
+  document.getElementById("nuevoParamPerm").value = "";
+  renderParametrosFlota();
+  renderCombustible();
+};
+
+window.editarDescripcionParametro = (mov, nuevaDesc) => {
+  const item = flotaCatalogo.find(f => String(f.movil).trim() === String(mov).trim());
+  if (!item) return;
+  item.descripcion = String(nuevaDesc || "").trim();
+  guardarCatalogoLocal();
+  renderCombustible();
+};
+
+window.editarPermitidoParametro = (mov, nuevoPerm) => {
+  const item = flotaCatalogo.find(f => String(f.movil).trim() === String(mov).trim());
+  if (!item) return;
+  item.permitido = parsearNumeroFlexible(nuevoPerm);
+  guardarCatalogoLocal();
+  renderCombustible();
+};
+
+window.eliminarParametroFlota = (mov) => {
+  if (!confirm(`¿Quitar el Móvil ${mov} del catálogo de parámetros?`)) return;
+  flotaCatalogo = flotaCatalogo.filter(f => String(f.movil).trim() !== String(mov).trim());
+  guardarCatalogoLocal();
   renderParametrosFlota();
 };
 
@@ -1126,10 +1398,21 @@ window.confirmarGuardadoImportComb = async () => {
 
     await cargarDatosDesdeSupabase();
 
-    const filtroAnio = document.getElementById("filtroAnioComb");
-    if (filtroAnio) {
-      filtroAnio.value = anioPorDefecto;
-      sincronizarFiltroAnioComb("tabla");
+    ["filtroAnioComb", "filtroKpiCombAnio"].forEach(id => {
+      const sel = document.getElementById(id);
+      if (sel) {
+        if (!Array.from(sel.options).some(o => o.value === anioPorDefecto)) {
+          const opt = document.createElement("option");
+          opt.value = anioPorDefecto;
+          opt.textContent = anioPorDefecto;
+          sel.appendChild(opt);
+        }
+        sel.value = anioPorDefecto;
+      }
+    });
+
+    if (typeof window.renderCombustible === "function") {
+      window.renderCombustible();
     }
 
     cancelarVistaPreviaImport();
@@ -1161,7 +1444,7 @@ window.procesarArchivoCombustible = async () => {
   }
 
   const modo = document.querySelector('input[name="modoComb"]:checked')?.value || "agregar";
-  if (modo === "reemplazar" && !esAdmin()) {
+  if (modo === "reemplazar" && typeof esAdmin === "function" && !esAdmin()) {
     return alert("Solo el Administrador (Guillermo) puede reemplazar todo el historial.");
   }
 
@@ -1353,7 +1636,6 @@ window.procesarArchivoCombustible = async () => {
         }
         cerrarBloqueRef();
       } else {
-        // Fallback: planilla consolidada estándar de 1 archivo
         let headerIdx = rows.findIndex(r => r.some(c => {
           const h = norm(c);
           return h === "id" || h.includes("movil");
