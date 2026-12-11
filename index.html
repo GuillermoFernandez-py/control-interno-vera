@@ -455,6 +455,47 @@
       #barraModulosPrincipales button[id^="mod-"] { flex: 1 1 145px; padding: 10px 12px; }
     }
     @media print { #appContainer .control-interno-bg { background: white !important; } }
+
+    /* MV ERP - Etapa 2: navegación y contraste */
+    #appContainer .mv-workspace { display:flex; flex:1; align-items:stretch; min-width:0; }
+    #appContainer .mv-workspace > main { min-width:0; width:0; padding:20px 24px; }
+    #appContainer #barraModulosPrincipales { flex:0 0 224px; width:224px; padding:14px 10px; border:0; border-right:1px solid #38516a; background:#19344f; color:white; }
+    #appContainer #barraModulosPrincipales.hidden { display:none !important; }
+    .mv-side-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 5px 14px; }
+    .mv-side-label { font-size:10px; font-weight:700; letter-spacing:.15em; color:#b5c9dc; }
+    #mvSidebarToggle { display:grid; place-items:center; width:34px; height:34px; flex-shrink:0; background:#284761; border:1px solid #54718b; border-radius:7px; color:white; }
+    #mvSidebarToggle:hover { background:#365b7c; }
+    #mvSidebarToggle:focus-visible { outline:2px solid #93c5fd; outline-offset:2px; }
+    .mv-side-items { display:flex; flex-direction:column; gap:7px; }
+    #barraModulosPrincipales button[id^="mod-"] { width:100%; justify-content:flex-start; padding:11px 12px; min-height:46px; text-align:left; font-size:13px; }
+    #barraModulosPrincipales button[id^="mod-"].bg-\[\#16a34a\], #barraModulosPrincipales button[id^="mod-"].bg-\[\#16a34a\]:hover:not(:disabled) { box-shadow:inset 3px 0 0 #65d99b; }
+    #mod-gerencia { margin-top:12px; }
+    #appContainer.mv-sidebar-collapsed #barraModulosPrincipales { flex-basis:66px; width:66px; padding:14px 8px; }
+    #appContainer.mv-sidebar-collapsed .mv-side-label { display:none; }
+    #appContainer.mv-sidebar-collapsed .mv-side-head { justify-content:center; padding-inline:0; }
+    #appContainer.mv-sidebar-collapsed #barraModulosPrincipales button[id^="mod-"] { justify-content:center; padding:10px; }
+    #appContainer.mv-sidebar-collapsed #barraModulosPrincipales button[id^="mod-"] span { display:none; }
+    #appContainer .mv-top-banner { padding-block:8px; }
+    #appContainer .mv-top-banner img { height:36px; }
+    #appContainer .mv-top-banner h1 { font-size:clamp(18px,1.5vw,23px); }
+    #appContainer .mv-top-banner > div { max-width:none; gap:10px; }
+    #appContainer .steel-toolbar { background:#fff; border:1px solid #cbd5e1; box-shadow:none; border-radius:8px; }
+    #appContainer .steel-toolbar::before, #appContainer .steel-toolbar::after { display:none; }
+    body.dark-mode #appContainer #barraModulosPrincipales { background:#172638; border-color:#334155; }
+    body.dark-mode #appContainer .steel-toolbar { background:#202c3b; border-color:#3b4b5d; }
+    body.dark-mode #modulo-inventario td[class~="bg-[#fef08a]"] { background:#493b19 !important; color:#fcd56b !important; }
+    body.dark-mode #modulo-inventario td.bg-emerald-50 { background:#143d32 !important; color:#6ee7b7 !important; }
+    @media(max-width:900px) {
+      #appContainer .mv-workspace { flex-direction:column; }
+      #appContainer #barraModulosPrincipales, #appContainer.mv-sidebar-collapsed #barraModulosPrincipales { width:100%; flex-basis:auto; border-right:0; border-bottom:1px solid #38516a; padding:8px 12px; }
+      .mv-side-head { padding-bottom:8px; }
+      .mv-side-items { flex-direction:row; flex-wrap:wrap; }
+      #barraModulosPrincipales button[id^="mod-"] { width:auto; flex:1 1 145px; justify-content:center; }
+      #appContainer.mv-sidebar-collapsed #barraModulosPrincipales button[id^="mod-"] { flex:1 1 40px; }
+      #mod-gerencia { margin-top:0; }
+      #appContainer .mv-workspace > main { width:100%; padding:16px 12px; }
+    }
+    @media print { #appContainer .mv-workspace { display:block; } #appContainer #barraModulosPrincipales { display:none !important; } #appContainer .mv-workspace > main { width:100%; padding:0; } }
   </style>
 </head>
 <body class="antialiased">
@@ -535,17 +576,19 @@
         </div>
       </div>
 
+    </header>
+    <div class="mv-workspace">
       <!-- Franja metálica de navegación de módulos -->
       <nav id="barraModulosPrincipales" aria-label="Módulos del sistema" class="no-print mv-nav-strip px-4 py-2.5">
-        <div class="max-w-[96rem] mx-auto flex flex-wrap items-center justify-center sm:justify-start gap-2">
-          <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold bg-[#16a34a] text-white"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg><span>Inventarios</span></button>
-          <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 19h4"/></svg><span>Remisiones</span></button>
-          <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M2 22h14M3 10h12M15 13h2a2 2 0 0 1 2 2v3a2 2 0 0 0 4 0V9l-4-4M21 7v4h2"/></svg><span>Combustibles</span></button>
-          <button type="button" onclick="cambiarModulo('descuentos')" id="mod-descuentos" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 16l10-8M8 9h.01M16 15h.01"/><circle cx="8" cy="9" r="1.5"/><circle cx="16" cy="15" r="1.5"/></svg><span>Descuentos</span></button>
-          <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16V5"/></svg><span>Resumen Gerencial</span></button>
+        <div class="mv-side-head"><span class="mv-side-label">MÓDULOS</span><button type="button" id="mvSidebarToggle" aria-label="Contraer menú" aria-expanded="true" title="Contraer menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-12-4 4 4 4"/></svg></button></div>
+        <div class="mv-side-items">
+          <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" title="Inventarios" aria-label="Inventarios" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold bg-[#16a34a] text-white"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg><span>Inventarios</span></button>
+          <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" title="Remisiones" aria-label="Remisiones" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 19h4"/></svg><span>Remisiones</span></button>
+          <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" title="Combustibles" aria-label="Combustibles" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M2 22h14M3 10h12M15 13h2a2 2 0 0 1 2 2v3a2 2 0 0 0 4 0V9l-4-4M21 7v4h2"/></svg><span>Combustibles</span></button>
+          <button type="button" onclick="cambiarModulo('descuentos')" id="mod-descuentos" title="Descuentos" aria-label="Descuentos" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 16l10-8M8 9h.01M16 15h.01"/><circle cx="8" cy="9" r="1.5"/><circle cx="16" cy="15" r="1.5"/></svg><span>Descuentos</span></button>
+          <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" title="Resumen Gerencial" aria-label="Resumen Gerencial" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16V5"/></svg><span>Resumen Gerencial</span></button>
         </div>
       </nav>
-    </header>
 
     <main class="control-interno-bg flex-1 px-4 py-6">
 
@@ -1561,6 +1604,7 @@
       </div>
 
     </main>
+    </div>
   </div>
 
   <!-- MODAL CARGA ARCHIVO INVENTARIO -->
@@ -1791,5 +1835,26 @@
   <script src="combustible.js?v=20261211"></script>
   <script src="descuentos.js?v=20261211"></script>
   <script src="gerencia.js?v=20261211"></script>
+<script>
+(function () {
+  const app = document.getElementById('appContainer');
+  const toggle = document.getElementById('mvSidebarToggle');
+  if (!app || !toggle) return;
+  function apply(collapsed) {
+    app.classList.toggle('mv-sidebar-collapsed', collapsed);
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.setAttribute('aria-label', collapsed ? 'Expandir menú' : 'Contraer menú');
+    toggle.title = collapsed ? 'Expandir menú' : 'Contraer menú';
+  }
+  let collapsed = false;
+  try { collapsed = localStorage.getItem('mvSidebarCollapsed') === 'true'; } catch (_) {}
+  apply(collapsed);
+  toggle.addEventListener('click', function () {
+    collapsed = !collapsed;
+    apply(collapsed);
+    try { localStorage.setItem('mvSidebarCollapsed', String(collapsed)); } catch (_) {}
+  });
+})();
+</script>
 </body>
 </html>
