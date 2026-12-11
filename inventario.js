@@ -275,6 +275,7 @@ window.procesarArchivo = () => {
 };
 
 window.abrirModalMov = (codigo) => {
+  if (!tieneAccesoTotal()) return alert("Acceso restringido: no tienes permisos para registrar movimientos de stock.");
   const item = inventario.find(i => String(i.codigo) === String(codigo));
   if (!item) return;
   document.getElementById("movCodigo").value = item.codigo;
