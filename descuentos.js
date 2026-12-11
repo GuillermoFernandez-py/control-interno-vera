@@ -3,6 +3,24 @@ let filtrosExcelDesc = {};
 let ordenExcelDesc = { col: "fecha", dir: "DESC" };
 let colExcelDescActiva = null;
 
+function parsearFechaDescExcel(val) {
+  if (typeof window.parsearFechaExcel === "function") {
+    return window.parsearFechaExcel(val);
+  }
+  if (!val) return new Date().toISOString().slice(0, 10);
+  if (typeof val === "number" && window.XLSX?.SSF) {
+    const d = XLSX.SSF.parse_date_code(val);
+    if (d) return `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
+  }
+  const str = String(val).trim();
+  const partes = str.split(/[\/\-]/);
+  if (partes.length === 3) {
+    if (partes[0].length === 4) return `${partes[0]}-${partes[1].padStart(2, "0")}-${partes[2].padStart(2, "0")}`;
+    return `${partes[2]}-${partes[1].padStart(2, "0")}-${partes[0].padStart(2, "0")}`;
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
 window.cambiarTabDescuentos = (tab) => {
   ["detalle", "resumen"].forEach(t => {
     document.getElementById("view-desc-" + t).classList.toggle("hidden", t !== tab);
@@ -359,7 +377,7 @@ window.renderDescuentos = () => {
       const precioFormateado = formatearGs(d.precio_un ?? 0);
 
       return `
-        <tr class="hover:bg-blue-50/50 ${d.estado === 'PENDIENTE' ? 'bg-red-50/20' : ''}">
+        <tr class="hover:bg-blue-50/50 ${d.estado === "PENDIENTE" ? "bg-red-50/20" : ""}">
           <td class="py-1.5 px-2 text-center whitespace-nowrap border-r border-slate-200">${formatearFechaDesc(d.fecha)}</td>
           <td class="py-1.5 px-2.5 font-bold text-slate-900 border-r border-slate-200">${d.nombre}</td>
           <td class="py-1.5 px-2 text-center font-mono text-slate-700 border-r border-slate-200">${d.codigo || "-"}</td>
@@ -380,10 +398,10 @@ window.renderDescuentos = () => {
           <td class="py-1 px-2 text-center border-r border-slate-200">
             <select onchange="actualizarCampoDescuento(${d.id}, 'estado', this.value)"
               class="px-2 py-1 rounded-full text-[11px] font-bold border ${badgeClass} cursor-pointer">
-              <option value="PENDIENTE" ${d.estado === 'PENDIENTE' ? 'selected' : ''}>⏳ PENDIENTE</option>
-              <option value="EN CUOTAS" ${d.estado === 'EN CUOTAS' ? 'selected' : ''}>🔄 EN CUOTAS</option>
-              <option value="DESCONTADO" ${d.estado === 'DESCONTADO' ? 'selected' : ''}>✅ DESCONTADO</option>
-              <option value="ANULADO" ${d.estado === 'ANULADO' ? 'selected' : ''}>❌ ANULADO</option>
+              <option value="PENDIENTE" ${d.estado === "PENDIENTE" ? "selected" : ""}>⏳ PENDIENTE</option>
+              <option value="EN CUOTAS" ${d.estado === "EN CUOTAS" ? "selected" : ""}>🔄 EN CUOTAS</option>
+              <option value="DESCONTADO" ${d.estado === "DESCONTADO" ? "selected" : ""}>✅ DESCONTADO</option>
+              <option value="ANULADO" ${d.estado === "ANULADO" ? "selected" : ""}>❌ ANULADO</option>
             </select>
           </td>
           <td class="py-1 px-2 border-r border-slate-200">
@@ -485,7 +503,7 @@ window.procesarArchivoDescuentos = () => {
       const estadoVal = ["PENDIENTE", "EN CUOTAS", "DESCONTADO", "ANULADO"].includes(estadoRaw) ? estadoRaw : "PENDIENTE";
 
       nuevos.push({
-        fecha: idxFecha >= 0 ? parsearFechaExcel(r[idxFecha]) : new Date().toISOString().slice(0, 10),
+        fecha: idxFecha >= 0 ? parsearFechaDescExcel(r[idxFecha]) : new Date().toISOString().slice(0, 10),
         nombre: ultimoNombre || "SIN NOMBRE",
         codigo: idxCodigo >= 0 ? String(r[idxCodigo] || "").trim() : "",
         articulo: artCelda,
