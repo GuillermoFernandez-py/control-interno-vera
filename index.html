@@ -683,9 +683,8 @@
           </div>
         </div>
 
-        <!-- PESTAÑA 2: TABLERO GERENCIAL DE KPIS (REDISEÑADO SIN SUPERPOSICIONES) -->
+        <!-- PESTAÑA 2: TABLERO GERENCIAL DE KPIS -->
         <div id="view-comb-kpis" class="hidden space-y-4">
-          <!-- Barra de Filtros Ejecutivos -->
           <div class="no-print glass-panel p-3.5 rounded-xl border border-slate-300 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5">
               <div class="flex items-center gap-1.5">
@@ -735,7 +734,6 @@
             </div>
           </div>
 
-          <!-- Alerta de Auditoría de Datos (Cargas con Litros pero 0 km) -->
           <div id="alertaAuditoriaCombKpi" class="hidden bg-amber-50 border-l-4 border-amber-500 p-3 rounded-lg shadow-xs flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 text-xs text-amber-950">
               <span class="text-base">⚠️</span>
@@ -747,7 +745,6 @@
             <button type="button" onclick="cambiarTabCombustible('detalle')" class="no-print text-[11px] font-bold text-amber-900 underline shrink-0">Revisar en tabla</button>
           </div>
 
-          <!-- Fila 1: 5 Tarjetas Ejecutivas de Alto Nivel (Estilo Scorecard Gerencial) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="glass-panel rounded-xl p-3.5 border-t-4 border-[#04218a]">
               <div class="flex items-center justify-between">
@@ -795,9 +792,7 @@
             </div>
           </div>
 
-          <!-- Fila 2: Velocímetro de Cumplimiento + Distribución por Flota + Gráficos Separados (Cero Superposición) -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <!-- Panel Izquierdo (4 cols): Salud de Flota y Distribución -->
             <div class="lg:col-span-4 space-y-3 flex flex-col justify-between">
               <div class="glass-panel rounded-xl p-4 border border-slate-300">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
@@ -836,7 +831,6 @@
               </div>
             </div>
 
-            <!-- Panel Derecho (8 cols): Dos Gráficos Mensuales Limpios en Carriles Separados -->
             <div class="lg:col-span-8 glass-panel rounded-xl p-4 border border-slate-300 flex flex-col justify-between space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
                 <div>
@@ -852,7 +846,6 @@
             </div>
           </div>
 
-          <!-- Fila 3: Rankings Ejecutivos con Barras de Impacto Económico -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div class="glass-panel rounded-xl p-4 border border-red-200 bg-red-50/15">
               <div class="flex items-center justify-between border-b border-red-200 pb-2 mb-3">
@@ -1372,7 +1365,7 @@
     </div>
   </div>
 
-<!-- MODAL IMPORTAR EXCEL COMBUSTIBLE (CRUCE AUTOMÁTICO 2 ARCHIVOS) -->
+  <!-- MODAL IMPORTAR EXCEL COMBUSTIBLE (CRUCE AUTOMÁTICO 2 ARCHIVOS) -->
   <div id="modalImportarComb" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-bold text-[#04218a]">Importar Reportes de Combustible (Automático)</h3>
@@ -1521,11 +1514,11 @@
   </script>
 
   <!-- SCRIPTS MODULARES DE LA APLICACIÓN -->
-  <script src="app.js?v=20261210"></script>
-  <script src="inventario.js?v=20261210"></script>
-  <script src="remisiones.js?v=20261210"></script>
-  <script src="combustible.js?v=20261210"></script>
-  <script src="descuentos.js?v=20261210"></script>
-  <script src="gerencia.js?v=20261210"></script>
+  <script src="app.js?v=20261211"></script>
+  <script src="inventario.js?v=20261211"></script>
+  <script src="remisiones.js?v=20261211"></script>
+  <script src="combustible.js?v=20261211"></script>
+  <script src="descuentos.js?v=20261211"></script>
+  <script src="gerencia.js?v=20261211"></script>
 </body>
 </html>
