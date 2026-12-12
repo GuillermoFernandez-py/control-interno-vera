@@ -103,6 +103,8 @@ function iniciarSesionUI(perfil) {
   usuarioActual = perfil.usuario;
   rolActual = perfil.rol;
   sectorAsignado = perfil.sector;
+  document.getElementById("mod-bitacora").hidden = !esAdmin();
+  if (typeof bitacoraReset === "function") bitacoraReset();
 
   let etiquetaRol = "";
   if (rolActual === "ADMIN") etiquetaRol = "Admin";
@@ -156,6 +158,8 @@ if (inputPass) inputPass.addEventListener("keydown", (e) => { if (e.key === "Ent
 if (inputUser) inputUser.addEventListener("keydown", (e) => { if (e.key === "Enter" && inputPass) inputPass.focus(); });
 
 window.cerrarSesion = async () => {
+  if (typeof bitacoraReset === "function") bitacoraReset();
+  document.getElementById("mod-bitacora").hidden = true;
   await supabaseClient.auth.signOut();
   usuarioActual = "";
   document.getElementById("mv6Bell").hidden = true;
@@ -172,12 +176,14 @@ window.cerrarSesion = async () => {
 
 window.cambiarModulo = (mod) => {
   if (!tieneAccesoTotal() && mod !== "remisiones") return;
+  if (mod === "bitacora" && !esAdmin()) return;
+  if (mod !== "bitacora" && typeof bitacoraReset === "function") bitacoraReset();
 
   if (typeof limpiarTodosLosAutofiltrosGlobales === "function") {
     limpiarTodosLosAutofiltrosGlobales();
   }
 
-  ["inventario", "remisiones", "combustible", "descuentos", "gerencia", "alertas"].forEach(m => {
+  ["inventario", "remisiones", "combustible", "descuentos", "gerencia", "alertas", "bitacora"].forEach(m => {
     const elMod = document.getElementById("modulo-" + m);
     const elBtn = document.getElementById("mod-" + m);
     if (elMod) elMod.classList.toggle("hidden", m !== mod);
@@ -188,6 +194,7 @@ window.cambiarModulo = (mod) => {
     }
   });
 
+  if (mod === "bitacora" && typeof cargarBitacora === "function") cargarBitacora();
   if (mod === "alertas" && typeof renderAlertasAuditoria === "function") renderAlertasAuditoria();
   if (mod === "remisiones") {
     if (typeof actualizarSiguienteItemRem === "function") actualizarSiguienteItemRem();
