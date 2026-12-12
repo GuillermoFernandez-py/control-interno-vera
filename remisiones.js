@@ -353,6 +353,8 @@ window.renderTablaRemisiones = () => {
     return true;
   });
 
+  const mv4Firmadas = filtrados.filter(r => r.devuelta_firmada).length;
+  mv4SetRem([filtrados.length, mv4Firmadas, filtrados.length-mv4Firmadas, filtrados.length ? (mv4Firmadas/filtrados.length*100).toLocaleString("es-PY", {maximumFractionDigits:2})+"%" : "—"]);
   filtrados.sort((a, b) => {
     const factor = ordenExcelRem.dir === "ASC" ? 1 : -1;
     const col = ordenExcelRem.col;
@@ -747,3 +749,7 @@ window.exportarRemisionesExcel = () => {
   XLSX.utils.book_append_sheet(wb, ws, NOMBRES_SECTOR[sectorRemActual]);
   XLSX.writeFile(wb, `Remisiones_${NOMBRES_SECTOR[sectorRemActual]}_${mesFiltro || "Historial"}.xlsx`);
 };
+
+function mv4SetRem(values) {
+  values.forEach((value, i) => { const el = document.getElementById("mv4-rem-" + i); if (el) el.textContent = value; });
+}

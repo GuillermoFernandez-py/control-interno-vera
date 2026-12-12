@@ -526,6 +526,15 @@
       @media (prefers-reduced-motion:reduce) { #appContainer main button { transition:none; } }
     }
   </style>
+<style id="mv-etapa4-css">
+.mv-kpi-panel{background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:12px 14px;color:#334155}
+.mv-kpi-panel summary{cursor:pointer;font-size:13px;font-weight:700;list-style-position:inside}.mv-kpi-panel summary small{font-weight:400;color:#64748b;margin-left:8px}
+.mv-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:10px}
+.mv-kpi-card{min-width:0;border:1px solid #e2e8f0;border-left:3px solid #2563a6;border-radius:8px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;gap:5px}.mv-kpi-card span{font-size:11px;font-weight:600}.mv-kpi-card strong{font-size:clamp(16px,1.4vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#17344f}.mv-kpi-card[data-tone=green]{border-left-color:#078747}.mv-kpi-card[data-tone=amber]{border-left-color:#d97706}.mv-kpi-card[data-tone=red]{border-left-color:#dc2626}
+body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8f0}body.dark-mode .mv-kpi-card{background:#172638;border-color:#415166;border-left-color:#60a5fa}body.dark-mode .mv-kpi-card[data-tone=green]{border-left-color:#34d399}body.dark-mode .mv-kpi-card[data-tone=amber]{border-left-color:#fbbf24}body.dark-mode .mv-kpi-card[data-tone=red]{border-left-color:#f87171}body.dark-mode .mv-kpi-card strong{color:#f1f5f9}body.dark-mode .mv-kpi-panel summary small{color:#a8b8ca}
+#tablaCombustibleDetalle td span.rounded-full{display:inline-flex;align-items:center;white-space:nowrap}#modulo-combustible > div:first-child{flex-wrap:wrap}#modulo-combustible > div:first-child h2{font-size:clamp(20px,1.65vw,28px)}
+@media print{.mv-kpi-panel{display:none!important}}
+</style>
 </head>
 <body class="antialiased">
 
@@ -648,6 +657,7 @@
         </div>
 
         <div id="view-inventario" class="space-y-3">
+<details open class="mv-kpi-panel no-print"><summary>Indicadores de gestión <small>Según filtros del inventario</small></summary><div class="mv-kpi-grid"><div class="mv-kpi-card" data-tone="blue"><span>Productos visibles</span><strong id="mv4-inv-0">—</strong></div><div class="mv-kpi-card" data-tone="blue"><span>Con cantidad física</span><strong id="mv4-inv-1">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Sin diferencias registradas</span><strong id="mv4-inv-2">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>Con diferencias</span><strong id="mv4-inv-3">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>Sin cantidad física</span><strong id="mv4-inv-4">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Coincidencia sobre registrados</span><strong id="mv4-inv-5">—</strong></div></div></details>
           <div class="no-print flex flex-col sm:flex-row gap-2">
             <input type="text" id="buscador" oninput="renderTabla()" placeholder="Buscar por código o producto..." class="flex-1 px-4 py-2.5 text-sm glass-panel border focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
             <select id="filtroEstado" onchange="renderTabla()" class="px-3.5 py-2.5 text-sm glass-panel border font-medium">
@@ -743,6 +753,7 @@
             <button type="button" onclick="cambiarSectorRem('DEPOSITO')" id="sec-DEPOSITO" class="px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">🏭 Depósito</button>
           </div>
         </div>
+<details open class="mv-kpi-panel no-print"><summary>Indicadores de gestión <small>Sector, mes y filtros de columnas</small></summary><div class="mv-kpi-grid"><div class="mv-kpi-card" data-tone="blue"><span>Remisiones visibles</span><strong id="mv4-rem-0">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Firmadas</span><strong id="mv4-rem-1">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>Pendientes de firma</span><strong id="mv4-rem-2">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Tasa de firma</span><strong id="mv4-rem-3">—</strong></div></div></details>
 
         <div id="alertaCorrelatividad" class="hidden bg-red-50 border-l-4 border-red-600 p-3.5 shadow-sm flex items-start gap-3">
           <span class="text-lg leading-none">🚨</span>
@@ -908,6 +919,7 @@
 
         <!-- PESTAÑA 1: REGISTRO MENSUAL -->
         <div id="view-comb-detalle" class="space-y-3">
+<details open class="mv-kpi-panel no-print"><summary>Indicadores de gestión <small>Según filtros del registro mensual</small></summary><div class="mv-kpi-grid"><div class="mv-kpi-card" data-tone="blue"><span>Registros visibles</span><strong id="mv4-comb-0">—</strong></div><div class="mv-kpi-card" data-tone="blue"><span>Consumo total (L)</span><strong id="mv4-comb-1">—</strong></div><div class="mv-kpi-card" data-tone="blue"><span>Costo total (Gs.)</span><strong id="mv4-comb-2">—</strong></div><div class="mv-kpi-card" data-tone="red"><span>Exceso estimado (Gs.)</span><strong id="mv4-comb-3">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Ahorro estimado (Gs.)</span><strong id="mv4-comb-4">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>Registros excedidos</span><strong id="mv4-comb-5">—</strong></div></div></details>
           <div class="no-print steel-toolbar p-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
               <label class="text-xs font-bold text-[#04218a]">Año:</label>
@@ -1316,6 +1328,7 @@
             <button type="button" onclick="cambiarTabDescuentos('resumen')" id="tab-desc-resumen" class="px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">Resumen Consolidado por Funcionario</button>
           </div>
         </div>
+<details open class="mv-kpi-panel no-print"><summary>Indicadores de gestión <small>Según filtros; anulados excluidos de importes</small></summary><div class="mv-kpi-grid"><div class="mv-kpi-card" data-tone="blue"><span>Casos visibles</span><strong id="mv4-desc-0">—</strong></div><div class="mv-kpi-card" data-tone="red"><span>Pendientes (Gs.)</span><strong id="mv4-desc-1">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>En cuotas: importe original (Gs.)</span><strong id="mv4-desc-2">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Descontados (Gs.)</span><strong id="mv4-desc-3">—</strong></div></div></details>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="glass-panel p-3.5 border-l-4 border-red-600">
@@ -1859,10 +1872,10 @@
 
   <!-- SCRIPTS MODULARES DE LA APLICACIÓN -->
   <script src="app.js?v=20261211"></script>
-  <script src="inventario.js?v=20261211"></script>
-  <script src="remisiones.js?v=20261211"></script>
-  <script src="combustible.js?v=20261211"></script>
-  <script src="descuentos.js?v=20261211"></script>
+  <script src="inventario.js?v=20261212-kpi4"></script>
+  <script src="remisiones.js?v=20261212-kpi4"></script>
+  <script src="combustible.js?v=20261212-kpi4"></script>
+  <script src="descuentos.js?v=20261212-kpi4"></script>
   <script src="gerencia.js?v=20261211"></script>
 <script>
 (function () {

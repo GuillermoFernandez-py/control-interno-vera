@@ -330,6 +330,8 @@ window.renderDescuentos = () => {
     return true;
   });
 
+  const mv4Total = estado => filtrados.filter(d => d.estado === estado).reduce((s,d) => s+(Number(d.cantidad)||0)*(Number(d.precio_un)||0),0);
+  mv4SetDesc([filtrados.length, ...["PENDIENTE","EN CUOTAS","DESCONTADO"].map(e => formatearGs(mv4Total(e)))]);
   filtrados.sort((a, b) => {
     const factor = ordenExcelDesc.dir === "ASC" ? 1 : -1;
     const col = ordenExcelDesc.col;
@@ -543,3 +545,7 @@ window.exportarDescuentosExcel = () => {
   XLSX.utils.book_append_sheet(wb, ws, "Detalle de Descuentos");
   XLSX.writeFile(wb, `Control_Descuentos_MV_${new Date().toISOString().slice(0, 10)}.xlsx`);
 };
+
+function mv4SetDesc(values) {
+  values.forEach((value, i) => { const el = document.getElementById("mv4-desc-" + i); if (el) el.textContent = value; });
+}

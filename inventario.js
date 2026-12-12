@@ -62,6 +62,9 @@ window.renderTabla = () => {
     return matchTexto;
   });
 
+  const mv4Contados = filtrados.filter(i => i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined);
+  const mv4Diff = mv4Contados.filter(i => Number(i.cantidadFisica) !== Number(i.stockF9 || 0)).length;
+  mv4SetInv([filtrados.length, mv4Contados.length, mv4Contados.length-mv4Diff, mv4Diff, filtrados.length-mv4Contados.length, mv4Contados.length ? ((mv4Contados.length-mv4Diff)/mv4Contados.length*100).toLocaleString("es-PY", {maximumFractionDigits:2})+"%" : "—"]);
   if (ordenarPorUbicacion) {
     filtrados = [...filtrados].sort((a, b) => String(a.ubicacion || "ZZZ").localeCompare(String(b.ubicacion || "ZZZ")));
   }
@@ -354,3 +357,7 @@ window.exportarExcel = () => {
   XLSX.utils.book_append_sheet(wb, ws, "Inventario_Actual");
   XLSX.writeFile(wb, `Inventario_MetalurgicaVera_${new Date().toISOString().slice(0,10)}.xlsx`);
 };
+
+function mv4SetInv(values) {
+  values.forEach((value, i) => { const el = document.getElementById("mv4-inv-" + i); if (el) el.textContent = value; });
+}

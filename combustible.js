@@ -933,6 +933,9 @@ function renderTablaCombustibleDetalle() {
   actualizarIndicadoresBotonesComb();
 
   const filas = obtenerFilasCombustibleFiltradasYOrdenadas();
+  const mv4Sum = fn => filas.reduce((s,{m}) => s+fn(m),0);
+  mv4SetComb([filas.length, formatearNumeroPY(mv4Sum(m=>m.litros),2), formatearEnteroPY(mv4Sum(m=>m.importe)), formatearEnteroPY(mv4Sum(m=>m.estado === "EXCEDIDO" ? Math.max(0,m.impactoGs):0)), formatearEnteroPY(mv4Sum(m=>m.estado === "AHORRO" ? Math.max(0,-m.impactoGs):0)), filas.filter(({m})=>m.estado === "EXCEDIDO").length]);
+
 
   if (filas.length === 0) {
     tbody.innerHTML = `<tr><td colspan="15" class="py-8 text-center text-slate-500">No hay registros de combustible que coincidan con el filtro.</td></tr>`;
@@ -2302,3 +2305,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (typeof renderCombustible === "function") renderCombustible();
   });
 });
+
+function mv4SetComb(values) {
+  values.forEach((value, i) => { const el = document.getElementById("mv4-comb-" + i); if (el) el.textContent = value; });
+}
