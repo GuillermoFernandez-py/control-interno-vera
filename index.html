@@ -535,7 +535,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
 #tablaCombustibleDetalle td span.rounded-full{display:inline-flex;align-items:center;white-space:nowrap}#modulo-combustible > div:first-child{flex-wrap:wrap}#modulo-combustible > div:first-child h2{font-size:clamp(20px,1.65vw,28px)}
 @media print{.mv-kpi-panel{display:none!important}}
 </style>
-</head>
+<style>.mv5-bar{display:flex;height:14px;border-radius:8px;overflow:hidden;background:#cbd5e1}.mv5-bar span{display:block;height:100%}#modulo-gerencia .glass-panel{border-radius:12px}#modulo-gerencia .mv-kpi-card{min-width:0}#modulo-gerencia .mv-kpi-card strong{overflow-wrap:anywhere}@media print{.mv5-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head>
 <body class="antialiased">
 
   <!-- PANTALLA DE LOGIN -->
@@ -753,7 +753,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
             <button type="button" onclick="cambiarSectorRem('DEPOSITO')" id="sec-DEPOSITO" class="px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">🏭 Depósito</button>
           </div>
         </div>
-<details open class="mv-kpi-panel no-print"><summary>Indicadores de gestión <small>Sector, mes y filtros de columnas</small></summary><div class="mv-kpi-grid"><div class="mv-kpi-card" data-tone="blue"><span>Remisiones visibles</span><strong id="mv4-rem-0">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Firmadas</span><strong id="mv4-rem-1">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>Pendientes de firma</span><strong id="mv4-rem-2">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Tasa de firma</span><strong id="mv4-rem-3">—</strong></div></div></details>
+<details open class="mv-kpi-panel no-print"><summary>Indicadores de gestión <small>Sector, mes y filtros de columnas</small></summary><div class="mv-kpi-grid"><div class="mv-kpi-card" data-tone="blue"><span>Remisiones visibles</span><strong id="mv4-rem-0">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Firmadas</span><strong id="mv4-rem-1">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>Pendientes de firma</span><strong id="mv4-rem-2">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Tasa de firma</span><strong id="mv4-rem-3">—</strong></div><div class="mv-kpi-card" data-tone="blue"><span>Remisiones de Hoy (sin filtros de columnas)</span><strong id="kpiRemHoy">0</strong></div><div class="mv-kpi-card" data-tone="blue"><span>Total del Mes Seleccionado (sin filtros de columnas)</span><strong id="kpiRemMes">0</strong></div><span hidden id="kpiRemPendientes"></span><span hidden id="kpiRemFirmadas"></span></div></details>
 
         <div id="alertaCorrelatividad" class="hidden bg-red-50 border-l-4 border-red-600 p-3.5 shadow-sm flex items-start gap-3">
           <span class="text-lg leading-none">🚨</span>
@@ -763,24 +763,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
           </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="glass-panel p-3.5 border-l-4 border-[#0275d8]">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Remisiones de Hoy</p>
-            <p id="kpiRemHoy" class="text-2xl font-bold text-[#04218a] mt-0.5">0</p>
-          </div>
-          <div class="glass-panel p-3.5 border-l-4 border-indigo-600">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total del Mes Seleccionado</p>
-            <p id="kpiRemMes" class="text-2xl font-bold text-indigo-900 mt-0.5">0</p>
-          </div>
-          <div class="glass-panel p-3.5 border-l-4 border-amber-500">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Pendientes de Firma</p>
-            <p id="kpiRemPendientes" class="text-2xl font-bold text-amber-600 mt-0.5">0</p>
-          </div>
-          <div class="glass-panel p-3.5 border-l-4 border-emerald-600">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Devueltas Firmadas</p>
-            <p id="kpiRemFirmadas" class="text-2xl font-bold text-emerald-700 mt-0.5">0</p>
-          </div>
-        </div>
+        
 
         <div class="no-print steel-toolbar p-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
@@ -1328,26 +1311,9 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
             <button type="button" onclick="cambiarTabDescuentos('resumen')" id="tab-desc-resumen" class="px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">Resumen Consolidado por Funcionario</button>
           </div>
         </div>
-<details open class="mv-kpi-panel no-print"><summary>Indicadores de gestión <small>Según filtros; anulados excluidos de importes</small></summary><div class="mv-kpi-grid"><div class="mv-kpi-card" data-tone="blue"><span>Casos visibles</span><strong id="mv4-desc-0">—</strong></div><div class="mv-kpi-card" data-tone="red"><span>Pendientes (Gs.)</span><strong id="mv4-desc-1">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>En cuotas: importe original (Gs.)</span><strong id="mv4-desc-2">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Descontados (Gs.)</span><strong id="mv4-desc-3">—</strong></div></div></details>
+<details open class="mv-kpi-panel no-print"><summary>Indicadores de gestión <small>Según filtros; anulados excluidos de importes</small></summary><div class="mv-kpi-grid"><div class="mv-kpi-card" data-tone="blue"><span>Casos visibles</span><strong id="mv4-desc-0">—</strong></div><div class="mv-kpi-card" data-tone="red"><span>Pendientes (Gs.)</span><strong id="mv4-desc-1">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>En cuotas: importe original (Gs.)</span><strong id="mv4-desc-2">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Descontados (Gs.)</span><strong id="mv4-desc-3">—</strong></div><span hidden id="kpiDescPendiente"></span><span hidden id="kpiDescCuotas"></span><span hidden id="kpiDescDescontado"></span><div class="mv-kpi-card" data-tone="blue"><span>Funcionarios con casos abiertos (histórico)</span><strong id="kpiDescPersonas">0</strong></div></div></details>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="glass-panel p-3.5 border-l-4 border-red-600">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Pendiente a Descontar</p>
-            <p id="kpiDescPendiente" class="text-lg sm:text-xl font-bold text-red-700 mt-0.5">Gs. 0</p>
-          </div>
-          <div class="glass-panel p-3.5 border-l-4 border-amber-500">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">En Plan de Cuotas</p>
-            <p id="kpiDescCuotas" class="text-lg sm:text-xl font-bold text-amber-700 mt-0.5">Gs. 0</p>
-          </div>
-          <div class="glass-panel p-3.5 border-l-4 border-emerald-600">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Ya Descontado</p>
-            <p id="kpiDescDescontado" class="text-lg sm:text-xl font-bold text-emerald-700 mt-0.5">Gs. 0</p>
-          </div>
-          <div class="glass-panel p-3.5 border-l-4 border-[#0275d8]">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Funcionarios con Saldo</p>
-            <p id="kpiDescPersonas" class="text-lg sm:text-xl font-bold text-[#04218a] mt-0.5">0</p>
-          </div>
-        </div>
+        
 
         <div class="no-print steel-toolbar p-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
@@ -1547,12 +1513,12 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="glass-panel p-4 border-t-4 border-emerald-600">
-            <p class="text-xs font-bold text-slate-500 uppercase">Exactitud de Inventario</p>
-            <p id="gerExactitud" class="text-3xl font-extrabold text-emerald-700 mt-1">100%</p>
+            <p class="text-xs font-bold text-slate-500 uppercase">Coincidencia de inventario registrado</p>
+            <p id="gerExactitud" class="text-3xl font-extrabold text-emerald-700 mt-1">—</p>
             <p id="gerExactitudSub" class="text-[11px] text-slate-600 mt-1">0 ítems con diferencia</p>
           </div>
           <div class="glass-panel p-4 border-t-4 border-[#0275d8]">
-            <p class="text-xs font-bold text-slate-500 uppercase">Avance de Conteo Físico</p>
+            <p class="text-xs font-bold text-slate-500 uppercase">Cobertura de cantidad registrada</p>
             <p id="gerAvanceConteo" class="text-3xl font-extrabold text-[#04218a] mt-1">0%</p>
             <p id="gerAvanceSub" class="text-[11px] text-slate-600 mt-1">0 de 0 ítems contados</p>
           </div>
@@ -1562,7 +1528,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
             <p id="gerTotalRemSub" class="text-[11px] text-slate-600 mt-1">Suma de los 3 sectores</p>
           </div>
           <div class="glass-panel p-4 border-t-4 border-red-600">
-            <p class="text-xs font-bold text-slate-500 uppercase">Remisiones Atrasadas (+5d)</p>
+            <p class="text-xs font-bold text-slate-500 uppercase">Remisiones atrasadas (+5d, histórico)</p>
             <p id="gerRemAtrasadas" class="text-3xl font-extrabold text-red-600 mt-1">0</p>
             <p id="gerRemPendGlobal" class="text-[11px] text-slate-600 mt-1">0 pendientes totales</p>
           </div>
@@ -1578,7 +1544,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
                   <th class="py-2 px-3 text-center">Emitidas</th>
                   <th class="py-2 px-3 text-center">Devueltas</th>
                   <th class="py-2 px-3 text-center">Pendientes</th>
-                  <th class="py-2 px-3 text-right">% Cumplimiento</th>
+                  <th class="py-2 px-3 text-right">% Firma</th>
                 </tr>
               </thead>
               <tbody id="tablaGerenciaSectores" class="divide-y divide-slate-200"></tbody>
@@ -1586,7 +1552,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
           </div>
 
           <div class="glass-panel p-5 border space-y-3">
-            <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide border-b pb-2">Ranking: Personas / Choferes con Remisiones Sin Devolver</h3>
+            <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide border-b pb-2">Pendientes por responsable declarado (histórico)</h3>
             <div class="overflow-y-auto max-h-60">
               <table class="w-full text-left text-xs sm:text-sm">
                 <thead>
@@ -1602,16 +1568,18 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
           </div>
         </div>
 
+        <div class="glass-panel p-4 space-y-3"><h3 class="text-sm font-bold">Inventario actual · cantidades registradas</h3><div id="mv5InvBar" class="mv5-bar" role="img"></div><p id="mv5InvNote" class="text-xs text-slate-600"></p></div>
+        <div class="glass-panel p-4 space-y-3"><h3 class="text-sm font-bold">Descuentos · casos del período seleccionado</h3><div class="mv-kpi-grid" id="mv5Desc"></div><p class="text-xs text-slate-600">En cuotas: importe original, no saldo de cuotas. Anulados excluidos.</p></div>
         <!-- RESUMEN EJECUTIVO DE COMBUSTIBLE EN TABLERO GERENCIAL -->
         <div class="glass-panel p-5 border space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
             <h3 class="text-sm font-bold text-[#04218a] uppercase tracking-wide">⛽ Control de Flota y Consumo de Combustible</h3>
-            <span id="gerCombPeriodoBadge" class="text-xs font-bold text-[#0275d8] bg-blue-50 px-2.5 py-0.5">Año 2026</span>
+            <span id="gerCombPeriodoBadge" class="text-xs font-bold text-[#0275d8] bg-blue-50 px-2.5 py-0.5">Período seleccionado</span>
           </div>
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="bg-slate-50 p-3 border border-slate-200">
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Eficiencia de Flota</p>
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Registros sin exceso (evaluables)</p>
               <p id="gerCombEficiencia" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0%</p>
               <p id="gerCombEficienciaSub" class="text-[11px] text-slate-600">0 de 0 en rango</p>
             </div>
@@ -1632,13 +1600,14 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
             </div>
           </div>
 
+          <div id="mv5CombBars" class="space-y-2"></div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="border border-emerald-200 p-3 bg-emerald-50/20">
-              <p class="text-xs font-bold text-emerald-800 uppercase border-b border-emerald-200 pb-1.5 mb-2">🏆 Ranking Mejor Rendimiento (Mayor Ahorro)</p>
+              <p class="text-xs font-bold text-emerald-800 uppercase border-b border-emerald-200 pb-1.5 mb-2">🏆 Ranking de ahorro neto estimado</p>
               <div id="gerRankingCombMejor" class="space-y-1.5 text-xs"></div>
             </div>
             <div class="border border-red-200 p-3 bg-red-50/20">
-              <p class="text-xs font-bold text-red-800 uppercase border-b border-red-200 pb-1.5 mb-2">🚨 Ranking Mayor Desvío (Excedidos)</p>
+              <p class="text-xs font-bold text-red-800 uppercase border-b border-red-200 pb-1.5 mb-2">🚨 Ranking de exceso neto estimado</p>
               <div id="gerRankingCombPeor" class="space-y-1.5 text-xs"></div>
             </div>
           </div>
@@ -1876,7 +1845,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
   <script src="remisiones.js?v=20261212-kpi4"></script>
   <script src="combustible.js?v=20261212-kpi4"></script>
   <script src="descuentos.js?v=20261212-kpi4"></script>
-  <script src="gerencia.js?v=20261211"></script>
+  <script src="gerencia.js?v=20261212-etapa5"></script>
 <script>
 (function () {
   const app = document.getElementById('appContainer');
