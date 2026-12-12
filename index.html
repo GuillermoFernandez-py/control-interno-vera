@@ -535,7 +535,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
 #tablaCombustibleDetalle td span.rounded-full{display:inline-flex;align-items:center;white-space:nowrap}#modulo-combustible > div:first-child{flex-wrap:wrap}#modulo-combustible > div:first-child h2{font-size:clamp(20px,1.65vw,28px)}
 @media print{.mv-kpi-panel{display:none!important}}
 </style>
-<style>.mv5-bar{display:flex;height:14px;border-radius:8px;overflow:hidden;background:#cbd5e1}.mv5-bar span{display:block;height:100%}#modulo-gerencia .glass-panel{border-radius:12px}#modulo-gerencia .mv-kpi-card{min-width:0}#modulo-gerencia .mv-kpi-card strong{overflow-wrap:anywhere}@media print{.mv5-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head>
+<style>.mv5-bar{display:flex;height:14px;border-radius:8px;overflow:hidden;background:#cbd5e1}.mv5-bar span{display:block;height:100%}#modulo-gerencia .glass-panel{border-radius:12px}#modulo-gerencia .mv-kpi-card{min-width:0}#modulo-gerencia .mv-kpi-card strong{overflow-wrap:anywhere}@media print{.mv5-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style><style>.mv6-bell:not([hidden]){display:inline-flex;align-items:center;gap:7px;color:white;background:#284761;border:1px solid #527089;border-radius:7px;padding:6px 10px}.mv6-bell[hidden]{display:none!important}#mv6Count{background:#a91d35;color:white;border-radius:12px;padding:1px 7px;font-size:12px}.mv6-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}.mv6-card{background:#fff;border:1px solid #dbe3ec;border-left:4px solid #b77908;border-radius:10px;padding:16px;color:#19344f}.mv6-card[data-priority="Alta"]{border-left-color:#b91c1c}.mv6-card strong{display:block;font-size:25px;margin:6px 0}.mv6-card button{border:1px solid #a5b5c5;border-radius:6px;padding:6px 10px;margin-top:12px}.mv6-card p{font-size:13px;margin:5px 0}body.dark-mode .mv6-card{background:#202c3b;color:#e2e8f0;border-color:#475569}body.dark-mode .mv6-card[data-priority="Alta"]{border-left-color:#f87171}body.dark-mode .mv6-card[data-priority="Media"]{border-left-color:#fbbf24}@media print{#mv6Bell,#mod-alertas,#modulo-alertas button,#mv6Filter{display:none!important}}</style></head>
 <body class="antialiased">
 
   <!-- PANTALLA DE LOGIN -->
@@ -606,6 +606,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
           <div class="no-print mv-status-tray flex flex-wrap items-center justify-center xl:justify-end gap-2 px-3 py-2 shrink-0">
             <span id="syncStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/40 whitespace-nowrap">● Conectando...</span>
             <span class="hidden sm:inline-block h-4 w-px bg-white/15"></span>
+            <button type="button" id="mv6Bell" hidden onclick="cambiarModulo('alertas')" class="mv6-bell" aria-label="Abrir alertas de auditoría"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="mv6Count">—</span></button>
             <span id="usuarioActivoBadge" class="text-xs bg-white/10 px-3 py-1.5 border border-white/20 font-semibold text-white whitespace-nowrap"></span>
             <button type="button" id="btnToggleDarkMode" onclick="alternarModoOscuro()" title="Alternar tema claro (Acero Ingeniería) / oscuro (Taller Grafito)" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-1.5 border border-white/20 transition whitespace-nowrap">🌙 Oscuro</button>
             <button type="button" id="btnRespaldoTotal" onclick="descargarBackupCompleto()" title="Descarga un Excel consolidado con todos los módulos del departamento" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 border border-slate-500/70 shadow-xs transition whitespace-nowrap">💾 Respaldo Total</button>
@@ -625,7 +626,8 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
           <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" title="Combustibles" aria-label="Combustibles" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M2 22h14M3 10h12M15 13h2a2 2 0 0 1 2 2v3a2 2 0 0 0 4 0V9l-4-4M21 7v4h2"/></svg><span>Combustibles</span></button>
           <button type="button" onclick="cambiarModulo('descuentos')" id="mod-descuentos" title="Descuentos" aria-label="Descuentos" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 16l10-8M8 9h.01M16 15h.01"/><circle cx="8" cy="9" r="1.5"/><circle cx="16" cy="15" r="1.5"/></svg><span>Descuentos</span></button>
           <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" title="Resumen Gerencial" aria-label="Resumen Gerencial" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16V5"/></svg><span>Resumen Gerencial</span></button>
-        </div>
+        <button type="button" onclick="cambiarModulo('alertas')" id="mod-alertas" title="Alertas de Auditoría" aria-label="Alertas de Auditoría" class="mv-mod-btn px-4 py-2 text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Alertas de Auditoría</span></button>
+</div>
       </nav>
 
     <main class="control-interno-bg flex-1 px-4 py-6">
@@ -1614,7 +1616,12 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
         </div>
       </div>
 
-    </main>
+    <section id="modulo-alertas" class="hidden max-w-[96rem] mx-auto space-y-4">
+<div class="border-b-2 border-slate-300 pb-3"><span class="text-xs font-bold uppercase tracking-wider text-slate-500">Monitoreo y prevención de riesgos</span><h2 class="font-industrial text-3xl font-bold text-[#04218a]">Centro de Alertas de Auditoría</h2><p class="text-sm">Inventario actual y registros históricos disponibles · Solo lectura</p></div>
+<div id="mv6Summary" class="mv6-grid" aria-live="polite"></div>
+<div class="glass-panel p-4 flex flex-wrap items-center gap-3"><label for="mv6Filter">Filtrar alertas</label><select id="mv6Filter" onchange="renderAlertasAuditoria()" class="border rounded p-2"><option value="Todas">Todas</option><option>Alta</option><option>Media</option><option>Inventarios</option><option>Remisiones</option><option>Combustibles</option><option>Descuentos</option></select><button type="button" class="bg-[#087747] text-white rounded px-4 py-2" onclick="cargarDatosDesdeSupabase()">Actualizar datos</button><span id="mv6Status" role="status" class="text-sm"></span></div>
+<div id="mv6List" class="mv6-grid"></div><p class="text-xs text-slate-500">Las categorías pueden compartir registros. Las diferencias y excesos son señales de revisión, no pérdidas confirmadas. Los importes en cuotas no representan saldo real.</p>
+</section></main>
     </div>
   </div>
 
@@ -1840,12 +1847,13 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
   </script>
 
   <!-- SCRIPTS MODULARES DE LA APLICACIÓN -->
-  <script src="app.js?v=20261211"></script>
+  <script src="app.js?v=20261212-etapa6"></script>
   <script src="inventario.js?v=20261212-kpi4"></script>
   <script src="remisiones.js?v=20261212-kpi4"></script>
   <script src="combustible.js?v=20261212-kpi4"></script>
   <script src="descuentos.js?v=20261212-kpi4"></script>
   <script src="gerencia.js?v=20261212-etapa5"></script>
+  <script src="alertas.js?v=20261212-etapa6"></script>
 <script>
 (function () {
   const app = document.getElementById('appContainer');

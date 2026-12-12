@@ -129,6 +129,8 @@ function iniciarSesionUI(perfil) {
     if (radioReemplazarComb) radioReemplazarComb.disabled = false;
   }
 
+  document.getElementById("mv6Bell").hidden = !tieneAccesoTotal();
+  if (typeof mv6Reset === "function") mv6Reset();
   if (tieneAccesoTotal()) {
     if (btnBackup) btnBackup.classList.remove("hidden");
     if (barraModulos) barraModulos.classList.remove("hidden");
@@ -156,6 +158,8 @@ if (inputUser) inputUser.addEventListener("keydown", (e) => { if (e.key === "Ent
 window.cerrarSesion = async () => {
   await supabaseClient.auth.signOut();
   usuarioActual = "";
+  document.getElementById("mv6Bell").hidden = true;
+  if (typeof mv6Reset === "function") mv6Reset();
   rolActual = "SECTOR";
   sectorAsignado = null;
   if (canalRealtime) supabaseClient.removeChannel(canalRealtime);
@@ -173,7 +177,7 @@ window.cambiarModulo = (mod) => {
     limpiarTodosLosAutofiltrosGlobales();
   }
 
-  ["inventario", "remisiones", "combustible", "descuentos", "gerencia"].forEach(m => {
+  ["inventario", "remisiones", "combustible", "descuentos", "gerencia", "alertas"].forEach(m => {
     const elMod = document.getElementById("modulo-" + m);
     const elBtn = document.getElementById("mod-" + m);
     if (elMod) elMod.classList.toggle("hidden", m !== mod);
@@ -184,6 +188,7 @@ window.cambiarModulo = (mod) => {
     }
   });
 
+  if (mod === "alertas" && typeof renderAlertasAuditoria === "function") renderAlertasAuditoria();
   if (mod === "remisiones") {
     if (typeof actualizarSiguienteItemRem === "function") actualizarSiguienteItemRem();
     if (typeof renderTablaRemisiones === "function") renderTablaRemisiones();
@@ -198,9 +203,11 @@ window.cambiarModulo = (mod) => {
 };
 
 async function cargarDatosDesdeSupabase() {
+  const mv6Token = typeof mv6Start === "function" ? mv6Start() : null;
   if (tieneAccesoTotal()) {
     const { data: invData, error: invErr } = await supabaseClient.from("inventario").select("*");
     if (invErr) {
+      if (typeof mv6Finish === "function") mv6Finish(mv6Token);
       if (syncEl) {
         syncEl.innerHTML = "● Error BD: " + invErr.message;
         syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
@@ -208,6 +215,7 @@ async function cargarDatosDesdeSupabase() {
       return;
     }
 
+    if (typeof mv6Mark === "function") mv6Mark(mv6Token,"inventario",Array.isArray(invData));
     inventario = (invData || [])
       .map(mapearFilaDesdeDB)
       .sort((a, b) => String(a.codigo).localeCompare(String(b.codigo), undefined, { numeric: true }));
@@ -225,21 +233,23 @@ async function cargarDatosDesdeSupabase() {
       if (typeof renderKardex === "function") renderKardex();
     }
 
-    const { data: combData } = await supabaseClient
+    const { data: combData, error: combErr } = await supabaseClient
       .from("combustible")
       .select("*")
       .order("id", { ascending: true });
 
+    if (typeof mv6Mark === "function") mv6Mark(mv6Token,"combustible",!combErr && Array.isArray(combData));
     if (combData) {
       registrosCombustible = combData;
       if (typeof renderCombustible === "function") renderCombustible();
     }
 
-    const { data: descData } = await supabaseClient
+    const { data: descData, error: descErr } = await supabaseClient
       .from("descuentos")
       .select("*")
       .order("fecha", { ascending: false });
 
+    if (typeof mv6Mark === "function") mv6Mark(mv6Token,"descuentos",!descErr && Array.isArray(descData));
     if (descData) {
       descuentos = descData;
       if (typeof renderDescuentos === "function") renderDescuentos();
@@ -251,7 +261,9 @@ async function cargarDatosDesdeSupabase() {
     .select("*")
     .order("item", { ascending: true });
 
+  if (typeof mv6Mark === "function") mv6Mark(mv6Token,"remisiones",!remErr && Array.isArray(remData));
   if (remErr) {
+      if (typeof mv6Finish === "function") mv6Finish(mv6Token);
     if (syncEl) {
       syncEl.innerHTML = "● Error BD: " + remErr.message;
       syncEl.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-red-500/25 text-red-200 border border-red-400/40";
@@ -268,6 +280,7 @@ async function cargarDatosDesdeSupabase() {
     remisiones = remData;
     if (typeof actualizarSiguienteItemRem === "function") actualizarSiguienteItemRem();
     if (typeof renderTablaRemisiones === "function") renderTablaRemisiones();
+    if (typeof mv6Finish === "function") mv6Finish(mv6Token);
     if (tieneAccesoTotal() && typeof renderResumenGerencial === "function") renderResumenGerencial();
   }
 }
