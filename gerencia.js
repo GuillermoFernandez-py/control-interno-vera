@@ -66,52 +66,80 @@ window.renderResumenGerencial = () => {
   mv5Render(mesGer, totalItems, contados.length, conDiferencia);
 };
 
-window.descargarBackupCompleto = () => {
-  if (!tieneAccesoTotal()) return;
-  const wb = XLSX.utils.book_new();
-
-  const wsInv = XLSX.utils.json_to_sheet(inventario.map(i => {
-    const tieneFisico = i.cantidadFisica !== "" && i.cantidadFisica !== null && i.cantidadFisica !== undefined;
-    return {
-      "Codigo": i.codigo,
-      "Descripción de Producto": i.descripcion,
-      "UM": i.um,
-      "Unidades": i.unidades,
-      "Stock F9": i.stockF9,
-      "Diferencia": tieneFisico ? (Number(i.cantidadFisica) - Number(i.stockF9 || 0)) : "",
-      "Cantidad Fisica": tieneFisico ? i.cantidadFisica : "",
-      "Ubicación": i.ubicacion || ""
+window.descargarBackupCompleto = async () => {
+  if (!tieneAccesoTotal()) return alert('Acceso restringido.');
+  const boton = document.getElementById('btnRespaldoTotal');
+  if (boton?.disabled) return;
+  const texto = boton?.textContent;
+  if (boton) { boton.disabled = true; boton.textContent = 'Generando respaldo…'; }
+  const inicio = new Date();
+  const admin = esAdmin(), responsable = usuarioActual, rol = rolActual;
+  const tablas = [
+    ['inventario','Inventario','id,codigo,descripcion,um,unidades,stock_f9,cantidad_fisica,ubicacion,actualizado_por,updated_at'],
+    ['movimientos','Kardex_Movimientos','id,timestamp,fecha,tipo,codigo,descripcion,cantidad,saldo,motivo,responsable'],
+    ['remisiones','Remisiones','id,sector,item,nro_remision,nro_reg,fecha,cant_arch,observacion,devuelta_firmada,confirmado_por,cargado_por,created_at,pdf_url'],
+    ['combustible','Combustible_Flota','id,movil,mes,distancia_km,combustible_l,promedio_permitido,importe_gs,cargado_por,created_at,descripcion,litros,permitido'],
+    ['descuentos','Descuentos','id,fecha,nombre,sector,codigo,articulo,motivo,cantidad,precio_un,cuotas,mes_descuento,estado,respaldo,observacion,cargado_por,created_at'],
+    ['perfiles','Perfiles','id,usuario,rol,sector'],
+    ['bitacora_auditoria','Bitacora','id,fecha_hora,esquema,tabla,registro_id,operacion,usuario_id,usuario,rol,sector,datos_anteriores,datos_nuevos,campos_modificados,origen']
+  ];
+  try {
+    const {data: auth, error: authError} = await supabaseClient.auth.getUser();
+    if (authError || !auth?.user) throw new Error('Sesión no válida.');
+    const uid = auth.user.id;
+    const comprobarSesion = async () => {
+      const {data, error} = await supabaseClient.auth.getUser();
+      if (error || data?.user?.id !== uid || rolActual !== rol || usuarioActual !== responsable || !tieneAccesoTotal()) throw new Error('La sesión cambió durante el respaldo.');
     };
-  }));
-  XLSX.utils.book_append_sheet(wb, wsInv, "Inventario");
-
-  const wsKar = XLSX.utils.json_to_sheet(movimientos.map(m => ({
-    "Fecha": m.fecha, "Tipo": m.tipo, "Codigo": m.codigo, "Descripcion": m.descripcion,
-    "Cantidad": m.cantidad, "Saldo": m.saldo, "Motivo": m.motivo || "", "Responsable": m.responsable || ""
-  })));
-  XLSX.utils.book_append_sheet(wb, wsKar, "Kardex_Movimientos");
-
-  ["LOGISTICA", "MANTENIMIENTO", "DEPOSITO"].forEach(sec => {
-    const listaSec = remisiones.filter(r => r.sector === sec).map(r => ({
-      "ITEM": r.item, "Nº REMISION": r.nro_remision, "Nº REG.": r.nro_reg || "", "FECHA": formatearFechaPY(r.fecha),
-      "CANT. REM. ARCH.": r.cant_arch ?? 0, "OBSERVACION": r.observacion || "",
-      "ESTADO FIRMA": r.devuelta_firmada ? `DEVUELTA (${r.confirmado_por || 'OK'})` : "PENDIENTE", "CARGADO POR": r.cargado_por || ""
-    }));
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(listaSec), "Rem_" + NOMBRES_SECTOR[sec]);
-  });
-
-  const wsComb = XLSX.utils.json_to_sheet(registrosCombustible.map(r => {
-    const m = calcularMetricasCombustible(r);
-    return {
-      "Móvil N°": m.movNum, "Vehículo / Chapa": m.desc, "Mes": r.mes, "Distancia (km)": m.km,
-      "Combustible (L)": Number(m.litros.toFixed(3)), "Rendimiento Real": Number(m.rendReal.toFixed(2)),
-      "Permitido": m.permitido, "Litros Desvio": Number(m.litrosDesvio.toFixed(3)), "Estado": m.estado,
-      "Importe Total (Gs.)": Math.round(m.importe), "Impacto Desvio (Gs.)": Math.round(m.impactoGs)
-    };
-  }));
-  XLSX.utils.book_append_sheet(wb, wsComb, "Combustible_Flota");
-
-  XLSX.writeFile(wb, `RESPALDO_TOTAL_ControlInterno_MV_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    const wb = XLSX.utils.book_new();
+    const control = [['Tabla','Hoja','Registros visibles','Estado']];
+    const hojas = [];
+    for (const [tabla, hoja, campos] of tablas) {
+      if (!admin && ['perfiles','bitacora_auditoria'].includes(tabla)) {
+        control.push([tabla,hoja,null,'NO AUTORIZADO']); continue;
+      }
+      const columnas = campos.split(',');
+      const filas = []; const ids = new Set();
+      let esperado = null;
+      while (true) {
+        const desde = filas.length;
+        const {data,error,count} = await supabaseClient.from(tabla).select(campos,{count:'exact'}).order('id',{ascending:true}).range(desde,desde+499);
+        if (error) throw new Error(tabla + ': ' + error.message);
+        if (!Array.isArray(data) || !Number.isInteger(count)) throw new Error(tabla + ': respuesta incompleta');
+        if (esperado === null) esperado = count;
+        if (count !== esperado) throw new Error(tabla + ': cambió la cantidad durante la exportación; reintente.');
+        for (const fila of data) {
+          if (fila.id == null || ids.has(String(fila.id))) throw new Error(tabla + ': identificador ausente o repetido');
+          ids.add(String(fila.id)); filas.push(fila);
+        }
+        if (filas.length === esperado) break;
+        if (!data.length || filas.length > esperado) throw new Error(tabla + ': cantidad inconsistente');
+      }
+      const valores = filas.map(f => columnas.map(c => {
+        const v = f[c];
+        if (v == null) return null;
+        if (typeof v === 'number' && Number.isInteger(v) && !Number.isSafeInteger(v)) throw new Error(tabla + ': número fuera de precisión segura');
+        const valor = typeof v === 'object' ? JSON.stringify(v) : (c === 'id' || c === 'timestamp') ? String(v) : v;
+        if (typeof valor === 'string' && valor.length > 32767) throw new Error(tabla + ': texto excede el límite de Excel');
+        return valor;
+      }));
+      if (filas.length > 1048575) throw new Error(tabla + ': excede el límite de filas de Excel');
+      hojas.push([hoja,XLSX.utils.aoa_to_sheet([columnas,...valores])]);
+      control.push([tabla,hoja,filas.length,'EXPORTADO (visible por RLS)']);
+    }
+    await comprobarSesion();
+    const local = d => new Intl.DateTimeFormat('es-PY',{timeZone:'America/Asuncion',dateStyle:'short',timeStyle:'medium'}).format(d);
+    const fecha = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Asuncion',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(inicio);
+    const parte = t => fecha.find(p=>p.type===t).value;
+    const resumen = [['RESPALDO OPERATIVO - CONTROL INTERNO'],['Inicio Paraguay',local(inicio)],['Fin Paraguay',local(new Date())],['Usuario',responsable],['Rol',rol],['Total registros exportados',control.slice(1).reduce((s,r)=>s+(r[2]||0),0)],['Alcance','Datos visibles por RLS; no es una copia técnica ni una instantánea transaccional.'],['PDF','Solo referencias; no archivos.'],['Fechas de datos','Formato original de Supabase.'],[],...control];
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(resumen),'Control_Respaldo');
+    for (const [nombre,ws] of hojas) XLSX.utils.book_append_sheet(wb,ws,nombre);
+    XLSX.writeFile(wb,`RESPALDO_${admin?'ADMIN':'OPERATIVO'}_ControlInterno_MV_${parte('year')}-${parte('month')}-${parte('day')}.xlsx`);
+  } catch (e) {
+    alert('No se generó el respaldo: ' + (e?.message || String(e)));
+  } finally {
+    if (boton) { boton.disabled = false; boton.textContent = texto; }
+  }
 };
 
 function mv5Escape(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
