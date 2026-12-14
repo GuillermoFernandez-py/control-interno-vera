@@ -149,3 +149,22 @@ body:not(.dark-mode) #mvHome .mv-real-welcome{color:#fff!important}
 body:not(.dark-mode) #mvHome .mv-real-welcome h2 span{color:#69dfa0}
 body:not(.dark-mode) #mvHome .mv-real-welcome p{color:#e0edf3}
 @media(max-width:760px){body:not(.dark-mode) #mvHome .mv-home-aerial>img{mask-image:linear-gradient(0deg,transparent,#000 30%)}body:not(.dark-mode) #mvHome .mv-home-aerial:after{background:none!important}}
+
+/* Tema claro C: composición editorial y superficies cálidas. */
+body:not(.dark-mode) #appContainer .mv-top-banner{background:#12394b!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales{background:#153e50!important}
+body:not(.dark-mode) #appContainer .mv-workspace>main{background:#e7eef1!important;--op-surface:#fbfaf5;--op-border:#c5d2d9;--op-text:#16364b}
+body:not(.dark-mode) #mvHome .mv-home-aerial{background:#e7eef1!important;display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);align-content:center;align-items:center;gap:clamp(20px,3vw,56px);padding:clamp(24px,4vw,70px)!important;box-sizing:border-box}
+body:not(.dark-mode) #mvHome .mv-home-aerial:after{display:none!important}
+body:not(.dark-mode) #mvHome .mv-home-aerial>img{position:static!important;grid-column:2;grid-row:1;width:100%!important;height:auto!important;max-width:1648px!important;transform:none!important;mask-image:none!important;object-fit:contain!important;border-radius:10px;box-shadow:0 12px 30px #16364b18}
+body:not(.dark-mode) #mvHome .mv-real-welcome{position:relative!important;grid-column:1;grid-row:1;inset:auto!important;max-width:100%;color:#16364b!important;background:#fbfaf5;border-left:4px solid #087747;border-radius:8px;padding:clamp(20px,3vw,42px);box-sizing:border-box}
+body:not(.dark-mode) #mvHome .mv-real-welcome img{background:#12394b;padding:12px;border-radius:5px;width:min(240px,100%)!important;box-sizing:border-box}
+body:not(.dark-mode) #mvHome .mv-real-welcome h2{font-size:clamp(24px,2.4vw,42px);line-height:1.2}
+body:not(.dark-mode) #mvHome .mv-real-welcome h2 span{color:#087747}
+body:not(.dark-mode) #mvHome .mv-real-welcome p{color:#526b7c}
+body:not(.dark-mode) #mvCombNuevo .mv-comb-kpis>div{background:#fbfaf5;border-color:#bdcdd5;box-shadow:none}
+body:not(.dark-mode) #mvCombNuevo .mv-comb-summary,body:not(.dark-mode) #mvCombNuevo .mv-comb-table{background:#f8faf9;border-color:#bdcdd5}
+body:not(.dark-mode) #mvCombNuevo .mv-comb-table thead th{background:#285366!important;color:#fff!important}
+body:not(.dark-mode) #mvCombNuevo .mv-comb-table tbody tr:nth-child(even){background:#eaf0f2}
+body:not(.dark-mode) #mvCombNuevo .mv-comb-state{color:var(--tone,#526b7c)}
+@media(max-width:900px){body:not(.dark-mode) #mvHome .mv-home-aerial{grid-template-columns:1fr;height:auto!important;aspect-ratio:auto!important;min-height:0;padding:24px!important;overflow:visible}body:not(.dark-mode) #mvHome .mv-home-aerial>img{grid-column:1;grid-row:2}body:not(.dark-mode) #mvHome .mv-real-welcome{grid-column:1;grid-row:1}}
