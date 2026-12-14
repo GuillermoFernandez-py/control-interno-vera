@@ -130,3 +130,22 @@ body:not(.dark-mode) #mvHome .mv-real-welcome{color:#16364b!important}body:not(.
 .mv-comb-summary h3{font-weight:650;font-size:14px;margin-bottom:10px}.mv-comb-bar{display:flex;gap:2px;height:8px;border-radius:5px;overflow:hidden}.mv-comb-bar span{background:var(--tone);flex-basis:0}.mv-comb-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:12px}.mv-comb-legend span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tone);margin-right:6px}.mv-comb-summary summary{cursor:pointer;font-weight:600;font-size:14px}.mv-comb-summary p{margin-top:10px}
 #mvCombNuevo button[aria-pressed]{border:0;border-bottom:2px solid transparent;border-radius:0}#mvCombNuevo button[aria-pressed=true]{border-bottom-color:#16834b;color:var(--comb-good);font-weight:650}.mv-comb-table{padding:0}.mv-comb-table td,.mv-comb-table th{padding:9px 12px;font-size:13px}.mv-comb-table td button{font-size:12px;padding:5px 9px!important}.mv-comb-state{font-weight:600}.mv-comb-dialog label[hidden]{display:none!important}.mv-comb-dialog h3{font-weight:650;margin-top:16px}.mv-comb-dialog p{margin:6px 0}body.dark-mode .mv-comb-dialog{background:#142a3a;color:#e4edf5}body.dark-mode .mv-comb-dialog :is(input,select){background:#0b1e2c;color:#e4edf5}
 @media(max-width:760px){#mvHome .mv-home-aerial>img{top:0!important;transform:none!important;mask-image:linear-gradient(0deg,transparent,#000 35%)}#mvHome .mv-real-welcome{bottom:8%}#mvHome .mv-home-aerial:after{background:none!important}}
+
+/* Equilibrio del tema claro: identidad azul, superficies de trabajo claras. */
+body:not(.dark-mode) #appContainer .mv-top-banner{background:#18394d!important;color:#f3f7fa!important;border-top-color:#16834b!important;border-bottom-color:#36566a!important}
+body:not(.dark-mode) #appContainer .mv-top-banner :is(h1,button,summary){color:#edf5fa!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales{background:#23465c!important;color:#e7eff5!important;border-color:#38596c!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales :is(button,.mv-group){color:#e7eff5!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales :is(.mv-group,.mv-side-label){color:#c0d3df!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales button:not(.bg-\[\#16a34a\]):not([aria-current="page"]){background:transparent!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales button:not(.bg-\[\#16a34a\]):not([aria-current="page"]):hover{background:#34596f!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales button:is(.bg-\[\#16a34a\],[aria-current="page"]){background:#087747!important;color:#fff!important}
+body:not(.dark-mode) #appContainer .mv-top-banner .mv-user-pop{background:#fff;color:#18364b}
+body:not(.dark-mode) #appContainer .mv-top-banner .mv-user-pop :is(button,#usuarioActivoBadge){color:#18364b!important}
+body:not(.dark-mode) #mvHome .mv-home-aerial{--hero:#24475b;background:linear-gradient(110deg,#24475b,#466575)!important}
+body:not(.dark-mode) #mvHome .mv-home-aerial>img{mask-image:linear-gradient(90deg,transparent,#000 24%),linear-gradient(0deg,transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+body:not(.dark-mode) #mvHome .mv-home-aerial:after{background:linear-gradient(90deg,#24475b 0%,#24475be8 19%,#24475b44 48%,transparent 75%)!important}
+body:not(.dark-mode) #mvHome .mv-real-welcome{color:#fff!important}
+body:not(.dark-mode) #mvHome .mv-real-welcome h2 span{color:#69dfa0}
+body:not(.dark-mode) #mvHome .mv-real-welcome p{color:#e0edf3}
+@media(max-width:760px){body:not(.dark-mode) #mvHome .mv-home-aerial>img{mask-image:linear-gradient(0deg,transparent,#000 30%)}body:not(.dark-mode) #mvHome .mv-home-aerial:after{background:none!important}}
