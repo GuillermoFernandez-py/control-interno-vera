@@ -525,7 +525,33 @@
       body.dark-mode #appContainer main textarea, body.dark-mode > div[id^="modal"] textarea { background:#14181f; color:#f8fafc; border-color:#424d5c; }
       @media (prefers-reduced-motion:reduce) { #appContainer main button { transition:none; } }
     }
-  </style>
+  
+@media screen {
+#appContainer .mv-top-banner {padding:7px 16px; background:#142e43;}
+#appContainer .mv-top-banner > div {flex-direction:row;flex-wrap:wrap;justify-content:space-between;}
+#appContainer .mv-top-banner h1 {font-size:19px;}
+#appContainer .mv-top-banner h1 + p,#appContainer .mv-top-banner h1 ~ p,#appContainer .mv-top-banner h1:first-child + p {display:none;}
+#appContainer .mv-top-banner .tracking-\[0\.2em\] {display:none;}
+#appContainer .mv-status-tray {background:transparent;border:0;box-shadow:none;padding:0;gap:5px;}
+#appContainer .mv-status-tray > button:not([hidden]) {border:0;background:transparent;box-shadow:none;min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:8px;}
+#appContainer .mv-status-tray > button.hidden {display:none!important;}
+#appContainer .mv-status-tray svg,#mvHomeButton svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+#syncStatus {font-size:0!important;padding:0!important;border:0!important;background:none!important;}
+#syncStatus::before {content:'';width:10px;height:10px;background:currentColor;border-radius:50%;}
+#syncStatus.mv-error {font-size:12px!important;max-width:260px;white-space:normal;}
+#mvUserMenu {position:relative;color:white;} #mvUserMenu summary {list-style:none;cursor:pointer;border-radius:50%;background:#31536c;width:38px;height:38px;display:grid;place-items:center;font-size:13px;font-weight:700;} #mvUserMenu summary::-webkit-details-marker {display:none;}
+.mv-user-pop {position:absolute;right:0;top:46px;z-index:1000;min-width:190px;background:#19344f;border:1px solid #526b7c;border-radius:8px;padding:12px;display:grid;gap:12px;} .mv-user-pop button {text-align:left;color:#fecaca;padding:8px;}
+#appContainer #barraModulosPrincipales button[id^="mod-"]:not([hidden]),#mvHomeButton {display:flex;align-items:center;gap:10px;border:0!important;box-shadow:none!important;border-radius:6px!important;background:transparent;color:#e2e8f0;font-weight:500;padding:10px 12px;min-height:42px;text-align:left;}
+#appContainer #barraModulosPrincipales button[id^="mod-"].bg-\[\#16a34a\],#mvHomeButton[aria-current="page"] {background:#087747!important;color:white!important;}
+#appContainer #barraModulosPrincipales button:hover {background:#ffffff18;}
+.mv-group {font-size:10px;letter-spacing:.09em;color:#b5c9dc;padding:12px 10px 3px;} #mod-gerencia {margin-top:0;}
+#appContainer.mv-sidebar-collapsed .mv-group,#appContainer.mv-sidebar-collapsed #mvHomeButton span {display:none;} #appContainer.mv-sidebar-collapsed #mvHomeButton {justify-content:center;}
+#mvHome h2 {font-size:28px;font-weight:700;} #mvHome > p {margin:8px 0 24px;color:var(--op-text);} #mvHomeCards {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;} #mvHomeCards button {text-align:left;background:var(--op-surface);color:var(--op-text);border:1px solid var(--op-border);border-radius:9px;padding:22px;display:grid;gap:9px;} #mvHomeCards button strong {font-size:17px;} #mvHomeCards button small {font-size:13px;} #mvHomeCards button:hover {border-color:#087747;} #mvHomeCards svg {width:24px;height:24px;fill:none;stroke:#16834b;stroke-width:1.8;}
+#appContainer main .glass-panel,#appContainer main .steel-toolbar {box-shadow:none!important;} #appContainer main .mv-kpi-card {box-shadow:none!important;} #appContainer main h2 {letter-spacing:-.025em;}
+#invNuevo .mv-step {border:0;border-bottom:1px solid var(--op-border);border-radius:0;padding:12px 0;} #invNuevo .mv-count {border:0;padding:8px 0;} #invNuevo .mv-advanced {border:0;padding:8px 0;} #invNuevo table th {font-weight:600;} #invNuevo .mv-admin-col {display:none;} #invNuevo.mv-admin-visible .mv-admin-col {display:table-cell;} #invNuevo .mv-admin-action {display:none;} #invNuevo.mv-admin-visible .mv-admin-action {display:inline-block;} #invNuevo .mv-extra-action {display:none;} #invNuevo.mv-review .mv-extra-action {display:inline-block;}
+@media(max-width:900px){.mv-group{display:none;} #mvHomeButton{flex:1 1 100px;} #appContainer .mv-top-banner h1{font-size:16px;}}
+}
+</style>
 <style id="mv-etapa4-css">
 .mv-kpi-panel{background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:12px 14px;color:#334155}
 .mv-kpi-panel summary{cursor:pointer;font-size:13px;font-weight:700;list-style-position:inside}.mv-kpi-panel summary small{font-weight:400;color:#64748b;margin-left:8px}
@@ -609,10 +635,10 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
             <span id="syncStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/40 whitespace-nowrap">● Conectando...</span>
             <span class="hidden sm:inline-block h-4 w-px bg-white/15"></span>
             <button type="button" id="mv6Bell" hidden onclick="cambiarModulo('alertas')" class="mv6-bell" aria-label="Abrir alertas de auditoría"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="mv6Count">—</span></button>
-            <span id="usuarioActivoBadge" class="text-xs bg-white/10 px-3 py-1.5 border border-white/20 font-semibold text-white whitespace-nowrap"></span>
-            <button type="button" id="btnToggleDarkMode" onclick="alternarModoOscuro()" title="Alternar tema claro (Acero Ingeniería) / oscuro (Taller Grafito)" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-1.5 border border-white/20 transition whitespace-nowrap">🌙 Oscuro</button>
-            <button type="button" id="btnRespaldoTotal" onclick="descargarBackupCompleto()" title="Descarga un Excel consolidado con todos los módulos del departamento" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 border border-slate-500/70 shadow-xs transition whitespace-nowrap">💾 Respaldo Total</button>
-            <button type="button" onclick="cerrarSesion()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-1.5 shadow-xs transition whitespace-nowrap">Salir</button>
+            <button type="button" id="btnToggleDarkMode" onclick="alternarModoOscuro()" title="Alternar tema claro (Acero Ingeniería) / oscuro (Taller Grafito)" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-1.5 border border-white/20 transition whitespace-nowrap"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg></button>
+            <button type="button" id="btnRespaldoTotal" onclick="if(confirm('¿Descargar respaldo Excel de los datos autorizados?')) descargarBackupCompleto()" title="Descarga un Excel consolidado con todos los módulos del departamento" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 border border-slate-500/70 shadow-xs transition whitespace-nowrap"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg></button>
+            <details id="mvUserMenu"><summary aria-label="Menú de usuario" title="Menú de usuario"><span id="mvInitials">U</span></summary><div class="mv-user-pop">            <span id="usuarioActivoBadge" class="text-xs bg-white/10 px-3 py-1.5 border border-white/20 font-semibold text-white whitespace-nowrap"></span>
+<button type="button" onclick="this.closest('details').open=false;cerrarSesion()">Cerrar sesión</button></div></details>
           </div>
         </div>
       </div>
@@ -622,19 +648,19 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
       <!-- Franja metálica de navegación de módulos -->
       <nav id="barraModulosPrincipales" aria-label="Módulos del sistema" class="no-print mv-nav-strip px-4 py-2.5">
         <div class="mv-side-head"><span class="mv-side-label">MÓDULOS</span><button type="button" id="mvSidebarToggle" aria-label="Contraer menú" aria-expanded="true" title="Contraer menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-12-4 4 4 4"/></svg></button></div>
-        <div class="mv-side-items">
+        <div class="mv-side-items"><button type="button" id="mvHomeButton" onclick="mvHome()" title="Inicio"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11H3zM9 21v-8h6v8"/></svg><span>Inicio</span></button><div class="mv-group">OPERACIONES</div>
           <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" title="Inventarios" aria-label="Inventarios" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold bg-[#16a34a] text-white"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg><span>Inventarios</span></button>
           <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" title="Remisiones" aria-label="Remisiones" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 19h4"/></svg><span>Remisiones</span></button>
           <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" title="Combustibles" aria-label="Combustibles" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M2 22h14M3 10h12M15 13h2a2 2 0 0 1 2 2v3a2 2 0 0 0 4 0V9l-4-4M21 7v4h2"/></svg><span>Combustibles</span></button>
           <button type="button" onclick="cambiarModulo('descuentos')" id="mod-descuentos" title="Descuentos" aria-label="Descuentos" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 16l10-8M8 9h.01M16 15h.01"/><circle cx="8" cy="9" r="1.5"/><circle cx="16" cy="15" r="1.5"/></svg><span>Descuentos</span></button>
-          <button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" title="Resumen Gerencial" aria-label="Resumen Gerencial" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16V5"/></svg><span>Resumen Gerencial</span></button>
+          <div class="mv-group">CONTROL Y GESTIÓN</div><button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" title="Resumen Gerencial" aria-label="Resumen Gerencial" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16V5"/></svg><span>Resumen Gerencial</span></button>
         <button type="button" onclick="cambiarModulo('alertas')" id="mod-alertas" title="Alertas de Auditoría" aria-label="Alertas de Auditoría" class="mv-mod-btn px-4 py-2 text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Alertas de Auditoría</span></button><button type="button" id="mod-bitacora" hidden onclick="cambiarModulo('bitacora')" title="Bitácora de auditoría" aria-label="Bitácora de auditoría" class="mv-mod-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Bitácora de auditoría</span></button>
 </div>
       </nav>
 
     <main class="control-interno-bg flex-1 px-4 py-6">
 
-      <!-- MÓDULO 1: CONTROL DE INVENTARIO -->
+      <section id="mvHome" class="hidden max-w-[96rem] mx-auto"><h2>Inicio</h2><p>¿Qué necesitás realizar?</p><div id="mvHomeCards"></div></section><!-- MÓDULO 1: CONTROL DE INVENTARIO -->
       <div id="modulo-inventario" class="max-w-[96rem] mx-auto space-y-4">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-2 border-b-2 border-slate-300/90 pb-3">
           <div>
@@ -1802,7 +1828,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
       document.body.classList.toggle("dark-mode", esOscuro);
       const btn = document.getElementById("btnToggleDarkMode");
       if (btn) {
-        btn.textContent = esOscuro ? "☀️ Claro" : "🌙 Oscuro";
+        btn.innerHTML = esOscuro ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>'; btn.setAttribute('aria-label',esOscuro?'Activar tema claro':'Activar tema oscuro'); btn.title=btn.getAttribute('aria-label');
       }
     }
 
@@ -1892,6 +1918,13 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
   });
 })();
 </script>
-<script src="inventarios-ampliados.js?v=20261214-interfaz2"></script>
-</body>
+<script src="inventarios-ampliados.js?v=20261214-minimal3"></script>
+<script>
+(()=>{const $=id=>document.getElementById(id);const home=$('mvHome'),cards=$('mvHomeCards'),nav=$('mvHomeButton');const original=window.cambiarModulo;
+const items=[['inventario','Realizar inventario','Conteo y control de existencias'],['remisiones','Gestionar remisiones','Control de documentos'],['combustible','Registrar combustible','Consumo y rendimiento'],['descuentos','Gestionar descuentos','Faltantes y recupero'],['gerencia','Consultar indicadores','Resultados de gestión'],['alertas','Revisar alertas','Pendientes de atención'],['bitacora','Consultar auditoría','Historial de operaciones']];
+window.mvHome=()=>{if(!tieneAccesoTotal())return;original('inventario');for(const [id] of items){$('modulo-'+id)?.classList.add('hidden');$('mod-'+id)?.classList.remove('bg-[#16a34a]');}cards.replaceChildren();for(const [id,title,desc] of items){const source=$('mod-'+id);if(!source||source.hidden||(id==='bitacora'&&!esAdmin()))continue;const b=document.createElement('button');b.type='button';const svg=source.querySelector('svg');if(svg)b.append(svg.cloneNode(true));const t=document.createElement('strong');t.textContent=title;const d=document.createElement('small');d.textContent=desc;b.append(t,d);b.onclick=()=>window.cambiarModulo(id);cards.append(b);}home.classList.remove('hidden');nav.setAttribute('aria-current','page');};
+window.cambiarModulo=(id)=>{if(!tieneAccesoTotal()&&id!=='remisiones'||id==='bitacora'&&!esAdmin())return;home.classList.add('hidden');nav.removeAttribute('aria-current');original(id);};
+const badge=$('usuarioActivoBadge');const sync=$('syncStatus');const refresh=()=>{const text=badge.textContent.trim();$('mvInitials').textContent=text.split(' (')[0].split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'U';};new MutationObserver(refresh).observe(badge,{childList:true,subtree:true,characterData:true});refresh();const status=()=>{const t=sync.textContent;sync.title=t;sync.setAttribute('aria-label',t);sync.classList.toggle('mv-error',/error/i.test(t));};new MutationObserver(status).observe(sync,{childList:true,subtree:true,characterData:true});status();
+$('btnRespaldoTotal').setAttribute('aria-label','Descargar respaldo Excel');const app=$('appContainer');let visible=!app.classList.contains('hidden');new MutationObserver(()=>{const next=!app.classList.contains('hidden');if(next&&!visible&&tieneAccesoTotal())window.mvHome();if(!next)$('mvUserMenu').open=false;visible=next;}).observe(app,{attributes:true,attributeFilter:['class']});document.addEventListener('click',e=>{if(!$('mvUserMenu').contains(e.target))$('mvUserMenu').open=false;});})();
+</script></body>
 </html>
