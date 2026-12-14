@@ -1,6 +1,6 @@
 /* Alertas de solo lectura. No realiza operaciones de escritura. */
 let mv6Generation=0, mv6Ready={}, mv6Loading=false;
-function mv6Reset(){mv6Generation++;mv6Ready={};mv6Loading=false;for(const id of ['mv6List','mv6Summary','mv6Status'])document.getElementById(id).textContent='';document.getElementById('mv6Count').textContent='—';}
+function mv6Reset(){const n=document.getElementById('mvInvAlertas');if(n){n.mvToken=null;n.textContent='';}mv6Generation++;mv6Ready={};mv6Loading=false;for(const id of ['mv6List','mv6Summary','mv6Status'])document.getElementById(id).textContent='';document.getElementById('mv6Count').textContent='—';}
 function mv6Start(){if(!tieneAccesoTotal())return null;mv6Ready={};mv6Loading=true;const token=++mv6Generation;renderAlertasAuditoria();return token;}
 function mv6Mark(token,key,ok){if(token===mv6Generation)mv6Ready[key]=ok;}
 function mv6Finish(token){if(token!==mv6Generation)return;mv6Loading=false;renderAlertasAuditoria();}
@@ -19,6 +19,7 @@ function renderAlertasAuditoria(){
  if(!tieneAccesoTotal()){list.replaceChildren();summary.replaceChildren();status.textContent='';count.textContent='—';return;}
  list.replaceChildren();summary.replaceChildren();
  if(mv6Loading){status.textContent='Actualizando datos…';count.textContent='—';return;}
+ window.mvActualizarIndicadores?.("mvInvAlertas");
  const complete=['inventario','remisiones','combustible','descuentos'].every(k=>mv6Ready[k]);
  const rows=mv6Build(inventario,remisiones,registrosCombustible,descuentos,mv6Ready);count.textContent=complete?String(rows.length):'—';status.textContent=complete?'Datos disponibles de la última carga':'Carga incompleta o no realizada; resultados parciales.';
  const card=(parent,label,value,priority)=>{const el=document.createElement('article');el.className='mv6-card';el.dataset.priority=priority;const title=document.createElement('div');title.textContent=label;const num=document.createElement('strong');num.textContent=value;el.append(title,num);parent.append(el);return el;};

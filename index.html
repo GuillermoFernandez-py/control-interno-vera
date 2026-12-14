@@ -654,10 +654,12 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="exportarExcel()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-4 py-2 shadow-xs transition">Exportar Excel</button>
+            <a id="btnRepositorioInventario" href="https://mvaceros.sharepoint.com/sites/ERP-CONTROLINTERNOMV/01%20%20INVENTARIOS/Forms/AllItems.aspx" target="_blank" rel="noopener noreferrer" title="Abrir biblioteca de Inventarios en SharePoint (nueva pestaña)" class="inline-flex items-center gap-1.5 rounded-[5px] bg-[#107c41] hover:bg-[#0b6334] text-white text-xs font-semibold px-4 py-2 shadow-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v2"/><path d="M3 7h16a2 2 0 0 1 2 2l-2 10H3z"/></svg>Repositorio documental <span aria-hidden="true">↗</span></a>
             <button type="button" onclick="abrirModalCarga()" class="bg-[#1e7e34] hover:bg-[#155724] text-white text-xs font-semibold px-4 py-2 shadow-xs transition">Cargar inventario</button>
           </div>
         </div>
 
+        <details id="invAmpliado" class="glass-panel p-4 no-print"><summary class="font-bold">Depósitos personales y sectoriales · Inventarios históricos</summary><div id="invNuevo" class="space-y-3 p-2"></div></details>
         <div id="view-inventario" class="space-y-3">
 <details open class="mv-kpi-panel no-print"><summary>Indicadores de gestión <small>Según filtros del inventario</small></summary><div class="mv-kpi-grid"><div class="mv-kpi-card" data-tone="blue"><span>Productos visibles</span><strong id="mv4-inv-0">—</strong></div><div class="mv-kpi-card" data-tone="blue"><span>Con cantidad física</span><strong id="mv4-inv-1">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Sin diferencias registradas</span><strong id="mv4-inv-2">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>Con diferencias</span><strong id="mv4-inv-3">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>Sin cantidad física</span><strong id="mv4-inv-4">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Coincidencia sobre registrados</span><strong id="mv4-inv-5">—</strong></div></div></details>
           <div class="no-print flex flex-col sm:flex-row gap-2">
@@ -1510,7 +1512,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
             <label class="text-xs font-bold text-slate-700">Mes de reporte:</label>
             <input type="month" id="filtroMesGerencia" onchange="renderResumenGerencial()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 bg-white">
             <button type="button" onclick="window.print()" class="bg-[#0275d8] hover:bg-[#025aa5] text-white text-xs font-semibold px-3.5 py-2 shadow-xs">Imprimir Informe Gerencia</button>
-          </div>
+          </div><div id="mvInvGerencia" class="glass-panel p-4"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1620,12 +1622,12 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
 <div class="border-b-2 border-slate-300 pb-3"><span class="text-xs font-bold uppercase tracking-wider text-slate-500">Monitoreo y prevención de riesgos</span><h2 class="font-industrial text-3xl font-bold text-[#04218a]">Centro de Alertas de Auditoría</h2><p class="text-sm">Inventario actual y registros históricos disponibles · Solo lectura</p></div>
 <div id="mv6Summary" class="mv6-grid" aria-live="polite"></div>
 <div class="glass-panel p-4 flex flex-wrap items-center gap-3"><label for="mv6Filter">Filtrar alertas</label><select id="mv6Filter" onchange="renderAlertasAuditoria()" class="border rounded p-2"><option value="Todas">Todas</option><option>Alta</option><option>Media</option><option>Inventarios</option><option>Remisiones</option><option>Combustibles</option><option>Descuentos</option></select><button type="button" class="bg-[#087747] text-white rounded px-4 py-2" onclick="cargarDatosDesdeSupabase()">Actualizar datos</button><span id="mv6Status" role="status" class="text-sm"></span></div>
-<div id="mv6List" class="mv6-grid"></div><p class="text-xs text-slate-500">Las categorías pueden compartir registros. Las diferencias y excesos son señales de revisión, no pérdidas confirmadas. Los importes en cuotas no representan saldo real.</p>
+<div id="mvInvAlertas" class="glass-panel p-4"></div><div id="mv6List" class="mv6-grid"></div><p class="text-xs text-slate-500">Las categorías pueden compartir registros. Las diferencias y excesos son señales de revisión, no pérdidas confirmadas. Los importes en cuotas no representan saldo real.</p>
 </section><section id="modulo-bitacora" class="hidden max-w-[96rem] mx-auto space-y-4">
 <div class="border-b-2 border-slate-300 pb-3"><h2 class="font-industrial text-3xl font-bold text-[#04218a]">Bitácora de auditoría</h2><p class="text-sm">Historial de operaciones · Solo lectura · Hora de Paraguay</p></div>
 <div class="glass-panel p-4"><form id="bitForm" class="flex flex-wrap items-end gap-3">
 <label>Desde<input id="bitDesde" type="date" class="block border p-2"></label><label>Hasta<input id="bitHasta" type="date" class="block border p-2"></label>
-<label>Módulo<select id="bitTabla" class="block border p-2"><option value="">Todos</option><option>inventario</option><option>movimientos</option><option>remisiones</option><option>combustible</option><option>descuentos</option><option>perfiles</option></select></label>
+<label>Módulo<select id="bitTabla" class="block border p-2"><option value="">Todos</option><option>inventario</option><option>movimientos</option><option>remisiones</option><option>combustible</option><option>descuentos</option><option>perfiles</option><option>inv_depositos</option><option>inv_conteos</option><option>inv_detalles</option></select></label>
 <label>Operación<select id="bitOp" class="block border p-2"><option value="">Todas</option><option>INSERT</option><option>UPDATE</option><option>DELETE</option></select></label>
 <label>Usuario exacto<input id="bitUsuario" class="block border p-2" type="text"></label><label>ID de registro<input id="bitRegistro" class="block border p-2" type="text"></label>
 <button class="bg-[#087747] text-white px-4 py-2" type="submit">Consultar</button><button type="button" id="bitLimpiar" class="border px-3 py-2">Limpiar</button><button type="button" id="bitExport" class="border px-3 py-2" disabled>Exportar página</button></form></div>
@@ -1863,8 +1865,8 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
   <script src="remisiones.js?v=20261212-kpi4"></script>
   <script src="combustible.js?v=20261212-kpi4"></script>
   <script src="descuentos.js?v=20261212-kpi4"></script>
-  <script src="gerencia.js?v=20261212-etapa5"></script>
-  <script src="alertas.js?v=20261212-etapa6"></script>
+  <script src="gerencia.js?v=20261214-inv-final"></script>
+  <script src="alertas.js?v=20261214-inv-final"></script>
 <script src="bitacora.js?v=20261212-etapa85"></script>
 <script>
 (function () {
@@ -1887,5 +1889,6 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
   });
 })();
 </script>
+<script src="inventarios-ampliados.js?v=20261214-final"></script>
 </body>
 </html>

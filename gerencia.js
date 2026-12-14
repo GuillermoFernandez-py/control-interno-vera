@@ -64,6 +64,7 @@ window.renderResumenGerencial = () => {
       </tr>`).join("");
   }
   mv5Render(mesGer, totalItems, contados.length, conDiferencia);
+  window.mvActualizarIndicadores?.("mvInvGerencia",mesGer);
 };
 
 window.descargarBackupCompleto = async () => {
@@ -75,6 +76,9 @@ window.descargarBackupCompleto = async () => {
   const inicio = new Date();
   const admin = esAdmin(), responsable = usuarioActual, rol = rolActual;
   const tablas = [
+    ['inv_depositos','Depositos','id,tipo,nombre,sector,activo'],
+    ['inv_conteos','Conteos','id,deposito_id,fecha,tipo,estado,evidencia,creado_por'],
+    ['inv_detalles','Detalle_Conteos','id,conteo_id,codigo,descripcion,um,unidades,stock_f9,fisico,estado,descuento_id,observacion'],
     ['inventario','Inventario','id,codigo,descripcion,um,unidades,stock_f9,cantidad_fisica,ubicacion,actualizado_por,updated_at'],
     ['movimientos','Kardex_Movimientos','id,timestamp,fecha,tipo,codigo,descripcion,cantidad,saldo,motivo,responsable'],
     ['remisiones','Remisiones','id,sector,item,nro_remision,nro_reg,fecha,cant_arch,observacion,devuelta_firmada,confirmado_por,cargado_por,created_at,pdf_url'],
