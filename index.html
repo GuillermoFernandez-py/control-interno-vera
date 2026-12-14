@@ -1928,5 +1928,6 @@ window.cambiarModulo=(id)=>{if(!tieneAccesoTotal()&&id!=='remisiones'||id==='bit
 const badge=$('usuarioActivoBadge');const sync=$('syncStatus');const refresh=()=>{const text=badge.textContent.trim();$('mvInitials').textContent=text.split(' (')[0].split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'U';};new MutationObserver(refresh).observe(badge,{childList:true,subtree:true,characterData:true});refresh();const status=()=>{const t=sync.textContent;sync.title=t;sync.setAttribute('aria-label',t);sync.classList.toggle('mv-error',/error/i.test(t));};new MutationObserver(status).observe(sync,{childList:true,subtree:true,characterData:true});status();
 $('btnRespaldoTotal').setAttribute('aria-label','Descargar respaldo Excel');const app=$('appContainer');let visible=!app.classList.contains('hidden');new MutationObserver(()=>{const next=!app.classList.contains('hidden');if(next&&!visible&&tieneAccesoTotal())window.mvHome();if(!next)$('mvUserMenu').open=false;visible=next;}).observe(app,{attributes:true,attributeFilter:['class']});document.addEventListener('click',e=>{if(!$('mvUserMenu').contains(e.target))$('mvUserMenu').open=false;});})();
 </script><script src="mv-minimal2.js?v=2"></script>
+<link rel="stylesheet" href="mv-inteligencia3.css?v=3"><script src="mv-inteligencia3.js?v=3"></script>
 </body>
 </html>
