@@ -405,6 +405,8 @@ function normalizarNombreMes(val) {
     "12": "Diciembre", "dic": "Diciembre", "diciembre": "Diciembre"
   };
   if (mapa[s]) return mapa[s];
+  const mesAnio = s.match(/^([a-z]+)\s+20\d{2}$/);
+  if (mesAnio && mapa[mesAnio[1]]) return mapa[mesAnio[1]];
   const mIso = s.match(/\d{4}[-/](\d{1,2})/);
   if (mIso && mapa[String(parseInt(mIso[1], 10))]) return mapa[String(parseInt(mIso[1], 10))];
   const mLat = s.match(/^\d{1,2}[-/](\d{1,2})[-/]\d{2,4}$/);
@@ -547,7 +549,8 @@ function calcularMetricasCombustible(reg) {
   const movNum = formatearMovilNumero(reg.movil);
   const param = obtenerParametroMovil(reg.movil);
   const desc = reg.descripcion || param?.desc || `MÓVIL ${movNum}`;
-  const tipoFlota = param?.tipo || inferirTipoFlota(reg.movil, desc, reg.permitido);
+  const equipoHoras = /gr[uú]a|crane|montacargas|generador|hor[oó]metro/i.test(desc);
+  const tipoFlota = equipoHoras ? "GRUA" : (param?.tipo || inferirTipoFlota(reg.movil, desc, reg.permitido));
   const anio = extraerAnioRegistro(reg);
   const mes = normalizarNombreMes(reg.mes);
 
@@ -575,7 +578,7 @@ function calcularMetricasCombustible(reg) {
     permitido = 0;
   }
 
-  const esGruaSinKm = tipoFlota === "GRUA" || permitido <= 0 || !tieneKm;
+  const esGruaSinKm = tipoFlota === "GRUA" || permitido <= 0 || !tieneKm || litros <= 0;
 
   let rendReal = 0;
   let desvio = 0;
@@ -587,7 +590,7 @@ function calcularMetricasCombustible(reg) {
     rendReal = 0;
     desvio = 0;
     litrosDesvio = 0;
-    estado = tipoFlota === "GRUA" ? "GRÚA / HORÓMETRO" : "SIN KM";
+    estado = tipoFlota === "GRUA" ? "GRÚA / HORÓMETRO" : !tieneKm ? "SIN KM" : "REVISAR";
     impactoGs = 0;
   } else {
     rendReal = (litros / km) * 100;
@@ -996,7 +999,9 @@ function renderTablaCombustibleDetalle() {
       </tr>`;
   }).join("");
 
-  const rendPromGeneral = totKm > 0 ? (totLitros / totKm) * 100 : 0;
+  const valid = filas.filter(({m})=>!m.esGruaSinKm);
+  const validKm = valid.reduce((a,{m})=>a+m.km,0);
+  const rendPromGeneral = validKm > 0 ? valid.reduce((a,{m})=>a+m.litros,0)/validKm*100 : 0;
   const colorTotImpacto = totImpacto > 0 ? "text-red-700" : (totImpacto < 0 ? "text-emerald-700" : "text-slate-900");
 
   const filaTotales = `
@@ -1093,7 +1098,8 @@ function resumirMetricasConjunto(listaMetricas) {
   const cumplimientoPct = evaluables > 0 ? (enRango / evaluables) * 100 : 100;
   const precioProm = litros > 0 ? gasto / litros : 0;
   const costoKm = km > 0 ? gasto / km : 0;
-  const rendPonderado = km > 0 ? (litros / km) * 100 : 0;
+  const validKm = listaMetricas.filter(m=>!m.esGruaSinKm).reduce((a,m)=>a+m.km,0);
+  const rendPonderado = validKm > 0 ? listaMetricas.filter(m=>!m.esGruaSinKm).reduce((a,m)=>a+m.litros,0)/validKm*100 : 0;
 
   return {
     gasto,
@@ -1319,7 +1325,9 @@ function renderGraficoMensualComboComb(todosCalculados, fAnio, fTipo, fMov) {
 
     const litros = items.reduce((acc, m) => acc + m.litros, 0);
     const km = items.reduce((acc, m) => acc + m.km, 0);
-    const rend = km > 0 ? (litros / km) * 100 : 0;
+    const valid = items.filter(m=>!m.esGruaSinKm);
+    const validKm = valid.reduce((a,m)=>a+m.km,0);
+    const rend = validKm > 0 ? valid.reduce((a,m)=>a+m.litros,0)/validKm*100 : 0;
     return { mes: mesNombre.slice(0, 3), mesFull: mesNombre, litros, km, rend };
   }).filter(d => d.litros > 0 || d.km > 0);
 
