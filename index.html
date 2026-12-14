@@ -568,46 +568,9 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
 <body class="antialiased">
 
   <!-- PANTALLA DE LOGIN -->
-  <div id="loginScreen" class="min-h-screen flex flex-col">
-    <div class="mv-top-banner text-white py-5 px-4">
-      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-5">
-        <div class="bg-white px-4 py-2.5 rounded-md shadow-lg border-2 border-slate-300 flex items-center shrink-0">
-          <img src="logo-mv.png.png" alt="Metalúrgica Vera S.A.E." class="h-12 sm:h-14 w-auto object-contain">
-        </div>
-        <div class="text-center sm:text-left sm:border-l-2 sm:border-emerald-400/70 sm:pl-5">
-          <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-300 mb-0.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            Sistema de Gestión y Auditoría
-          </span>
-          <h1 class="font-industrial text-2xl sm:text-3xl font-bold text-white leading-tight">Departamento de Control Interno</h1>
-          <p class="text-xs sm:text-sm text-slate-200 mt-1 font-medium tracking-wide">Precisión en cada proceso, respaldo en cada gestión.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="login-bg flex-1 flex items-center justify-center p-4">
-      <div class="glass-login rounded-md shadow-2xl max-w-sm w-full p-7 space-y-5 border-2 border-slate-300">
-        <div class="text-center border-b border-slate-200 pb-3">
-          <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-emerald-800 bg-emerald-50 border border-emerald-300 px-2.5 py-0.5 mb-1">Metalúrgica Vera S.A.E.</span>
-          <h2 class="font-industrial text-xl font-bold text-[#102a43]">Acceso al Sistema</h2>
-          <p class="text-xs text-slate-600 font-medium mt-1">Ingrese con su usuario y contraseña asignada</p>
-        </div>
-        <div class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-800 mb-1">Usuario</label>
-            <input type="text" id="loginUser" placeholder="Ej: Guillermo" autocomplete="username" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-800 mb-1">Contraseña</label>
-            <input type="password" id="loginPass" placeholder="••••" autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
-          </div>
-          <p id="loginError" class="text-xs text-red-700 font-semibold hidden bg-red-100 p-2 border border-red-300"></p>
-          <button type="button" id="btnLogin" class="w-full bg-[#1e3a5f] hover:bg-[#102a43] text-white font-bold text-sm py-2.5 shadow-lg transition">
-            Ingresar al Sistema
-          </button>
-        </div>
-      </div>
-    </div>
+  <div id="loginScreen" class="mv-enter-login">
+    <aside class="mv-enter-brand"><img src="logo-mv.png.png" alt="Metalúrgica Vera S.A.E."><div><p>PLATAFORMA CORPORATIVA</p><h1>Control, gestión<br>y trazabilidad.</h1><p>Departamento de Control Interno</p></div><small>Metalúrgica Vera S.A.E. · Uso interno</small></aside>
+    <div class="mv-enter-access"><div class="mv-enter-form"><p class="mv-enter-eyebrow">ESPACIO DE TRABAJO</p><h2>Bienvenido</h2><p>Ingresá con tus credenciales asignadas.</p><label for="loginUser">Usuario</label><input id="loginUser" type="text" autocomplete="username" placeholder="Usuario asignado"><label for="loginPass">Contraseña</label><div class="mv-enter-password"><input id="loginPass" type="password" autocomplete="current-password" placeholder="Contraseña"><button id="mvEnterEye" type="button" aria-pressed="false">Mostrar</button></div><p id="loginError" role="alert" class="hidden"></p><button id="btnLogin" type="button">Iniciar sesión</button><small>¿Problemas de acceso? Contactá al administrador.</small></div></div>
   </div>
 
   <!-- APLICACIÓN PRINCIPAL -->
@@ -1929,6 +1892,7 @@ const badge=$('usuarioActivoBadge');const sync=$('syncStatus');const refresh=()=
 $('btnRespaldoTotal').setAttribute('aria-label','Descargar respaldo Excel');const app=$('appContainer');let visible=!app.classList.contains('hidden');new MutationObserver(()=>{const next=!app.classList.contains('hidden');if(next&&!visible&&tieneAccesoTotal())window.mvHome();if(!next)$('mvUserMenu').open=false;visible=next;}).observe(app,{attributes:true,attributeFilter:['class']});document.addEventListener('click',e=>{if(!$('mvUserMenu').contains(e.target))$('mvUserMenu').open=false;});})();
 </script><script src="mv-minimal2.js?v=2"></script>
 <link rel="stylesheet" href="mv-inteligencia3.css?v=3"><script src="mv-inteligencia3.js?v=5"></script>
-<link rel="stylesheet" href="mv-fleet4.css?v=5"><script src="mv-fleet4.js?v=5"></script>
+<link rel="stylesheet" href="mv-fleet4.css?v=6"><script src="mv-fleet4.js?v=6"></script>
+<link rel="stylesheet" href="mv-enterprise6.css?v=6"><script src="mv-enterprise6.js?v=6"></script>
 </body>
 </html>
