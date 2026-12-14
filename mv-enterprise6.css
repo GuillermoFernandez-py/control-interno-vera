@@ -80,3 +80,31 @@
 #mvHome .mv-real-welcome h2{font-size:clamp(20px,2.2vw,34px);max-width:none;margin:0}
 #mvHome .mv-real-welcome p{font-size:14px;margin:6px 0 0}
 @media(max-width:760px){#loginScreen.mv-enter-login:not(.hidden){grid-template-columns:1fr;overflow:auto}#loginScreen .mv-enter-brand{min-height:210px;margin:0;clip-path:none;padding:24px}#loginScreen .mv-enter-access{padding:30px 24px}#loginScreen .mv-enter-access:before{display:none}#mvHome .mv-home-aerial{min-height:300px}#mvHome .mv-real-welcome img{width:180px!important}}
+/* Identidad institucional: diagonal real, controles HTML y temas diferenciados. */
+@media screen {
+#loginScreen.mv-enter-login:not(.hidden){grid-template-columns:58% 42%;background:#082638;overflow:hidden}
+#loginScreen .mv-enter-brand{margin:0;clip-path:none;background-image:linear-gradient(0deg,#061f30ed,transparent 53%),url('./acceso-industrial-70.webp');padding:clamp(28px,4vw,70px);min-height:100dvh}
+#loginScreen .mv-enter-brand h1{font-size:clamp(26px,2.5vw,42px);letter-spacing:-.025em}
+#loginScreen .mv-enter-brand h1:before,#mvHome .mv-real-welcome h2:before{content:'';display:block;width:42px;height:3px;background:#35c76b;margin-bottom:18px}
+#loginScreen .mv-enter-access{background:linear-gradient(120deg,#0b3942,#062335 50%);padding:clamp(24px,4vw,70px);isolation:isolate}
+#loginScreen .mv-enter-access:before{left:-27%;width:28%;background:linear-gradient(120deg,#19a955 0%,#19a955 100%);clip-path:polygon(98% 0,100% 0,3% 100%,0 100%);z-index:1}
+#loginScreen .mv-enter-access:after{content:'';position:absolute;inset:0 100% 0 -27%;background:#0b303d;clip-path:polygon(100% 0,100% 100%,0 100%);z-index:-1;pointer-events:none}
+#loginScreen .mv-enter-form{max-width:460px}#loginScreen .mv-enter-form .mv-login-logo{width:100%;margin-bottom:24px}#loginScreen .mv-enter-form h2{font-size:clamp(30px,3vw,46px)}
+#loginScreen .mv-enter-form #btnLogin{background:#078c45;min-height:50px}#loginScreen .mv-enter-form #btnLogin:hover{background:#0aa553}
+#mvHome .mv-home-aerial{aspect-ratio:auto!important;min-height:calc(100dvh - 80px);background:#082638}
+#mvHome .mv-home-aerial>img{left:auto;right:0;width:78%;max-width:none;transform:none;object-fit:cover!important;object-position:center}
+#mvHome .mv-home-aerial:after{background:linear-gradient(90deg,#082638 0%,#082638f5 19%,#08263880 42%,transparent 75%)}
+#mvHome .mv-real-welcome{left:5%;bottom:18%;max-width:90%}#mvHome .mv-real-welcome h2{font-size:clamp(26px,2.7vw,46px);line-height:1.18}#mvHome .mv-real-welcome h2 span{color:#50d477}#mvHome .mv-real-welcome p{font-size:clamp(14px,1.3vw,19px)}
+body:not(.dark-mode) #appContainer{--op-surface:#fff;--op-border:#d4dfe7;--op-text:#18364b;--op-stripe:#f2f6f9;--op-hover:#e5eff6;color:#18364b;background:#edf2f6}
+body:not(.dark-mode) #appContainer .control-interno-bg,body:not(.dark-mode) #appContainer .mv-workspace>main{background:#edf2f6!important}
+body.dark-mode{color-scheme:dark;background:#091722!important;color:#e4edf5}
+body.dark-mode #appContainer{--op-surface:#142a3a;--op-border:#304b5d;--op-text:#e4edf5;--op-stripe:#102433;--op-hover:#203d50;--op-focus:#77c7ff;background:#091722!important;color:#e4edf5}
+body.dark-mode #appContainer .control-interno-bg,body.dark-mode #appContainer .mv-workspace>main{background:#091722!important;color:#e4edf5}
+body.dark-mode #appContainer .mv-top-banner,body.dark-mode #appContainer #barraModulosPrincipales{background:#071e30!important}
+body.dark-mode #appContainer main :is(.glass-panel,.steel-toolbar,.mv-kpi-panel,.mv-kpi-card,.f5-card,.bg-white,.bg-slate-50,.bg-slate-100){background:var(--op-surface)!important;border-color:var(--op-border)!important;color:var(--op-text)}
+body.dark-mode #appContainer main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#0b1e2c!important;color:#e4edf5!important;border-color:#385568!important}
+body.dark-mode #appContainer main tbody tr:not([class*="bg-"]){background:#142a3a;color:#e4edf5}body.dark-mode #appContainer main tbody tr:nth-child(even):not([class*="bg-"]){background:#102433}body.dark-mode #appContainer main tbody tr:hover:not([class*="bg-"]){background:#203d50!important}
+body.dark-mode #appContainer main :is(.text-slate-400,.text-slate-500,.text-slate-600,.text-gray-500){color:#a9bfce!important}
+body.dark-mode #appContainer main :is(.text-slate-700,.text-slate-800,.text-slate-900,.text-gray-700,.text-gray-900){color:#e4edf5!important}
+@media(max-width:760px){#loginScreen.mv-enter-login:not(.hidden){grid-template-columns:1fr;overflow:auto}#loginScreen .mv-enter-brand{min-height:230px;padding:24px}#loginScreen .mv-enter-access:before,#loginScreen .mv-enter-access:after{display:none}#loginScreen .mv-enter-access{padding:30px 24px}#mvHome .mv-home-aerial{min-height:460px}#mvHome .mv-home-aerial>img{width:100%}#mvHome .mv-home-aerial:after{background:linear-gradient(0deg,#082638,transparent 90%)}}
+}
