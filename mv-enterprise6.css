@@ -57,3 +57,26 @@
 
 /* Portada institucional y acceso oscuro */
 #loginScreen.mv-enter-login:not(.hidden){background:#102b40;color:#edf5fa}#loginScreen .mv-enter-access,#loginScreen .mv-enter-form{background:#102b40;color:#edf5fa}#loginScreen .mv-enter-form p,#loginScreen .mv-enter-form small{color:#b9ccd8}#loginScreen .mv-enter-form input:not([type=checkbox]){background:#19394d;color:#fff;border-color:#547083}#loginScreen .mv-enter-form input::placeholder{color:#a9bfce}#loginScreen .mv-enter-form .mv-enter-eyebrow,#loginScreen .mv70-link{color:#75d9a5}#loginScreen .mv-enter-password button{color:#d4e3ec}#loginScreen .mv-login-footer{color:#b9ccd8}#loginScreen .mv-enter-brand img{filter:drop-shadow(0 2px 6px #071a2b);background:transparent}#mvHome .mv-home-aerial>img{object-fit:cover;object-position:center}#mvHome .mv-home-aerial:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#08283bea 0%,#08283b80 35%,transparent 75%);pointer-events:none}#mvHome .mv-real-welcome{position:absolute;z-index:1;left:6%;bottom:12%;max-width:85%;color:#fff}#mvHome .mv-real-welcome img{position:static;width:min(320px,75vw);height:auto!important;object-fit:contain;margin-bottom:30px}#mvHome .mv-real-welcome h2{font-size:clamp(24px,3vw,44px);line-height:1.15;max-width:520px}#mvHome .mv-real-welcome p{margin-top:12px;color:#d5e6ef;font-size:16px}@media(max-width:900px){#mvHome .mv-home-aerial{min-height:340px}#mvHome .mv-real-welcome img{width:190px;margin-bottom:12px}}
+
+/* Acceso institucional: únicamente presentación, sin cambios de autenticación. */
+#loginScreen.mv-enter-login:not(.hidden){grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);position:relative;isolation:isolate;background:#092638;padding:0;overflow:hidden}
+#loginScreen .mv-enter-brand{min-height:100dvh;position:relative;justify-content:flex-end;padding:clamp(32px,5vw,80px);background-image:linear-gradient(0deg,#071e30e8,transparent 65%),url('./acceso-industrial-70.webp');background-position:center;clip-path:polygon(0 0,100% 0,82% 100%,0 100%);margin-right:-10%;}
+#loginScreen .mv-enter-brand>div:first-child,#loginScreen .mv-enter-brand>small{display:none}
+#loginScreen .mv-enter-brand>div:nth-child(2){background:none;max-width:75%;padding:0}
+#loginScreen .mv-enter-brand h1{font-size:clamp(30px,3.5vw,52px);margin:12px 0}
+#loginScreen .mv-enter-access{position:relative;background:linear-gradient(135deg,#103d49,#092638 55%);padding:clamp(28px,5vw,80px);align-content:center;z-index:1}
+#loginScreen .mv-enter-access:before{content:'';position:absolute;top:0;bottom:0;left:-9%;width:10%;background:#18a65d;clip-path:polygon(98% 0,100% 0,3% 100%,0 100%);pointer-events:none}
+#loginScreen .mv-enter-form{background:transparent;max-width:410px;gap:10px}
+#loginScreen .mv-enter-form .mv-login-logo{display:block;width:min(100%,340px);margin:0 0 26px;filter:drop-shadow(0 2px 4px #0005)}
+#loginScreen .mv-enter-form input:not([type=checkbox]){background:#102f42;border:1px solid #527487;border-radius:7px;color:#fff}
+#loginScreen .mv-enter-form #btnLogin{background:#078746;border-radius:7px;min-height:48px}
+#loginScreen .mv-login-footer{border-top:1px solid #ffffff26;padding-top:16px;width:min(100%,410px);margin-top:22px}
+/* Preserve the full real photograph, avoiding cover zoom and distortion. */
+#mvHome .mv-home-aerial{background:#102b40;min-height:0}
+#mvHome .mv-home-aerial>img{object-fit:contain!important;object-position:center;width:100%;height:100%!important;max-width:1730px;left:50%;transform:translateX(-50%)}
+#mvHome .mv-home-aerial:after{background:linear-gradient(0deg,#092638e8 0%,#09263855 25%,transparent 55%)}
+#mvHome .mv-real-welcome{left:5%;bottom:6%;max-width:90%}
+#mvHome .mv-real-welcome img{position:static!important;inset:auto!important;width:min(260px,70vw)!important;height:auto!important;margin-bottom:14px}
+#mvHome .mv-real-welcome h2{font-size:clamp(20px,2.2vw,34px);max-width:none;margin:0}
+#mvHome .mv-real-welcome p{font-size:14px;margin:6px 0 0}
+@media(max-width:760px){#loginScreen.mv-enter-login:not(.hidden){grid-template-columns:1fr;overflow:auto}#loginScreen .mv-enter-brand{min-height:210px;margin:0;clip-path:none;padding:24px}#loginScreen .mv-enter-access{padding:30px 24px}#loginScreen .mv-enter-access:before{display:none}#mvHome .mv-home-aerial{min-height:300px}#mvHome .mv-real-welcome img{width:180px!important}}
