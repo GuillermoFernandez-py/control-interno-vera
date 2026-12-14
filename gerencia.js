@@ -82,7 +82,8 @@ window.descargarBackupCompleto = async () => {
     ['inventario','Inventario','id,codigo,descripcion,um,unidades,stock_f9,cantidad_fisica,ubicacion,actualizado_por,updated_at'],
     ['movimientos','Kardex_Movimientos','id,timestamp,fecha,tipo,codigo,descripcion,cantidad,saldo,motivo,responsable'],
     ['remisiones','Remisiones','id,sector,item,nro_remision,nro_reg,fecha,cant_arch,observacion,devuelta_firmada,confirmado_por,cargado_por,created_at,pdf_url'],
-    ['combustible','Combustible_Flota','id,movil,mes,distancia_km,combustible_l,promedio_permitido,importe_gs,cargado_por,created_at,descripcion,litros,permitido'],
+    ['flota_moviles','Maestro_Flota','id,descripcion,unidad,permitido,activo'],
+    ['combustible','Combustible_Flota','id,movil,mes,distancia_km,combustible_l,promedio_permitido,importe_gs,cargado_por,created_at,descripcion,litros,permitido,horas_grua,unidad_medicion,observacion'],
     ['descuentos','Descuentos','id,fecha,nombre,sector,codigo,articulo,motivo,cantidad,precio_un,cuotas,mes_descuento,estado,respaldo,observacion,cargado_por,created_at'],
     ['perfiles','Perfiles','id,usuario,rol,sector'],
     ['bitacora_auditoria','Bitacora','id,fecha_hora,esquema,tabla,registro_id,operacion,usuario_id,usuario,rol,sector,datos_anteriores,datos_nuevos,campos_modificados,origen']

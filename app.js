@@ -240,10 +240,7 @@ async function cargarDatosDesdeSupabase() {
       if (typeof renderKardex === "function") renderKardex();
     }
 
-    const { data: combData, error: combErr } = await supabaseClient
-      .from("combustible")
-      .select("*")
-      .order("id", { ascending: true });
+    const { data: combData, error: combErr } = await mvCombLeer();
 
     if (typeof mv6Mark === "function") mv6Mark(mv6Token,"combustible",!combErr && Array.isArray(combData));
     if (combData) {
