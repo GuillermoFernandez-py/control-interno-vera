@@ -29,3 +29,20 @@
 #mvHome .mv-home-aerial{flex:1;width:100%;height:100%;min-height:0;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;padding:0!important;position:relative;overflow:hidden}
 #mvHome .mv-home-aerial img{position:absolute;inset:0;width:100%;height:100%!important;max-height:none!important;object-fit:fill;display:block}
 @media(max-width:900px){#mvHome .mv-home-aerial{height:auto;aspect-ratio:1672/941!important;min-height:0}#mvHome .mv-home-aerial img{object-fit:contain}#appContainer .mv-brand-header img{width:210px}}
+
+/* 6.6 — exclusivamente acceso e identidad */
+#loginScreen .mv-enter-brand{background:linear-gradient(180deg,rgba(8,26,42,.88) 0%,rgba(8,26,42,.28) 26%,rgba(8,26,42,.14) 45%,rgba(8,26,42,.72) 100%),url('./acceso-industrial-66.webp') center/cover no-repeat;position:relative;padding:clamp(28px,4.8vw,82px);gap:28px}
+#loginScreen .mv-enter-brand img{width:min(420px,100%);filter:drop-shadow(0 2px 5px #071a2b80)}
+#loginScreen .mv-enter-brand h1{font-size:clamp(34px,3.8vw,62px);max-width:700px;text-shadow:0 2px 12px #081a2a}
+#loginScreen .mv-enter-brand>div:nth-child(2){text-shadow:0 2px 8px #081a2a;background:linear-gradient(90deg,#081a2a66,transparent);padding:12px 0}
+#loginScreen .mv-enter-access{background:#f7f9fb}
+#loginScreen .mv-enter-form{max-width:420px;gap:12px}
+#loginScreen .mv-enter-form input{min-height:48px;border-color:#aebdca;transition:border-color .15s,box-shadow .15s}
+#loginScreen .mv-enter-form input:focus-visible,#loginScreen button:focus-visible{outline:2px solid #087747;outline-offset:3px}
+#loginScreen #btnLogin{min-height:50px}
+#loginScreen #mvCaps66{color:#854d0e;font-size:12px;margin:0}
+#loginScreen #loginError:not(.hidden){padding:10px 12px;border-left:3px solid #b91c1c;background:#fef2f2;border-radius:4px;font-size:13px}
+#loginScreen #btnLogin[aria-busy=true]::after{content:'';width:17px;height:17px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:mvspin66 .8s linear infinite}
+@keyframes mvspin66{to{transform:rotate(360deg)}}
+@media(max-width:760px){#loginScreen .mv-enter-brand{min-height:220px;padding:24px;gap:16px}#loginScreen .mv-enter-brand img{width:min(280px,100%)}#loginScreen .mv-enter-brand h1{font-size:30px}#loginScreen .mv-enter-access{padding:28px 24px}#loginScreen .mv-login-footer{margin-top:20px}}
+@media(prefers-reduced-motion:reduce){#loginScreen *{animation:none!important;transition:none!important}}
