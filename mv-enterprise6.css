@@ -17,3 +17,15 @@
 #mvHome .mv-home-aerial{display:grid;place-items:center;min-height:0;height:auto;aspect-ratio:1648/928;padding:0;background:#122c40;border-radius:10px;overflow:hidden;}
 #mvHome .mv-home-aerial img{display:block;width:100%;height:100%;object-fit:contain;}
 @media(min-width:901px){#appContainer main:has(>#mvHome:not(.hidden)){display:flex;align-items:center;justify-content:center;}#mvHome:not(.hidden){width:100%;}#mvHome .mv-home-aerial{max-height:calc(100dvh - 125px);aspect-ratio:auto;}#mvHome .mv-home-aerial img{max-height:calc(100dvh - 125px);height:auto;}}
+
+/* 6.5 — portada sin márgenes y marca contextual */
+#appContainer .mv-brand-header{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 4px!important;border-radius:0!important}
+#appContainer .mv-brand-header img{width:256px;max-width:100%;height:auto!important;display:block}
+.mv-enter-brand img{background:transparent!important;padding:0!important;border-radius:0!important;width:min(300px,100%)}
+#appContainer:has(#mvHome:not(.hidden)) .mv-brand-header{display:none!important}
+#appContainer:has(#mvHome:not(.hidden)) .mv-brand-header+div{border-left:0!important;padding-left:0!important}
+#appContainer .mv-workspace>main:has(>#mvHome:not(.hidden)){padding:0!important;display:flex;align-items:stretch;justify-content:stretch;overflow:hidden}
+#mvHome:not(.hidden){width:100%;flex:1;display:flex;min-width:0}
+#mvHome .mv-home-aerial{flex:1;width:100%;height:100%;min-height:0;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;padding:0!important;position:relative;overflow:hidden}
+#mvHome .mv-home-aerial img{position:absolute;inset:0;width:100%;height:100%!important;max-height:none!important;object-fit:fill;display:block}
+@media(max-width:900px){#mvHome .mv-home-aerial{height:auto;aspect-ratio:1672/941!important;min-height:0}#mvHome .mv-home-aerial img{object-fit:contain}#appContainer .mv-brand-header img{width:210px}}
