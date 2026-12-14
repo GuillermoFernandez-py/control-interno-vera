@@ -927,15 +927,15 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
             <h2 class="font-industrial text-2xl sm:text-3xl font-bold text-[#04218a]">Control de Flota y Rendimiento de Combustible</h2>
           </div>
           <div class="no-print flex flex-wrap gap-1.5 glass-panel p-1.5 border">
-            <button type="button" onclick="cambiarTabCombustible('detalle')" id="tab-comb-detalle" class="px-3.5 py-1.5 text-xs font-bold bg-[#0275d8] text-white shadow-sm">Registros (<span id="kpiCombReg">0</span>)</button>
-            <button type="button" onclick="cambiarTabCombustible('kpis')" id="tab-comb-kpis" class="px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">Rendimiento</button>
+            <button type="button" onclick="cambiarTabCombustible('detalle')" id="tab-comb-detalle" class="px-3.5 py-1.5 text-xs font-bold text-slate-700">Registros (<span id="kpiCombReg">0</span>)</button>
+            <button type="button" onclick="cambiarTabCombustible('kpis')" id="tab-comb-kpis" class="px-3.5 py-1.5 text-xs font-bold bg-[#0275d8] text-white">General</button>
             <button type="button" onclick="cambiarTabCombustible('resumen')" id="tab-comb-resumen" class="px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">Vehículos</button>
             <button type="button" onclick="cambiarTabCombustible('parametros')" id="tab-comb-parametros" class="px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">Configuración</button>
           </div>
         </div>
 
         <!-- PESTAÑA 1: REGISTRO MENSUAL -->
-        <div id="view-comb-detalle" class="space-y-3">
+        <div id="view-comb-detalle" class="hidden space-y-3">
 <details open class="mv-kpi-panel no-print"><summary>Indicadores de gestión <small>Según filtros del registro mensual</small></summary><div class="mv-kpi-grid"><div class="mv-kpi-card" data-tone="blue"><span>Registros visibles</span><strong id="mv4-comb-0">—</strong></div><div class="mv-kpi-card" data-tone="blue"><span>Consumo total (L)</span><strong id="mv4-comb-1">—</strong></div><div class="mv-kpi-card" data-tone="blue"><span>Costo total (Gs.)</span><strong id="mv4-comb-2">—</strong></div><div class="mv-kpi-card" data-tone="red"><span>Exceso estimado (Gs.)</span><strong id="mv4-comb-3">—</strong></div><div class="mv-kpi-card" data-tone="green"><span>Ahorro estimado (Gs.)</span><strong id="mv4-comb-4">—</strong></div><div class="mv-kpi-card" data-tone="amber"><span>Registros excedidos</span><strong id="mv4-comb-5">—</strong></div></div></details>
           <div class="no-print steel-toolbar p-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
@@ -1054,7 +1054,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
         </div>
 
         <!-- PESTAÑA 2: TABLERO GERENCIAL DE KPIS -->
-        <div id="view-comb-kpis" class="hidden space-y-4">
+        <div id="view-comb-kpis" class="space-y-4">
           <div class="no-print steel-toolbar p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5">
               <div class="flex items-center gap-1.5">
@@ -1893,7 +1893,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
   <script src="app.js?v=20261212-etapa85"></script>
   <script src="inventario.js?v=20261212-kpi4"></script>
   <script src="remisiones.js?v=20261212-kpi4"></script>
-  <script src="combustible.js?v=20261214-fleet4"></script>
+  <script src="combustible.js?v=20261214-fleet5"></script>
   <script src="descuentos.js?v=20261212-kpi4"></script>
   <script src="gerencia.js?v=20261214-inv-final"></script>
   <script src="alertas.js?v=20261214-inv-final"></script>
@@ -1928,7 +1928,7 @@ window.cambiarModulo=(id)=>{if(!tieneAccesoTotal()&&id!=='remisiones'||id==='bit
 const badge=$('usuarioActivoBadge');const sync=$('syncStatus');const refresh=()=>{const text=badge.textContent.trim();$('mvInitials').textContent=text.split(' (')[0].split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'U';};new MutationObserver(refresh).observe(badge,{childList:true,subtree:true,characterData:true});refresh();const status=()=>{const t=sync.textContent;sync.title=t;sync.setAttribute('aria-label',t);sync.classList.toggle('mv-error',/error/i.test(t));};new MutationObserver(status).observe(sync,{childList:true,subtree:true,characterData:true});status();
 $('btnRespaldoTotal').setAttribute('aria-label','Descargar respaldo Excel');const app=$('appContainer');let visible=!app.classList.contains('hidden');new MutationObserver(()=>{const next=!app.classList.contains('hidden');if(next&&!visible&&tieneAccesoTotal())window.mvHome();if(!next)$('mvUserMenu').open=false;visible=next;}).observe(app,{attributes:true,attributeFilter:['class']});document.addEventListener('click',e=>{if(!$('mvUserMenu').contains(e.target))$('mvUserMenu').open=false;});})();
 </script><script src="mv-minimal2.js?v=2"></script>
-<link rel="stylesheet" href="mv-inteligencia3.css?v=3"><script src="mv-inteligencia3.js?v=3"></script>
-<link rel="stylesheet" href="mv-fleet4.css?v=4"><script src="mv-fleet4.js?v=4"></script>
+<link rel="stylesheet" href="mv-inteligencia3.css?v=3"><script src="mv-inteligencia3.js?v=5"></script>
+<link rel="stylesheet" href="mv-fleet4.css?v=5"><script src="mv-fleet4.js?v=5"></script>
 </body>
 </html>

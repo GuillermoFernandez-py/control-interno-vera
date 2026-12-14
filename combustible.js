@@ -305,7 +305,7 @@ const PARAMETROS_FLOTA_DEFECTO = [
 ];
 
 let parametrosFlota = [];
-let tabCombustibleActual = "detalle";
+let tabCombustibleActual = "kpis";
 let datosCombPendientesImport = null;
 
 // Variables para filtros rápidos de búsqueda
@@ -1095,7 +1095,7 @@ function resumirMetricasConjunto(listaMetricas) {
     }
   });
 
-  const cumplimientoPct = evaluables > 0 ? (enRango / evaluables) * 100 : 100;
+  const cumplimientoPct = evaluables > 0 ? (enRango / evaluables) * 100 : 0;
   const precioProm = litros > 0 ? gasto / litros : 0;
   const costoKm = km > 0 ? gasto / km : 0;
   const validKm = listaMetricas.filter(m=>!m.esGruaSinKm).reduce((a,m)=>a+m.km,0);
