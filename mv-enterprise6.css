@@ -278,3 +278,38 @@ body.dark-mode #mvHome .mv-home-editorial{background:linear-gradient(135deg,#102
 #loginScreen .mv-enter-brand .ci-release{position:absolute;bottom:18px;left:clamp(24px,4vw,70px);justify-content:flex-start;gap:14px;text-shadow:0 1px 4px #061f30}#loginScreen .mv-enter-brand .ci-signature{border-left:1px solid #ffffff55;padding-left:14px}#loginScreen .mv-enter-brand{padding-bottom:clamp(64px,7vw,100px)}
 @media(max-width:760px){#mvHome .mv-home-editorial{min-height:0;grid-template-rows:auto auto auto;padding:24px!important}#mvHome .ci-home-mark svg{width:100px}#mvHome .mv-group-logos{width:100%}#loginScreen .mv-enter-brand{padding-bottom:54px}#loginScreen .mv-enter-brand .ci-release{bottom:12px;left:24px}#appContainer #barraModulosPrincipales .ci-release{margin-top:4px}}
 @media print{.ci-release{display:none!important}}
+
+/* MVCI y firma de autor */
+#appContainer .mv-brand-header .ci-header-symbol{width:96px!important;max-width:96px!important;height:auto!important}
+#loginScreen .ci-login-brand img{width:105px!important;height:auto!important}
+#mvHome .ci-home-mark img{width:clamp(150px,23vw,340px);height:auto;opacity:.19}
+body.dark-mode #mvHome .ci-home-mark img{content:url('mvci-oscuro.svg')}
+.ci-signature{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:3px 6px;letter-spacing:0;white-space:normal}.ci-signature img{width:77px;height:auto;object-fit:contain}.ci-signature .ci-credit-label,.ci-signature .ci-credit-year{color:#b9d0da;font-size:9px;font-weight:500}.ci-release{flex-wrap:wrap}.ci-credit-label{flex-basis:100%;text-align:right}#loginScreen .ci-signature .ci-credit-label{flex-basis:auto}#loginScreen .ci-signature img{width:94px}#appContainer.mv-sidebar-collapsed .ci-signature{justify-content:center}#appContainer.mv-sidebar-collapsed .ci-signature img{max-width:100%}#appContainer.mv-sidebar-collapsed .ci-credit-label{text-align:center}
+@media(max-width:760px){#appContainer .mv-brand-header .ci-header-symbol{width:74px!important;max-width:74px!important}#loginScreen .ci-login-brand img{width:82px!important}#mvHome .ci-home-mark img{width:150px}}
+
+/* Firma de desarrollo: lectura natural y alineación consistente. */
+.ci-release .ci-signature{display:inline-flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;white-space:nowrap;letter-spacing:0;max-width:100%}
+.ci-release .ci-signature .ci-credit-label{flex-basis:auto;text-align:left;white-space:nowrap}
+.ci-release .ci-signature .ci-credit-year{white-space:nowrap}
+.ci-release .ci-signature img{display:block;flex:none;width:77px;height:auto;max-width:none;object-fit:contain}
+#appContainer #barraModulosPrincipales .ci-release{flex-direction:column;align-items:flex-start;gap:7px}
+#loginScreen .mv-enter-brand .ci-release{flex-wrap:wrap;align-items:center;gap:8px 14px;max-width:calc(100% - 48px)}
+#loginScreen .mv-enter-brand .ci-signature img{width:94px;filter:none!important}
+#appContainer.mv-sidebar-collapsed #barraModulosPrincipales .ci-release .ci-signature{flex-direction:column;gap:3px;align-items:center}
+#appContainer.mv-sidebar-collapsed #barraModulosPrincipales .ci-release .ci-signature img{width:46px;max-width:100%}
+#appContainer.mv-sidebar-collapsed #barraModulosPrincipales .ci-release .ci-credit-label{display:none}
+
+/* Identidad aprobada: firma tipográfica sin fondo y nueva portada. */
+#loginScreen .mv-enter-brand{background-image:linear-gradient(0deg,#061f30ed,transparent 53%),url('./mv-puente-grua.webp');background-position:center top;background-size:cover}
+.ci-release .ci-wordmark{display:inline-flex;align-items:baseline;font-size:11px;font-weight:800;letter-spacing:.04em;color:#f4f9fa;background:none;border:0;padding:0;white-space:nowrap;line-height:1.2}
+.ci-release .ci-wordmark span{color:#50d48c}.ci-release .ci-wordmark small{font-size:.88em;color:inherit;font-weight:inherit}
+#appContainer #barraModulosPrincipales .ci-release{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:5px}
+#appContainer #barraModulosPrincipales .ci-credit-label,#appContainer #barraModulosPrincipales .ci-credit-year{display:none}
+#loginScreen .mv-enter-brand .ci-release{font-size:11px;gap:10px}
+#loginScreen .mv-enter-brand .ci-signature{gap:7px;padding-left:10px}
+#loginScreen .ci-signature .ci-credit-label,#loginScreen .ci-signature .ci-credit-year{font-size:10px}
+#appContainer.mv-sidebar-collapsed #barraModulosPrincipales .ci-release{flex-direction:column;gap:4px}
+#appContainer.mv-sidebar-collapsed .ci-wordmark{font-size:9px;letter-spacing:0}
+#loginScreen .mv-enter-form .ci-login-brand img{width:105px!important}
+#loginScreen .mv-enter-brand>div:first-child{visibility:hidden}
+@media(max-width:760px){#loginScreen .mv-enter-brand{min-height:280px;padding-bottom:65px}#loginScreen .mv-enter-brand .ci-release{gap:5px;left:24px}#loginScreen .mv-enter-brand .ci-signature{padding-left:5px;gap:4px}}
