@@ -326,3 +326,13 @@ body.dark-mode #mvHome .ci-home-mark img{content:url('mvci-oscuro.svg?v=4')}
 #loginScreen .mv-enter-access{background:#0b303d!important;border:0!important;box-shadow:none!important;}
 #loginScreen .mv-enter-access:after{inset:0  auto 0 -27%;width:calc(27% + 4px);clip-path:polygon(calc(100% - 4px) 0,100% 0,100% 100%,0 100%);background:#0b303d!important;}
 }
+
+/* V14: navegación persistente; impresión y login sin cambios. */
+@media screen {
+#appContainer:not(.hidden){height:100vh;height:100dvh;min-height:0!important;overflow:hidden}
+#appContainer>header{flex:0 0 auto;position:relative;z-index:30}
+#appContainer .mv-workspace{flex:1 1 0%;min-height:0;overflow:hidden}
+#appContainer #barraModulosPrincipales{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#appContainer .mv-workspace>main{min-height:0;overflow:auto!important;overscroll-behavior:contain}
+}
+@media screen and (max-width:900px){#appContainer #barraModulosPrincipales{max-height:32vh;flex-shrink:0}#appContainer .mv-workspace>main{flex:1 1 0%;width:100%}}
