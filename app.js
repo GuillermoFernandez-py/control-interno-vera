@@ -183,7 +183,7 @@ window.cambiarModulo = (mod) => {
     limpiarTodosLosAutofiltrosGlobales();
   }
 
-  ["inventario", "remisiones", "combustible", "descuentos", "gerencia", "alertas", "bitacora"].forEach(m => {
+  ["inventario", "remisiones", "combustible", "descuentos", "gerencia", "alertas", "bitacora", "galvamax"].forEach(m => {
     const elMod = document.getElementById("modulo-" + m);
     const elBtn = document.getElementById("mod-" + m);
     if (elMod) elMod.classList.toggle("hidden", m !== mod);
