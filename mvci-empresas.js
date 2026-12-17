@@ -1,0 +1,15 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id),app=$('appContainer'),home=$('mvHome'),nav=$('barraModulosPrincipales');
+const companies={inventario:['Metalúrgica Vera','grupo-mv.png','Inventarios y gestión operativa'],galvamax:['Galvamax','grupo-galvamax.png','Inventarios'],rackpar:['Rackpar','grupo-rackpar.png','Inventarios']};
+const mv=['inventario','remisiones','combustible','descuentos','gerencia','alertas','bitacora'];
+let company=null;const go=window.cambiarModulo,oldHome=window.mvHome;
+const group=$('mvGroupFuture');const labels=nav.querySelectorAll('.mv-side-items > .mv-group');
+const picker=document.createElement('section');picker.id='mv16-picker';picker.innerHTML='<div class="mv16-intro"><img src="mvci-claro.svg" alt="MVCI"><h1>Seleccioná una empresa</h1><p>Control Interno · Grupo Metalúrgica Vera</p></div><div class="mv16-grid"></div>';
+home.append(picker);home.querySelector('.mv-home-cover').hidden=true;
+for(const [id,[name,logo,desc]] of Object.entries(companies)){const b=document.createElement('button');b.type='button';b.className='mv16-company';b.innerHTML=`<div class="mv16-logo"><img src="${logo}" alt=""></div><strong>${name}</strong><small>${desc}</small><span>Ingresar →</span>`;b.onclick=()=>{if(!tieneAccesoTotal())return;company=id;paint();window.cambiarModulo(id);};picker.querySelector('.mv16-grid').append(b);}
+function paint(){const full=tieneAccesoTotal();app.dataset.mv16Company=company||'selector';const allowed=company==='inventario'?mv:company?[company]:[];for(const id of [...mv,'galvamax','rackpar']){const b=$('mod-'+id);if(!b)continue;b.classList.toggle('mv16-off',!full||!allowed.includes(id)||(id==='bitacora'&&!esAdmin()));if(id==='galvamax'||id==='rackpar'){b.querySelector('span').textContent='Inventarios';b.title='Inventarios';b.setAttribute('aria-label','Inventarios');}}group.classList.toggle('mv16-off',!full||!company||company==='inventario');labels.forEach((n,i)=>{n.classList.toggle('mv16-off',!company||!full||(i>0&&company!=='inventario'));if(i===0)n.textContent=company?companies[company][0].toUpperCase():'';});group.querySelector('.mv-group')?.classList.add('mv16-off');$('mv6Bell').classList.toggle('mv16-off',full&&company!=='inventario');$('btnRespaldoTotal').classList.toggle('mv16-off',full&&company!=='inventario');$('mvHomeButton').querySelector('span').textContent='Cambiar empresa';$('mvHomeButton').title='Cambiar empresa';}
+window.mvHome=()=>{if(!tieneAccesoTotal())return;company=null;oldHome();paint();};
+window.cambiarModulo=id=>{if(!tieneAccesoTotal())return go(id);if(id==='mvreport')id='inventario';if(!company){window.mvHome();return;}if(!(company==='inventario'?mv.includes(id):id===company))return;go(id);paint();};
+let visible=!app.classList.contains('hidden');new MutationObserver(()=>{const next=!app.classList.contains('hidden');if(next&&!visible){if(tieneAccesoTotal())window.mvHome();else{company=null;paint();}}if(!next&&visible){company=null;oldHome();paint();}visible=next;}).observe(app,{attributes:true,attributeFilter:['class']});
+paint();if(visible&&tieneAccesoTotal())window.mvHome();
+})();
