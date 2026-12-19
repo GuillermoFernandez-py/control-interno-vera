@@ -1,1 +1,61 @@
 #cf-panel{padding:16px;border:1px solid #829aa866;border-radius:12px}#cf-panel h2{font-size:1.2rem;font-weight:700}#cf-panel .cf-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}#cf-panel input:not([type=checkbox]),#cf-panel select{border:1px solid #829aa8;border-radius:6px;padding:7px;background:transparent;color:inherit;min-width:80px}#cf-panel button{border:1px solid #829aa8;background:transparent;color:inherit}#cf-panel button[data-act=create],#cf-panel button[data-act=cerrar],#cf-panel button[data-act=sumar]{background:#008837;color:white;border-color:#008837}#cf-panel .cf-kpi{padding:12px;background:#123747;color:white;border-radius:8px}#cf-panel .cf-scroll{overflow:auto;max-height:65vh}#cf-panel table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}#cf-panel th,#cf-panel td{padding:8px;border-bottom:1px solid #829aa855;white-space:nowrap}#cf-panel th{position:sticky;top:0;background:#123747;color:white;z-index:2}#cf-panel td input{width:120px}#cf-panel td .cf-qty{width:75px}#cf-panel #cf-msg{min-height:22px;font-size:13px}#cf-panel #cf-history{max-height:300px;overflow:auto}#cf-panel[hidden]{display:none!important}
+
+/* V19 — guía de carga, avance y trazabilidad de inventarios. */
+#cf-panel{background:var(--op-surface,#f6f8fa);color:var(--op-text,#123747);padding:clamp(12px,2vw,22px);min-width:0}
+.cf-import-guide{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;border:1px solid var(--op-border,#c5d2d9);border-left:3px solid var(--mv18-accent,#008837);border-radius:8px;padding:14px 16px;margin:12px 0;background:var(--op-surface,#f6f8fa);color:var(--op-text,#123747);font-size:13px}
+.cf-import-guide>div{flex:1 1 400px;min-width:0}.cf-import-guide strong{font-size:14px}.cf-import-guide p{margin:6px 0!important;line-height:1.55}
+.cf-guide-cols{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.cf-guide-cols span{font-weight:600;padding:4px 8px;border:1px solid #829aa855;border-radius:5px;background:#829aa811}
+#cf-panel .cf-titlebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+#cf-panel .cf-titlebar>div{flex:1 1 220px;min-width:0}#cf-panel .cf-titlebar h2{font-size:clamp(18px,2vw,25px);line-height:1.3}#cf-panel .cf-titlebar small{opacity:.78}
+#cf-panel button{font-size:12px;font-weight:600;min-height:34px;padding:6px 11px;border-radius:6px;white-space:nowrap}
+#cf-panel button:hover:not(:disabled){border-color:var(--mv18-accent,#008837);background:#829aa818}
+#cf-panel button:disabled{opacity:.45;cursor:not-allowed}
+#cf-panel button[data-act=create]:hover,#cf-panel button[data-act=sumar]:hover{background:#006c2d}
+#cf-panel .cf-create{border:1px solid var(--op-border,#c5d2d9);border-radius:8px;padding:16px;margin:14px 0}
+#cf-panel .cf-create>summary{cursor:pointer;font-weight:700}
+#cf-panel .cf-create-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+#cf-panel .cf-create-fields label{font-size:12px;font-weight:600;display:grid;gap:6px;min-width:0}
+#cf-panel .cf-create-fields input{width:100%;min-width:0}
+#cf-panel .cf-import-ok{display:grid;gap:4px;margin:12px 0;color:#008837}
+body.dark-mode #cf-panel .cf-import-ok{color:#71dca0}
+#cf-panel .cf-error{color:#be3836;font-weight:600}
+#cf-panel .cf-preview{max-height:240px;margin-bottom:12px}
+#cf-panel .cf-section-title{font-size:15px;font-weight:700;margin-top:22px;margin-bottom:10px}
+#cf-panel .cf-list-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border-color:var(--op-border,#c5d2d9);padding:13px 15px;margin:7px 0;white-space:normal}
+#cf-panel .cf-list-row>div{display:grid;gap:4px}#cf-panel .cf-list-row small{opacity:.7;font-weight:400}
+#cf-panel .cf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+#cf-panel .cf-kpis>div{border:1px solid var(--op-border,#c5d2d9);border-radius:8px;padding:12px;background:#829aa80b}
+#cf-panel .cf-kpis small{font-size:12px;opacity:.8;display:block}#cf-panel .cf-kpis strong{font-size:23px;line-height:1.4;font-variant-numeric:tabular-nums}
+#cf-panel .cf-progress{display:grid;gap:5px;margin:12px 0 16px;font-size:12px}
+#cf-panel .cf-progress>div{display:flex;justify-content:space-between}#cf-panel progress{width:100%;height:8px;accent-color:#008837}
+#cf-panel .cf-tools{gap:8px}#cf-panel #cf-query{flex:1 1 240px}#cf-panel .cf-toggle{font-size:12px;display:flex;align-items:center;gap:5px}
+#cf-panel .cf-hint,#cf-panel .cf-muted,#cf-panel .cf-empty{font-size:12px;opacity:.8;margin:8px 0}
+#cf-panel .cf-scroll{max-height:58vh;border:1px solid var(--op-border,#c5d2d9);border-radius:8px;overscroll-behavior:contain}
+#cf-panel th,#cf-panel td{padding:9px 8px;vertical-align:middle;text-align:left}
+#cf-panel tbody tr:nth-child(even){background:#829aa80c}
+#cf-panel .cf-code{font-variant-numeric:tabular-nums;font-weight:600}
+#cf-panel .cf-description{white-space:normal;min-width:180px;max-width:270px;overflow-wrap:anywhere}
+#cf-panel .cf-description small{display:block;opacity:.7}
+#cf-panel .cf-num{text-align:right;font-variant-numeric:tabular-nums}
+#cf-panel .cf-neg{color:#bd3834;font-weight:700}#cf-panel .cf-pos{color:#008837;font-weight:700}
+body.dark-mode #cf-panel .cf-neg{color:#ff9187}body.dark-mode #cf-panel .cf-pos{color:#71dca0}
+#cf-panel .cf-count>strong{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+#cf-panel .cf-count-entry{display:flex;gap:4px;align-items:center;margin-top:4px}#cf-panel .cf-count-entry button{font-size:18px;line-height:1;min-width:32px;padding:4px}
+#cf-panel .cf-count-entry .cf-qty{width:88px;min-width:70px}
+#cf-panel td input[data-field]{width:145px;font-size:12px}
+#cf-panel .cf-audit{display:grid;gap:2px;min-width:105px}
+#cf-panel .cf-audit strong{font-size:12px}#cf-panel .cf-audit small{font-size:11px;opacity:.78;white-space:normal}
+#cf-panel .cf-badge{display:inline-block;padding:4px 7px;border-radius:5px;font-weight:600;font-size:11px;background:#829aa825}
+#cf-panel .cf-badge.cf-good{color:#00713d;background:#00883716}#cf-panel .cf-badge.cf-bad{color:#b93632;background:#d4564918}#cf-panel .cf-badge.cf-warn{color:#9d5a00;background:#f5a62322}
+body.dark-mode #cf-panel .cf-badge.cf-good{color:#71dca0}body.dark-mode #cf-panel .cf-badge.cf-bad{color:#ff9187}body.dark-mode #cf-panel .cf-badge.cf-warn{color:#ffca74}
+#cf-panel .cf-row-actions{display:flex;flex-wrap:wrap;gap:4px;min-width:170px;max-width:220px}
+#cf-panel .cf-row-actions button{padding:4px 7px;min-height:29px;font-size:11px}
+#cf-panel .cf-pagination{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin:10px 0;font-size:12px}
+#cf-panel #cf-history{max-height:none;overflow:visible;border-top:1px solid var(--op-border,#c5d2d9);padding-top:12px;margin-top:18px}
+#cf-panel #cf-history h3{flex:1;font-size:16px;font-weight:700}#cf-panel .cf-history-scroll{max-height:360px}
+#cf-panel [hidden]{display:none!important}
+@media(max-width:650px){#cf-panel .cf-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#cf-panel .cf-tools>*{max-width:100%}.cf-import-guide{padding:10px;gap:8px}}
+/* Full work area for the collaborative grid. Keep code visible when scrolling horizontally. */
+#modulo-galvamax:has(#cf-panel:not([hidden])){max-width:none}
+#cf-panel .cf-scroll:not(.cf-preview):not(.cf-history-scroll) th:first-child{position:sticky;left:0;z-index:3}
+#cf-panel .cf-scroll:not(.cf-preview):not(.cf-history-scroll) .cf-code{position:sticky;left:0;z-index:1;background:var(--op-surface,#f6f8fa)}
