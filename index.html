@@ -583,19 +583,21 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
       <!-- Franja superior estructural -->
       <div class="mv-top-banner py-3.5 px-4">
         <div class="max-w-[96rem] mx-auto flex flex-col xl:flex-row items-center justify-between gap-3.5">
-          <!-- Marca e identidad -->
-          <div class="flex flex-col sm:flex-row items-center gap-3.5 text-center sm:text-left">
-            <div class="mv-brand-header flex items-center shrink-0">
-              <img class="mv-header-symbol ci-header-symbol" src="assets/mvci-oscuro.svg?v=4" alt="">
-            </div>
-            <div class="sm:border-l-2 sm:border-emerald-400/60 sm:pl-4">
-              <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span>Auditoría &amp; Trazabilidad Operativa</span>
-              </div>
-              <h1 class="font-industrial text-xl sm:text-2xl lg:text-[26px] font-bold text-white leading-tight">Control Interno</h1>
-              <p class="text-xs text-slate-300 mt-0.5 font-medium">Precisión en cada proceso, respaldo en cada gestión.</p>
-            </div>
+          <!-- Identidad MVCI y empresa activa -->
+          <div class="mv18-brand">
+            <img class="mv18-ci-logo" src="assets/mvci-claro.svg?v=4" alt="MVCI">
+            <span class="mv18-brand-name">Control Interno</span>
+          </div>
+          <div class="mv18-company-control no-print">
+            <img id="mv18CompanyLogo" hidden alt="">
+            <label class="mv18-sr" for="mv18CompanySelect">Empresa activa</label>
+            <select id="mv18CompanySelect" hidden>
+              <option value="">Seleccionar empresa</option>
+              <option value="inventario">Metalúrgica Vera</option>
+              <option value="galvamax">Galvamax</option>
+              <option value="rackpar">Rackpar</option>
+            </select>
+            <span id="mv18RestrictedCompany" hidden>Metalúrgica Vera</span>
           </div>
 
           <!-- Barra de estado y acciones de sesión -->
@@ -615,16 +617,14 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
     <div class="mv-workspace">
       <!-- Franja metálica de navegación de módulos -->
       <nav id="barraModulosPrincipales" aria-label="Módulos del sistema" class="no-print mv-nav-strip px-4 py-2.5">
-        <div class="mv-side-head"><span class="mv-side-label">ESPACIO DE TRABAJO</span><button type="button" id="mvSidebarToggle" aria-label="Contraer menú" aria-expanded="true" title="Contraer menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-12-4 4 4 4"/></svg></button></div>
         <div class="mv-side-items"><button type="button" id="mvHomeButton" onclick="mvHome()" title="Inicio"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11H3zM9 21v-8h6v8"/></svg><span>Inicio</span></button><div class="mv-group">METALÚRGICA VERA</div>
           <button type="button" onclick="cambiarModulo('inventario')" id="mod-inventario" title="Inventarios" aria-label="Inventarios" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold bg-[#16a34a] text-white"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg><span>Inventarios</span></button>
           <button type="button" onclick="cambiarModulo('remisiones')" id="mod-remisiones" title="Remisiones" aria-label="Remisiones" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 19h4"/></svg><span>Remisiones</span></button>
-          <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" title="Combustibles" aria-label="Combustibles" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M2 22h14M3 10h12M15 13h2a2 2 0 0 1 2 2v3a2 2 0 0 0 4 0V9l-4-4M21 7v4h2"/></svg><span>Combustibles</span></button>
+          <button type="button" onclick="cambiarModulo('combustible')" id="mod-combustible" title="Combustible" aria-label="Combustible" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M2 22h14M3 10h12M15 13h2a2 2 0 0 1 2 2v3a2 2 0 0 0 4 0V9l-4-4M21 7v4h2"/></svg><span>Combustible</span></button>
           <button type="button" onclick="cambiarModulo('descuentos')" id="mod-descuentos" title="Descuentos" aria-label="Descuentos" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 16l10-8M8 9h.01M16 15h.01"/><circle cx="8" cy="9" r="1.5"/><circle cx="16" cy="15" r="1.5"/></svg><span>Descuentos</span></button>
           <div id="mvGroupFuture" hidden><div class="mv-group">EMPRESAS DEL GRUPO</div><button type="button" id="mod-galvamax" class="mv-mod-btn" onclick="cambiarModulo('galvamax')" title="Galvamax"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21V8l6 4V8l6 4V3h5v18zM7 17h2m3 0h2m3 0h2"/></svg><span>Galvamax</span></button><button type="button" id="mod-rackpar" class="mv-mod-btn" onclick="cambiarModulo('rackpar')" title="Rackpar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21V8l6 4V8l6 4V3h5v18zM7 17h2m3 0h2m3 0h2"/></svg><span>Rackpar</span></button></div><div class="mv-group">CONTROL Y GESTIÓN</div><button type="button" onclick="cambiarModulo('gerencia')" id="mod-gerencia" title="Resumen Gerencial" aria-label="Resumen Gerencial" class="mv-mod-btn px-4 py-2 text-xs sm:text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16V5"/></svg><span>Resumen Gerencial</span></button>
         <button type="button" onclick="cambiarModulo('alertas')" id="mod-alertas" title="Alertas de Auditoría" aria-label="Alertas de Auditoría" class="mv-mod-btn px-4 py-2 text-sm font-bold"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Alertas de Auditoría</span></button><button type="button" id="mod-bitacora" hidden onclick="cambiarModulo('bitacora')" title="Auditoría" aria-label="Auditoría" class="mv-mod-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Auditoría</span></button>
 </div>
-        <div class="ci-release"><span>Versión 1.0</span><span class="ci-signature" title="Desarrollo: Guillermo Antonio Fernández Peña"><span class="ci-credit-label">Desarrollado por</span><b class="ci-wordmark" aria-label="GAFPY360">GAF<span>PY</span><small>360</small></b><span class="ci-credit-year">© 2026</span></span></div>
       </nav>
 
     <main class="control-interno-bg flex-1 px-4 py-6">
@@ -1453,27 +1453,7 @@ body.dark-mode .mv-kpi-panel{background:#202c3b;border-color:#415166;color:#e2e8
   <script src="js/gerencia.js?v=refinado"></script>
   <script src="js/alertas.js?v=20261214-inv-final"></script>
 <script src="js/bitacora.js?v=20261212-etapa85"></script>
-<script>
-(function () {
-  const app = document.getElementById('appContainer');
-  const toggle = document.getElementById('mvSidebarToggle');
-  if (!app || !toggle) return;
-  function apply(collapsed) {
-    app.classList.toggle('mv-sidebar-collapsed', collapsed);
-    toggle.setAttribute('aria-expanded', String(!collapsed));
-    toggle.setAttribute('aria-label', collapsed ? 'Expandir menú' : 'Contraer menú');
-    toggle.title = collapsed ? 'Expandir menú' : 'Contraer menú';
-  }
-  let collapsed = false;
-  try { collapsed = localStorage.getItem('mvSidebarCollapsed') === 'true'; } catch (_) {}
-  apply(collapsed);
-  toggle.addEventListener('click', function () {
-    collapsed = !collapsed;
-    apply(collapsed);
-    try { localStorage.setItem('mvSidebarCollapsed', String(collapsed)); } catch (_) {}
-  });
-})();
-</script>
+
 <script src="js/inventarios-ampliados.js?v=20261214-minimal3"></script>
 <script>
 (()=>{const $=id=>document.getElementById(id);const home=$('mvHome'),cards=$('mvHomeCards'),nav=$('mvHomeButton');const original=window.cambiarModulo;
@@ -1547,6 +1527,6 @@ body.dark-mode #modulo-galvamax .gv-home button span{color:#69dfa0!important}
 body.dark-mode #modulo-galvamax #gv-summary .gv-neg{color:#ff9187}body.dark-mode #modulo-galvamax #gv-summary .gv-pos{color:#57d58a}
 @media(max-width:650px){#modulo-galvamax #gv-progress{margin-left:0;width:100%}#modulo-galvamax .gv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><link rel="stylesheet" href="css/inventario-fisico.css?v=15"><script src="js/inventario-fisico.js?v=15"></script>
-<link rel="stylesheet" href="css/mvci-empresas.css?v=16.1"><script src="js/mvci-empresas.js?v=16.1"></script>
+<link rel="stylesheet" href="css/mvci-empresas.css?v=18"><script src="js/mvci-empresas.js?v=18"></script>
 </body>
 </html>
