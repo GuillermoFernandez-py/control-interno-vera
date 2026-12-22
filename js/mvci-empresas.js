@@ -15,7 +15,7 @@ picker.id='mv16-picker';
 picker.innerHTML='<div class="mv16-intro"><h1>Seleccioná una empresa</h1></div><div class="mv16-grid"></div>';
 const landing=document.createElement('section');
 landing.id='mv18Landing';landing.hidden=true;
-landing.innerHTML='<div class="mv18-landing-brand"><img alt=""><h1></h1><p>Control Interno</p><div class="mv18-landing-line"></div></div>';
+landing.innerHTML='<div class="mv18-landing-brand"><img alt=""><h1></h1><p>Control Interno</p><div class="mv18-landing-line"></div></div><div class="mv20-home-hero" aria-hidden="true"><h1>Bienvenido</h1><p>Metalúrgica Vera · Control Interno</p></div>';
 home.append(picker,landing);
 home.querySelector('.mv-home-cover').hidden=true;
 for(const [id,{name,logo}] of Object.entries(companies)){
@@ -51,7 +51,10 @@ function paint(){
   picker.hidden=!!company||!full;landing.hidden=!company||!full;
   if(company){
     landing.querySelector('img').src=companies[company].logo;
-    landing.querySelector('h1').textContent=companies[company].name;
+    landing.querySelector('.mv18-landing-brand h1').textContent=companies[company].name;
+    const nombre=String(usuarioActual||'').split('@')[0].split(/[._-]/)[0].trim();
+    landing.querySelector('.mv20-home-hero h1').textContent=nombre?'Bienvenido, '+nombre.charAt(0).toUpperCase()+nombre.slice(1):'Bienvenido';
+    landing.querySelector('.mv20-home-hero').setAttribute('aria-hidden',String(company!=='inventario'));
   }
 }
 function showHome(){

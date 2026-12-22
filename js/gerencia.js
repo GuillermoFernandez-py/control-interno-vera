@@ -83,7 +83,7 @@ window.descargarBackupCompleto = async () => {
     ['movimientos','Kardex_Movimientos','id,timestamp,fecha,tipo,codigo,descripcion,cantidad,saldo,motivo,responsable'],
     ['remisiones','Remisiones','id,sector,item,nro_remision,nro_reg,fecha,cant_arch,observacion,devuelta_firmada,confirmado_por,cargado_por,created_at,pdf_url'],
     ['flota_moviles','Maestro_Flota','id,descripcion,unidad,permitido,activo'],
-    ['combustible','Combustible_Flota','id,movil,mes,distancia_km,combustible_l,promedio_permitido,importe_gs,cargado_por,created_at,descripcion,litros,permitido,horas_grua,unidad_medicion,observacion'],
+    ['combustible','Combustible_Flota','id,movil,mes,distancia_km,combustible_l,promedio_permitido,importe_gs,cargado_por,created_at,descripcion,litros,permitido,horas_grua,unidad_medicion,observacion,ci_saldo_inicio_l,ci_saldo_cierre_l,ci_recargas_n,ci_importe_verificado,ci_gps_km,ci_gps_litros,ci_v20_excluido'],
     ['descuentos','Descuentos','id,fecha,nombre,sector,codigo,articulo,motivo,cantidad,precio_un,cuotas,mes_descuento,estado,respaldo,observacion,cargado_por,created_at'],
     ['perfiles','Perfiles','id,usuario,rol,sector'],
     ['bitacora_auditoria','Bitacora','id,fecha_hora,esquema,tabla,registro_id,operacion,usuario_id,usuario,rol,sector,datos_anteriores,datos_nuevos,campos_modificados,origen']
@@ -164,11 +164,11 @@ function mv5Render(periodo, total, registrados, diferencias) {
   const r=resumirMetricasConjunto(ms);
   set("gerCombPeriodoBadge",periodo||"Todo el historial");
   set("gerCombEficiencia",r.evaluables?fmt(r.cumplimientoPct)+"%":"—");set("gerCombEficienciaSub",`${r.enRango} de ${r.evaluables} evaluables · ${ms.length-r.evaluables} no evaluables`);
-  set("gerCombGasto",gs(r.gasto));set("gerCombLitros",fmt(r.litros)+" L · "+ms.length+" registros");set("gerCombImpacto",gs(r.impactoNetoGs));set("gerCombBalanceL",fmt(r.litrosDesv)+" L de desvío estimado");
+  set("gerCombGasto",r.costosVerificados?gs(r.gasto):"—");set("gerCombLitros",fmt(r.litrosVial)+" L viales · "+r.costosVerificados+" importes verificados");set("gerCombImpacto",r.impactosEvaluables?gs(r.impactoNetoGs):"—");set("gerCombBalanceL",r.evaluables?fmt(r.litrosDesv)+" L de desvío medido":"Sin saldos de tanque evaluables");
   const imp=document.getElementById("gerCombImpacto");imp.classList.remove("text-red-600","text-emerald-700","text-slate-600");imp.classList.add(r.impactoNetoGs>0?"text-red-600":r.impactoNetoGs<0?"text-emerald-700":"text-slate-600");
   const mov=new Map();for(const m of ms){const a=mov.get(m.movNum)||{id:m.movNum,desc:m.desc,neto:0};a.neto+=m.impactoGs;mov.set(m.movNum,a);}
   const peor=[...mov.values()].filter(m=>m.neto>0).sort((a,b)=>b.neto-a.neto);const mejor=[...mov.values()].filter(m=>m.neto<0).sort((a,b)=>a.neto-b.neto);
-  set("gerCombPeorMovil",peor.length?peor[0].id:"—");set("gerCombPeorDetalle",peor.length?gs(peor[0].neto):ms.length?"Sin desvío neto positivo":"Sin registros del período");
+  set("gerCombPeorMovil",peor.length?peor[0].id:"—");set("gerCombPeorDetalle",peor.length?gs(peor[0].neto):r.impactosEvaluables?"Sin desvío neto positivo":"Sin impacto económico evaluable");
   for(const [id,lista] of [["gerRankingCombMejor",mejor],["gerRankingCombPeor",peor]]) document.getElementById(id).innerHTML=lista.slice(0,5).map(m=>`<div class="flex justify-between gap-2"><span>${mv5Escape(m.id)} · ${mv5Escape(m.desc)}</span><strong>${gs(Math.abs(m.neto))}</strong></div>`).join("")||"Sin registros aplicables";
-  const max=Math.max(r.sobrecostoGs,r.ahorroGs,1);document.getElementById("mv5CombBars").innerHTML=[["Exceso estimado",r.sobrecostoGs,"#b91c1c"],["Ahorro estimado",r.ahorroGs,"#078747"]].map(([k,v,c])=>`<div class="flex justify-between text-xs"><span>${k}</span><strong>${gs(v)}</strong></div><div class="mv5-bar"><span style="width:${v/max*100}%;background:${c}"></span></div>`).join("");
+  const max=Math.max(r.sobrecostoGs,r.ahorroGs,1);document.getElementById("mv5CombBars").innerHTML=!r.impactosEvaluables?"Sin consumo medido con costo verificado.":[["Exceso estimado",r.sobrecostoGs,"#b91c1c"],["Ahorro estimado",r.ahorroGs,"#078747"]].map(([k,v,c])=>`<div class="flex justify-between text-xs"><span>${k}</span><strong>${gs(v)}</strong></div><div class="mv5-bar"><span style="width:${v/max*100}%;background:${c}"></span></div>`).join("");
 }
