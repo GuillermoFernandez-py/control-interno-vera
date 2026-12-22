@@ -189,26 +189,104 @@ function mv20ParseGPS(dist,rec,period){
   const gr=mv20Grua(f);return mv20Payload(f,period,gr?0:Math.round(a.l*100)/100,gr?0:km,0,null,gr?'Datos GPS conservados solo como respaldo; completar horas y litros de control.':'Importación GPS mensual',{}, {n:gr?null:a.n,gpsKm:gr?km:null,gpsL:gr?Math.round(a.l*100)/100:null});
  });
 }
+/* Requisitos y plantilla: una sola definición de encabezados para el importador. */
+const MV21_COLS=['Móvil','Mes','Año','Dist. en km','Litros','Horas grúa','Nro. recargas','Saldo inicial (L)','Saldo final (L)','Importe','Observación','GPS km respaldo','GPS litros respaldo'];
+const mv21Blank=v=>v===null||v===undefined||String(v).trim()==='';
+function mv21DownloadTemplate(){
+ if(typeof XLSX==='undefined'){alert('No se pudo cargar la biblioteca Excel. Recargá la página.');return;}
+ const w=XLSX.utils.book_new(),data=XLSX.utils.aoa_to_sheet([MV21_COLS]);
+ data['!cols']=MV21_COLS.map(h=>({wch:Math.max(14,h.length+4)}));
+ data['!autofilter']={ref:'A1:M1'};
+ XLSX.utils.book_append_sheet(w,data,'Registros');
+ const guide=[
+  ['Cómo completar la planilla (no se importa esta hoja)'],
+  ['Primera hoja: Registros. Conservá los encabezados de la fila 1; una fila por móvil y período.'],
+  ['Móvil','Código existente en Vehículos (MOVIL53 o 53).'],
+  ['Mes / Año','Opcionales: si se completan, deben coincidir con el período seleccionado. Mes: Febrero; Año: 2026.'],
+  ['Dist. en km','Obligatorio para vehículos viales. Para grúas dejar 0 o vacío.'],
+  ['Litros','Obligatorio. Total recargado en el mes o litros de control de grúa. 0 sólo si no hay recargas registradas.'],
+  ['Horas grúa','Obligatorio para grúas; 0 si no hay horas registradas. Para vehículos dejar 0 o vacío.'],
+  ['Nro. recargas','Opcional; entero no negativo.'],
+  ['Saldo inicial (L) / Saldo final (L)','Opcionales. Ambos permiten calcular consumo real, no sólo rendimiento estimado.'],
+  ['Importe','Opcional, guaraníes sin símbolos. Completar sólo con respaldo documental.'],
+  ['Observación','Opcional; incidencias, falta de datos, etc.'],
+  ['GPS km respaldo / GPS litros respaldo','Opcionales; datos automáticos de grúas sólo para trazabilidad.'],
+  ['Ejemplos ilustrativos — copiar sólo si corresponden a datos reales'],
+  MV21_COLS,
+  ['MOVIL53','Febrero',2026,1500,300,0,5,null,null,null,'Ejemplo ilustrativo',null,null],
+  ['MOVIL13','Febrero',2026,0,125,25,null,null,null,null,'Ejemplo ilustrativo',null,null]
+ ];
+ const g=XLSX.utils.aoa_to_sheet(guide);g['!cols']=[{wch:40},{wch:95},...MV21_COLS.slice(2).map(h=>({wch:Math.max(14,h.length+3)}))];XLSX.utils.book_append_sheet(w,g,'Instrucciones');
+ XLSX.writeFile(w,'Plantilla_Combustible_MVCI.xlsx');
+}
+function mv21Guide(mode){
+ const box=mvC('div');box.className='mv21-guide';
+ if(mode==='Dos reportes GPS'){
+  box.append(mvC('strong','Reportes originales del GPS (.xls o .xlsx)'));
+  const ul=mvC('ul');
+  for(const t of ['Distancias: reporte mensual, con columnas Móvil y Dist. en km.','Recargas: reporte por móvil, con encabezados Fecha y Litros y operaciones con fecha real. No modificar su estructura.','Ambos archivos deben corresponder al mismo período. Los subtotales sin fecha no se suman.','Grúas 13 y 40: el GPS queda como respaldo; completar horas y litros de control manualmente.'])ul.append(mvC('li',t));
+  box.append(ul);
+ }else{
+  box.append(mvC('strong','Formato de la planilla mensual (.xls o .xlsx)'));
+  const dl=mvC('dl');for(const [name,desc] of [
+    ['Móvil · Litros','Obligatorios. Código existente y litros registrados; no usar símbolos ni texto.'],
+    ['Dist. en km · Horas grúa','Km obligatorios para vehículos viales; horas obligatorias para grúas. En la unidad no aplicable: 0 o vacío.'],
+    ['Mes · Año','Opcionales. Si se informan, deben coincidir con el período seleccionado.'],
+    ['Nro. recargas · Saldo inicial (L) · Saldo final (L)','Opcionales. Los dos saldos permiten medir el consumo real.'],
+    ['Importe · Observación','Opcionales. Importe en guaraníes, sólo con respaldo documental.'],
+    ['GPS km respaldo · GPS litros respaldo','Opcionales; trazabilidad de grúas.']
+  ]){dl.append(mvC('dt',name),mvC('dd',desc));}box.append(dl,mvB('Descargar plantilla Excel',mv21DownloadTemplate));
+ }
+ box.append(mvC('p',mode==='Dos reportes GPS'?'Verificá que los móviles estén registrados y cuenten con referencia confirmada para los nuevos períodos.':'Una fila por móvil y período. No duplicar registros ni incluir filas de totales. Usá 0 sólo cuando no haya actividad o recargas registradas; no significa consumo real cero. Confirmá las referencias pendientes en Vehículos antes de importar nuevos períodos.'));
+ return box;
+}
+function mv21ImportHelp(root){
+ const panel=mvC('section');panel.className='mv21-import-help';
+ const copy=mvC('div');copy.append(mvC('strong','Importación de nuevos períodos'),mvC('p','Usá la plantilla mensual o los dos reportes GPS originales. En la planilla mensual, conservá los encabezados de la primera fila. Revisá el período antes de cargar.'));
+ const actions=mvC('div');actions.className='mv21-help-actions';actions.append(mvB('Descargar plantilla Excel',mv21DownloadTemplate));
+ const details=mvC('details');details.append(mvC('summary','Ver requisitos de importación'),mv21Guide('Planilla mensual consolidada'),mv21Guide('Dos reportes GPS'));
+ panel.append(copy,actions,details);root.append(panel);
+}
+function mv21ParseConsolidated(matrix,period){
+ if(!matrix.length)throw Error('La planilla está vacía.');
+ const names=matrix[0].map(normalizarClaveTexto);
+ const ix=Object.fromEntries(MV21_COLS.map(h=>[h,names.indexOf(normalizarClaveTexto(h))]));
+ for(const h of ['Móvil','Litros'])if(ix[h]<0)throw Error('Falta el encabezado "'+h+'" en la primera fila. Descargá la plantilla Excel.');
+ for(const h of MV21_COLS){const key=normalizarClaveTexto(h);if(names.filter(n=>n===key).length>1)throw Error('Encabezado duplicado: '+h);}
+ const result=[],p0=period.trim(),year=extraerAnioRegistro({mes:p0}),month=normalizarNombreMes(p0);
+ for(let i=1;i<matrix.length;i++){
+  const row=matrix[i];if(row.every(mv21Blank))continue;
+  const v=h=>ix[h]<0?null:row[ix[h]];
+  try{
+   const f=mvFlota.find(f=>f.id===mv20Id(v('Móvil')));if(!f||f.activo===false)throw Error('Móvil desconocido o inactivo: '+(v('Móvil')??'vacío'));
+   if(!mv21Blank(v('Mes'))&&(normalizarNombreMes(v('Mes'))!==month||(/20\d{2}/.test(String(v('Mes')))&&extraerAnioRegistro({mes:v('Mes')})!==year)))throw Error('Mes distinto al período seleccionado.');
+   if(!mv21Blank(v('Año'))&&String(v('Año')).trim()!==year)throw Error('Año distinto al período seleccionado.');
+   const gr=mv20Grua(f),required=gr?'Horas grúa':'Dist. en km',na=gr?'Dist. en km':'Horas grúa';
+   if(ix[required]<0||mv21Blank(v(required)))throw Error('Falta "'+required+'" para '+f.id+'.');
+   if(mv21Blank(v('Litros')))throw Error('Faltan los litros registrados.');
+   if(!mv21Blank(v(na))&&mv20Input(v(na),na)!==0)throw Error('La columna "'+na+'" no aplica a '+f.id+'; debe ser 0 o quedar vacía.');
+   result.push(mv20Payload(f,p0,v('Litros'),gr?0:v('Dist. en km'),gr?v('Horas grúa'):0,v('Importe'),v('Observación')||'Importación mensual',{}, {inicio:v('Saldo inicial (L)'),cierre:v('Saldo final (L)'),n:v('Nro. recargas'),importeConfirmado:!mv21Blank(v('Importe')),gpsKm:v('GPS km respaldo'),gpsL:v('GPS litros respaldo')}));
+  }catch(e){throw Error('Fila '+(i+1)+': '+e.message);}
+ }
+ return result;
+}
+
 function mvImport(){
- const d=mvDialog('Importar cierre mensual'),mode=mv20Label(d,'Origen',mvSelect(['Dos reportes GPS','Planilla mensual consolidada'],'Dos reportes GPS',()=>toggle())),period=mvField(d,'Período',mvCombPeriodo);
+ const d=mvDialog('Importar cierre mensual'),mode=mv20Label(d,'Origen',mvSelect(['Planilla mensual consolidada','Dos reportes GPS'],'Planilla mensual consolidada',()=>toggle())),period=mvField(d,'Período',mvCombPeriodo);
  const one=mvField(d,'Distancias / planilla consolidada',null,'file'),two=mvField(d,'Recargas GPS',null,'file');one.accept=two.accept='.xls,.xlsx';
- const note=mvC('p','Los reportes GPS se suman por operación; las grúas requieren registro manual. Para una planilla consolidada usá 0 sólo cuando se haya confirmado que no hubo recargas. No se sobrescriben meses existentes.');
- const preview=mvC('div');preview.className='mv20-preview';d.append(note,preview);
- const toggle=()=>{two.parentNode.hidden=mode.value!=='Dos reportes GPS';preview.replaceChildren();};toggle();
+ const guide=mvC('div');guide.className='mv21-dialog-guide';
+ const preview=mvC('div');preview.className='mv20-preview';d.append(guide,preview);
+ const toggle=()=>{two.parentNode.hidden=mode.value!=='Dos reportes GPS';guide.replaceChildren(mv21Guide(mode.value));preview.replaceChildren();};toggle();
+ one.onchange=two.onchange=period.oninput=()=>preview.replaceChildren();
  const read=async file=>{const w=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});return w.Sheets[w.SheetNames[0]];};
  const build=mvB('Revisar importación',async()=>{try{
   if(!one.files[0]||(!two.files[0]&&mode.value==='Dos reportes GPS'))throw Error('Seleccioná los archivos requeridos.');
-  if(!MV20_MONTHS.includes(normalizarNombreMes(period.value))||! / 20\d{2}$/.test(period.value))throw Error('Ingresá mes y año válidos.');
+  if(!MV20_MONTHS.includes(normalizarNombreMes(period.value.trim()))||! / 20\d{2}$/.test(period.value.trim()))throw Error('Ingresá mes y año válidos.');
   let rows;
   if(mode.value==='Dos reportes GPS'){
    rows=mv20ParseGPS(XLSX.utils.sheet_to_json(await read(one.files[0]),{header:1,defval:null}),XLSX.utils.sheet_to_json(await read(two.files[0]),{header:1,defval:null}),period.value.trim());
   }else{
-   const raw=XLSX.utils.sheet_to_json(await read(one.files[0]),{defval:null});
-   rows=raw.map((r,i)=>{const f=mvFlota.find(f=>f.id===mv20Id(r['Móvil']??r.Movil));if(!f||f.activo===false)throw Error('Móvil desconocido/inactivo, fila '+(i+2));
-    const p=r.Mes?normalizarNombreMes(r.Mes)+' '+(r['Año']??extraerAnioRegistro({mes:period.value})):period.value;
-    if(p!==period.value.trim())throw Error('Período diferente en fila '+(i+2));
-    const gr=mv20Grua(f);return mv20Payload(f,p,r.Litros,gr?0:r['Dist. en km'],gr?(r['Horas grúa']??0):0,r.Importe,r.Observación||'Importación mensual',{}, {inicio:r['Saldo inicial (L)'],cierre:r['Saldo final (L)'],n:r['Nro. recargas'],importeConfirmado:r.Importe!==null&&r.Importe!==undefined&&r.Importe!=='',gpsKm:r['GPS km respaldo'],gpsL:r['GPS litros respaldo']});
-   });
+   rows=mv21ParseConsolidated(XLSX.utils.sheet_to_json(await read(one.files[0]),{header:1,defval:null,blankrows:true}),period.value.trim());
   }
   if(!rows.length)throw Error('No hay registros para importar.');
   const seen=new Set();for(const row of rows){if(seen.has(row.movil)||mv20Duplicado(row))throw Error('Registro duplicado o existente: '+row.movil+' · '+row.mes+'. Editá el existente.');seen.add(row.movil);}
@@ -255,6 +333,7 @@ function mvDraw(){
  if(mvCombTab==='Registros')actions.append(mvB('Nuevo registro',()=>mvEdit()),mvB('Importar Excel',mvImport));
  if(mvCombTab==='Vehículos')actions.append(mvB('Nuevo vehículo',()=>mvMasterEdit()));
  root.append(actions);
+ if(mvCombTab==='Registros')mv21ImportHelp(root);
  const map=new Map(rows.map(r=>[mv20Id(r.movil),r])),flota=[...mvFlota];for(const r of rows){if(!flota.some(f=>f.id===mv20Id(r.movil)))flota.push({id:mv20Id(r.movil),descripcion:r.descripcion,unidad:mv20Grua(r)?'h':'km',permitido:r.permitido,activo:null});}
  const filtered=flota.sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})).filter(f=>(f.id+' '+f.descripcion).toLowerCase().includes(mvCombFiltro.toLowerCase()));
  if(mvCombTab==='Vehículos'){
