@@ -1,80 +1,80 @@
-/* MVCI V20 – Grafito ejecutivo. Cargado después de V18/V19.
-   Estilos sólo del aplicativo en modo claro; no altera el inicio de sesión ni el tema oscuro. */
+/* MVCI V21 – Pulso corporativo. Azul petróleo y verde institucional.
+   Conserva el diseño, la foto y la identidad de las empresas; modo oscuro previo intacto. */
 @media screen {
 body:not(.dark-mode) #appContainer{
-  --mv20-bg:#cfd6df;--mv20-surface:#e0e6ec;--mv20-surface2:#d4dde6;--mv20-line:#afbdca;
-  --mv20-ink:#263747;--mv20-muted:#40586b;--mv20-header:#2a3544;--mv20-head:#4a637a;--mv20-nav:#b7c6d3;
-  --mv20-accent:#456880;--mv20-good:#1c6b55;--mv20-warn:#78490b;--mv20-bad:#9d343c;
-  --op-surface:var(--mv20-surface);--op-border:var(--mv20-line);--op-text:var(--mv20-ink);--op-stripe:var(--mv20-surface2);--op-hover:#c4d5df;
+  --mv20-bg:#e1e9ed;--mv20-surface:#f0f5f5;--mv20-surface2:#e5eef0;--mv20-line:#b7cbd0;
+  --mv20-ink:#173b4a;--mv20-muted:#3e606c;--mv20-header:#103c50;--mv20-head:#165b68;--mv20-nav:#d6e6e7;
+  --mv20-accent:#087a69;--mv20-good:#126149;--mv20-warn:#88500d;--mv20-bad:#a72d3b;
+  --op-surface:var(--mv20-surface);--op-border:var(--mv20-line);--op-text:var(--mv20-ink);--op-stripe:var(--mv20-surface2);--op-hover:#d3e7e8;
   --mv18-surface:var(--mv20-surface);--mv18-text:var(--mv20-ink);--mv18-nav:var(--mv20-nav);
   background:var(--mv20-bg)!important;color:var(--mv20-ink);color-scheme:light;
 }
 body:not(.dark-mode) #appContainer .mv-top-banner{background:var(--mv20-header)!important;color:#f1f5f8!important;padding:12px 24px!important;min-height:60px}
 body:not(.dark-mode) #appContainer .mv18-brand-name{color:#f1f5f8!important;border-left-color:#ffffff40}
-body:not(.dark-mode) #appContainer .mv18-ci-logo{background:#dfe7ed!important;padding:5px 8px!important;border-radius:5px}
-body:not(.dark-mode) #appContainer #mv18CompanyLogo{background:#dfe7ed}
-body:not(.dark-mode) #appContainer #mv18CompanySelect{background:#3b4a5b!important;color:#f1f5f8!important;border-color:#788b9e!important;min-height:36px}
-body:not(.dark-mode) #appContainer #mv18CompanySelect option{color:#263747;background:#e0e6ec}
+body:not(.dark-mode) #appContainer .mv18-ci-logo{background:#f0f6f6!important;padding:5px 8px!important;border-radius:5px}
+body:not(.dark-mode) #appContainer #mv18CompanyLogo{background:#f0f6f6}
+body:not(.dark-mode) #appContainer #mv18CompanySelect{background:#20546a!important;color:#f1f5f8!important;border-color:#7aa4b0!important;min-height:36px}
+body:not(.dark-mode) #appContainer #mv18CompanySelect option{color:#173b4a;background:#f0f5f5}
 body:not(.dark-mode) #appContainer #mv18RestrictedCompany{color:#f1f5f8}
 body:not(.dark-mode) #appContainer .mv-top-banner .mv-status-tray :is(button,summary){color:#f1f5f8!important}
-body:not(.dark-mode) #appContainer #mvUserMenu summary{background:#c2ceda!important;color:#2a3544!important}
-body:not(.dark-mode) #appContainer .mv-top-banner .mv-user-pop{background:#e0e6ec!important;color:#263747!important}
-body:not(.dark-mode) #appContainer .mv-top-banner .mv-user-pop :is(button,#usuarioActivoBadge){color:#263747!important}
-body:not(.dark-mode) #appContainer #barraModulosPrincipales{background:var(--mv20-nav)!important;color:var(--mv20-ink)!important;border-bottom:1px solid #9dadbf!important;padding:0 18px!important}
-body:not(.dark-mode) #appContainer #barraModulosPrincipales :is(button[id^="mod-"],#mvHomeButton){color:#263747!important;background:transparent!important;min-height:43px!important;padding:9px 12px!important;font-weight:600!important;box-shadow:none!important;border-radius:0!important;border-bottom:3px solid transparent!important}
-body:not(.dark-mode) #appContainer #barraModulosPrincipales button:is(.bg-\[\#16a34a\],[aria-current="page"]){background:#dce5ec!important;color:#233d53!important;border-bottom:3px solid #3d6d87!important;box-shadow:none!important}
-body:not(.dark-mode) #appContainer #barraModulosPrincipales button:not([aria-current="page"]):not(.bg-\[\#16a34a\]):hover{background:#d1dce6!important;color:#233d53!important}
+body:not(.dark-mode) #appContainer #mvUserMenu summary{background:#cce9e6!important;color:#103c50!important}
+body:not(.dark-mode) #appContainer .mv-top-banner .mv-user-pop{background:#f0f5f5!important;color:#173b4a!important}
+body:not(.dark-mode) #appContainer .mv-top-banner .mv-user-pop :is(button,#usuarioActivoBadge){color:#173b4a!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales{background:var(--mv20-nav)!important;color:var(--mv20-ink)!important;border-bottom:1px solid #aac6ca!important;padding:0 18px!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales :is(button[id^="mod-"],#mvHomeButton){color:#173b4a!important;background:transparent!important;min-height:43px!important;padding:9px 12px!important;font-weight:600!important;box-shadow:none!important;border-radius:0!important;border-bottom:3px solid transparent!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales button:is(.bg-\[\#16a34a\],[aria-current="page"]){background:#d2ebe2!important;color:#0b584a!important;border-bottom:3px solid #098063!important;box-shadow:none!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales button:not([aria-current="page"]):not(.bg-\[\#16a34a\]):hover{background:#e5f2ef!important;color:#0b584a!important}
 body:not(.dark-mode) #appContainer .mv-workspace>main{background:var(--mv20-bg)!important;color:var(--mv20-ink)!important;--op-surface:var(--mv20-surface);--op-border:var(--mv20-line);--op-text:var(--mv20-ink);--op-stripe:var(--mv20-surface2);padding:20px 24px}
 body:not(.dark-mode) #appContainer main :is(#modulo-inventario,#modulo-remisiones,#modulo-descuentos,#modulo-gerencia,#modulo-alertas,#modulo-bitacora){--un-panel:var(--mv20-surface);--un-border:var(--mv20-line);--un-ink:var(--mv20-ink);--un-stripe:var(--mv20-surface2)}
 body:not(.dark-mode) #appContainer main :is(.glass-panel,.steel-toolbar,.mv-kpi-panel,.f5-card,.bg-white,.bg-slate-50,.bg-slate-100){background:var(--mv20-surface)!important;border-color:var(--mv20-line)!important}
 body:not(.dark-mode) #appContainer main :is(.text-slate-400,.text-slate-500,.text-slate-600,.text-gray-500){color:var(--mv20-muted)!important}
 body:not(.dark-mode) #appContainer main :is(.text-slate-700,.text-slate-800,.text-slate-900,.text-gray-700,.text-gray-900){color:var(--mv20-ink)!important}
-body:not(.dark-mode) #appContainer main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:var(--mv20-surface)!important;color:var(--mv20-ink)!important;border-color:#9fb3c4!important}
+body:not(.dark-mode) #appContainer main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:var(--mv20-surface)!important;color:var(--mv20-ink)!important;border-color:#a8c2c7!important}
 body:not(.dark-mode) #appContainer main :is(.mv-un-heading h2,.mv-un-heading h3,.mv-kpi-card strong:not([class*="text-red-"]):not([class*="text-green-"]):not([class*="text-emerald-"]):not([class*="text-amber-"]),.mv-kpi-card span){color:var(--mv20-ink)!important}
 body:not(.dark-mode) #appContainer main :is(.steel-toolbar, .glass-panel) button{border-radius:6px;min-height:34px}
 body:not(.dark-mode) #appContainer #mv16-picker{max-width:1000px;color:var(--mv20-ink);padding:clamp(24px,4vw,52px);gap:22px}
 body:not(.dark-mode) #appContainer #mv16-picker .mv16-intro h1{color:var(--mv20-ink)!important;font-size:clamp(24px,2.4vw,34px)}
 body:not(.dark-mode) #appContainer #mv16-picker .mv16-grid{gap:12px}
-body:not(.dark-mode) #appContainer #mv16-picker .mv16-company{background:#dce4eb!important;color:var(--mv20-ink)!important;border:1px solid #9caebe;border-radius:7px;padding:0;gap:0;box-shadow:none}
-body:not(.dark-mode) #appContainer #mv16-picker .mv16-logo{background:#dce4eb!important;height:112px;border-radius:0;padding:13px}
+body:not(.dark-mode) #appContainer #mv16-picker .mv16-company{background:#f0f5f5!important;color:var(--mv20-ink)!important;border:1px solid #b1c9ce;border-radius:7px;padding:0;gap:0;box-shadow:none}
+body:not(.dark-mode) #appContainer #mv16-picker .mv16-logo{background:#f0f5f5!important;height:112px;border-radius:0;padding:13px}
 body:not(.dark-mode) #appContainer #mv16-picker .mv16-logo img{mix-blend-mode:multiply}
-body:not(.dark-mode) #appContainer #mv16-picker .mv16-card-label{background:#c5d2de;border-top:1px solid #aebfce;padding:13px 15px}
+body:not(.dark-mode) #appContainer #mv16-picker .mv16-card-label{background:#d7eae6;border-top:1px solid #b8d1cf;padding:13px 15px}
 body:not(.dark-mode) #appContainer #mv16-picker .mv16-card-label strong{color:var(--mv20-ink)!important;font-size:15px}
-body:not(.dark-mode) #appContainer #mv16-picker .mv16-card-label::after{content:"→";color:#365970;font-weight:700}
-body:not(.dark-mode) #appContainer #mv16-picker .mv16-company:hover{border-color:#456880;box-shadow:0 4px 10px #26374720;transform:translateY(-2px)}
+body:not(.dark-mode) #appContainer #mv16-picker .mv16-card-label::after{content:"→";color:#087a69;font-weight:700}
+body:not(.dark-mode) #appContainer #mv16-picker .mv16-company:hover{border-color:#087a69;box-shadow:0 4px 10px #173b4a20;transform:translateY(-2px)}
 body:not(.dark-mode) #appContainer #mv18Landing{background:var(--mv20-bg)}
 body:not(.dark-mode) #appContainer #mv18Landing h1{color:var(--mv20-ink)!important}
 body:not(.dark-mode) #appContainer #mv18Landing p{color:var(--mv20-muted)!important;opacity:1}
-body:not(.dark-mode) #appContainer #mv18Landing img{background:#dce4eb;mix-blend-mode:multiply}
+body:not(.dark-mode) #appContainer #mv18Landing img{background:#f0f5f5;mix-blend-mode:multiply}
 body:not(.dark-mode) #appContainer #mvCombNuevo{--c-panel:var(--mv20-surface);--c-line:var(--mv20-line);--c-head:var(--mv20-head);--comb-good:var(--mv20-good);--comb-warn:var(--mv20-warn);--comb-bad:var(--mv20-bad);--comb-none:var(--mv20-muted);color:var(--mv20-ink)!important;background:transparent}
 body:not(.dark-mode) #appContainer #mvCombNuevo .mv-c-title h2,body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis strong{color:var(--mv20-ink)!important;opacity:1}
 body:not(.dark-mode) #appContainer #mvCombNuevo .mv-c-title small,body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis small,body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div>div>span{color:var(--mv20-muted)!important;opacity:1}
-body:not(.dark-mode) #appContainer #mvCombNuevo .mv-c-title>svg{background:#3b526a;color:#f1f5f8}
-body:not(.dark-mode) #appContainer #mvCombNuevo .mv17-nav{background:transparent;border-bottom:1px solid #a4b6c5;border-radius:0;padding:0;gap:4px}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv-c-title>svg{background:#166a73;color:#f1f5f8}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv17-nav{background:transparent;border-bottom:1px solid #afc8cc;border-radius:0;padding:0;gap:4px}
 body:not(.dark-mode) #appContainer #mvCombNuevo .mv17-nav button[aria-pressed]{background:transparent!important;color:var(--mv20-muted)!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important}
-body:not(.dark-mode) #appContainer #mvCombNuevo .mv17-nav button[aria-pressed=true]{color:#294a62!important;border-bottom-color:#456880!important}
-body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis{background:#dce5ed;border:1px solid #a6b8c8;gap:0;border-radius:6px;overflow:hidden}
-body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div{background:transparent!important;border:0!important;border-right:1px solid #a6b8c8!important;border-radius:0!important;box-shadow:none!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv17-nav button[aria-pressed=true]{color:#0b584a!important;border-bottom-color:#087a69!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis{background:#eaf3f3;border:1px solid #bad0d3;gap:0;border-radius:6px;overflow:hidden}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div{background:transparent!important;border:0!important;border-right:1px solid #bad0d3!important;border-radius:0!important;box-shadow:none!important}
 body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div:last-child{border-right:0!important}
 body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis [data-tone=warn] strong{color:var(--mv20-warn)!important}
 body:not(.dark-mode) #appContainer #mvCombNuevo :is(.mv-comb-table,.mv-comb-summary){background:var(--mv20-surface)!important;border-color:var(--mv20-line)!important;border-radius:6px}
 body:not(.dark-mode) #appContainer #mvCombNuevo .mv-c-tablehead{background:var(--mv20-head)!important;color:#f1f5f8!important;border-color:var(--mv20-line)}
 body:not(.dark-mode) #appContainer #mvCombNuevo .mv-c-tablehead strong{color:#f1f5f8!important}
-body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-table thead th{background:#c5d3df!important;color:#314e63!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-table thead th{background:#d8e8ea!important;color:#244d58!important}
 body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-table tbody tr{background:var(--mv20-surface)!important;color:var(--mv20-ink)!important}
 body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-table tbody tr:nth-child(even){background:var(--mv20-surface2)!important}
 body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-table td{color:var(--mv20-ink)!important}
-body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-state[data-tone=good]{background:#cce1d7;color:#1c6b55!important}
-body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-state[data-tone=warn]{background:#eadfcf;color:#78490b!important}
-body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-state[data-tone=bad]{background:#ecd4d7;color:#9d343c!important}
-body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-state[data-tone=none]{background:#c5d3df;color:#40586b!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-state[data-tone=good]{background:#cfe9dc;color:#126149!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-state[data-tone=warn]{background:#f6e7c9;color:#88500d!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-state[data-tone=bad]{background:#f3dce0;color:#a72d3b!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-state[data-tone=none]{background:#d8e8ea;color:#3e606c!important}
 body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-note{color:var(--mv20-muted)!important}
-body:not(.dark-mode) .mv20-dialog{background:#e0e6ec!important;color:#263747!important;border-color:#afbdca!important}
-body:not(.dark-mode) .mv20-dialog :is(h2,h3,label,input,select,button,p,td,strong){color:#263747}
-body:not(.dark-mode) .mv20-dialog :is(input,select){background:#d4dde6;border-color:#afbdca}
-body:not(.dark-mode) .mv20-dialog th{background:#c5d3df;color:#314e63}
-@media(max-width:900px){body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div{border-bottom:1px solid #a6b8c8!important}body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div:nth-child(2){border-right:0!important}body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div:nth-child(n+3){border-bottom:0!important}}
-@media(max-width:720px){body:not(.dark-mode) #appContainer .mv-top-banner{padding:9px 12px!important}body:not(.dark-mode) #appContainer .mv-workspace>main{padding:12px}body:not(.dark-mode) #appContainer #mv16-picker .mv16-company{flex-direction:row;align-items:stretch}body:not(.dark-mode) #appContainer #mv16-picker .mv16-logo{width:120px;height:75px;flex:none}body:not(.dark-mode) #appContainer #mv16-picker .mv16-card-label{border-top:0;border-left:1px solid #aebfce}}
+body:not(.dark-mode) .mv20-dialog{background:#f0f5f5!important;color:#173b4a!important;border-color:#b7cbd0!important}
+body:not(.dark-mode) .mv20-dialog :is(h2,h3,label,input,select,button,p,td,strong){color:#173b4a}
+body:not(.dark-mode) .mv20-dialog :is(input,select){background:#e5eef0;border-color:#b7cbd0}
+body:not(.dark-mode) .mv20-dialog th{background:#d8e8ea;color:#244d58}
+@media(max-width:900px){body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div{border-bottom:1px solid #bad0d3!important}body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div:nth-child(2){border-right:0!important}body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div:nth-child(n+3){border-bottom:0!important}}
+@media(max-width:720px){body:not(.dark-mode) #appContainer .mv-top-banner{padding:9px 12px!important}body:not(.dark-mode) #appContainer .mv-workspace>main{padding:12px}body:not(.dark-mode) #appContainer #mv16-picker .mv16-company{flex-direction:row;align-items:stretch}body:not(.dark-mode) #appContainer #mv16-picker .mv16-logo{width:120px;height:75px;flex:none}body:not(.dark-mode) #appContainer #mv16-picker .mv16-card-label{border-top:0;border-left:1px solid #b8d1cf}}
 }
 
 /* Portada aprobada en modo claro: fotografía corporativa existente, sólo Metalúrgica Vera. */
@@ -86,9 +86,88 @@ body:not(.dark-mode) #appContainer[data-mv16-company="inventario"] #mv18Landing:
 body:not(.dark-mode) #appContainer[data-mv16-company="inventario"] #mv18Landing .mv18-landing-brand{display:none}
 body:not(.dark-mode) #appContainer[data-mv16-company="inventario"] #mv18Landing .mv20-home-hero{
  display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:340px;padding:clamp(18px,4vw,40px);
- border:1px solid #a4b6c5;border-radius:7px;background:linear-gradient(90deg,#182c41e8,#182c414d),url('../assets/mv-puente-grua.webp') center/cover;color:#f4f8fb;
+ border:1px solid #afc8cc;border-radius:7px;background:linear-gradient(90deg,#0c3e4cdd,#0c3e4c29),url('../assets/mv-puente-grua.webp') center/cover;color:#f4f8fb;
 }
-body:not(.dark-mode) #appContainer[data-mv16-company="inventario"] #mv18Landing .mv20-home-hero h1{color:#f4f8fb!important;font-size:clamp(26px,3.5vw,44px);font-weight:700;text-shadow:0 1px 5px #182c41}
-body:not(.dark-mode) #appContainer[data-mv16-company="inventario"] #mv18Landing .mv20-home-hero p{color:#e1edf4!important;font-size:15px;opacity:1;text-shadow:0 1px 3px #182c41}
+body:not(.dark-mode) #appContainer[data-mv16-company="inventario"] #mv18Landing .mv20-home-hero h1{color:#f4f8fb!important;font-size:clamp(26px,3.5vw,44px);font-weight:700;text-shadow:0 1px 5px #103a48}
+body:not(.dark-mode) #appContainer[data-mv16-company="inventario"] #mv18Landing .mv20-home-hero p{color:#e1edf4!important;font-size:15px;opacity:1;text-shadow:0 1px 3px #103a48}
 @media(max-width:720px){body:not(.dark-mode) #appContainer[data-mv16-company="inventario"] #mv18Landing:not([hidden]){padding:12px}}
+}
+
+/* V21: acentos sólidos, jerarquía visual y superficies cálidas de lectura. */
+@media screen {
+body:not(.dark-mode){background:#e1e9ed;color:#173b4a}
+body:not(.dark-mode) #appContainer .mv-top-banner{
+ background:linear-gradient(105deg,#103c50 0%,#164e62 60%,#17625e 100%)!important;
+ border-bottom:3px solid #159a72!important;box-shadow:0 2px 7px #123c5020!important
+}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales{background:#e4eeee!important;padding:4px 18px!important;border-bottom:1px solid #b4cdce!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales :is(button[id^="mod-"],#mvHomeButton){border-radius:7px!important;padding:8px 13px!important;min-height:40px!important;border-bottom:0!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales button:is(.bg-\[\#16a34a\],[aria-current="page"]){background:#087859!important;color:#fff!important;border:0!important;box-shadow:0 2px 5px #075c4727!important}
+body:not(.dark-mode) #appContainer #barraModulosPrincipales button:not([aria-current="page"]):not(.bg-\[\#16a34a\]):hover{background:#cfe8e2!important;color:#0b584a!important}
+body:not(.dark-mode) #appContainer .mv-workspace>main{background:linear-gradient(145deg,#e0ebed,#e5edf1 68%,#e2ece7)!important}
+body:not(.dark-mode) #appContainer main :is(#modulo-inventario,#modulo-remisiones,#modulo-descuentos,#modulo-gerencia,#modulo-alertas,#modulo-bitacora){--un-head:#165b68;--un-tone:#128164}
+body:not(.dark-mode) #appContainer main :is(.glass-panel,.steel-toolbar,.mv6-card,.gv-panel,.f5-card){border-radius:10px!important;box-shadow:0 2px 5px #1345550c}
+body:not(.dark-mode) #appContainer main :is(.mv-un-icon,.mv-c-title>svg){background:linear-gradient(135deg,#165b68,#087d69)!important;color:#fff!important;border-radius:9px}
+body:not(.dark-mode) #appContainer main .mv-un-heading h2{color:#173b4a!important}
+body:not(.dark-mode) #appContainer main :is(button,input,select,textarea):focus-visible{outline:2px solid #087859!important;outline-offset:2px}
+body:not(.dark-mode) #appContainer main :is(input,select,textarea)::placeholder{color:#4d6a73!important;opacity:1}
+body:not(.dark-mode) #appContainer main button:is([class*="bg-[#123747]"],[class*="bg-[#16a34a]"]):not(:disabled){background:#087859!important;color:white!important}
+body:not(.dark-mode) #appContainer main button:is([class*="bg-[#123747]"],[class*="bg-[#16a34a]"]):hover:not(:disabled){background:#08644c!important}
+body:not(.dark-mode) #appContainer main :is(.mv-comb-tools,.mv20-actions) button:not([aria-pressed]){background:#eef7f5!important;border-color:#9bbfbc!important;color:#174e51!important;border-radius:7px!important}
+body:not(.dark-mode) #appContainer main :is(.mv-comb-tools,.mv20-actions) button:not([aria-pressed]):hover{background:#d3ebe2!important;color:#0b584a!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv17-nav{background:#e4efee!important;border:1px solid #bed2d3!important;border-radius:9px!important;padding:4px!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv17-nav button[aria-pressed]{border:0!important;border-radius:6px!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv17-nav button[aria-pressed=true]{background:#165b68!important;color:#fff!important;box-shadow:0 2px 4px #103c5020}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis{background:transparent!important;gap:10px!important;border:0!important;overflow:visible!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div{background:#f0f5f5!important;border:1px solid #b7cbd0!important;border-top:3px solid #168779!important;border-radius:9px!important;box-shadow:0 2px 5px #103c5010!important;padding:14px!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div:last-child{border-right:1px solid #b7cbd0!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div[data-tone=warn]{border-top-color:#c18728!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div>svg{color:#087859}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div[data-tone=warn]>svg{color:#88500d}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-kpis>div:hover{background:#e2f1ec!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv-comb-table tbody tr:hover{background:#d4eae7!important}
+body:not(.dark-mode) #appContainer #mvCombNuevo .mv20-table{border-radius:9px!important}
+body:not(.dark-mode) #appContainer #mv16-picker{max-width:1100px}
+body:not(.dark-mode) #appContainer #mv16-picker .mv16-company{background:#f0f5f5!important;border-radius:12px!important;overflow:hidden;box-shadow:0 4px 12px #103c5010;border-top:4px solid #15816d}
+body:not(.dark-mode) #appContainer #mv16-picker .mv16-company:nth-child(2){border-top-color:#d36b25}
+body:not(.dark-mode) #appContainer #mv16-picker .mv16-company:nth-child(3){border-top-color:#3d59a0}
+body:not(.dark-mode) #appContainer #mv16-picker .mv16-logo{background:#f0f5f5!important;height:128px}
+body:not(.dark-mode) #appContainer #mv16-picker .mv16-card-label{background:#d8ebe6;padding:15px}
+body:not(.dark-mode) #appContainer #mv16-picker .mv16-company:hover{box-shadow:0 5px 16px #103c5025}
+body:not(.dark-mode) #appContainer #mv18Landing .mv18-landing-line{background:#168779}
+body:not(.dark-mode) #appContainer[data-mv16-company="inventario"] #mv18Landing .mv20-home-hero{border:0;border-radius:12px;box-shadow:0 6px 20px #103c5025}
+body:not(.dark-mode) #modulo-galvamax :is(.gv-home button,.gv-panel,.gv-kpis>div){background:#f0f5f5!important;border-color:#b7cbd0!important;border-radius:9px}
+body:not(.dark-mode) #appContainer #modulo-galvamax .gv-home button:hover{background:#f7e9dd!important}
+body:not(.dark-mode) #modulo-galvamax .gv-primary{background:#087859!important;color:white!important;border-color:#087859!important}
+body:not(.dark-mode) #appContainer :is(.mv20-dialog,.mv21-import-help) button:focus-visible{outline:2px solid #087859;outline-offset:2px}
+body:not(.dark-mode) .mv20-dialog{background:#f0f5f5!important;color:#173b4a!important;border-color:#b7cbd0!important}
+body:not(.dark-mode) .mv20-dialog :is(h2,h3,label,p,td,strong,summary,dt,dd){color:#173b4a!important}
+body:not(.dark-mode) .mv20-dialog input:not([type=checkbox]),body:not(.dark-mode) .mv20-dialog select{background:#e5eef0!important;color:#173b4a!important;border-color:#a8c2c7!important}
+body:not(.dark-mode) .mv20-dialog button{background:#e0efeb;color:#13554c;border-color:#9bbfbc}
+body:not(.dark-mode) .mv20-dialog button:hover{background:#cde7df}
+
+/* Login: se conserva la fotografía corporativa existente, sin reemplazarla ni recortarla más. */
+#loginScreen.mv-enter-login:not(.hidden){background:#103c50;color:#f1f8f8}
+#loginScreen .mv-enter-brand{background-image:linear-gradient(0deg,#0a3547f0 0%,#0a354766 32%,#0a354708 65%),url('../assets/mv-puente-grua.webp');background-position:center top}
+#loginScreen .mv-enter-brand h1{color:#f2f9fa;text-shadow:0 2px 10px #103c50}
+#loginScreen .mv-enter-brand h1:before{background:#54d6a1;width:52px;height:4px;border-radius:2px}
+#loginScreen .mv-enter-access{background:linear-gradient(180deg,#1b6670,#103c50 68%,#0b3b47)!important;color:#f1f8f8!important}
+#loginScreen .mv-enter-access:after{background:linear-gradient(180deg,#1b6670,#103c50 68%,#0b3b47)!important}
+#loginScreen .mv-enter-access:before{background:#36c992!important}
+#loginScreen .mv-enter-form h2,#loginScreen .mv-enter-form label,#loginScreen .ci-login-brand{color:#f1f8f8!important}
+#loginScreen .mv-enter-form :is(p,small),#loginScreen .mv-login-footer{color:#d0e9e9!important}
+#loginScreen .mv-enter-form input:not([type=checkbox]){background:#153f50!important;border:1px solid #7ca6ac!important;color:#f1f8f8!important;border-radius:9px}
+#loginScreen .mv-enter-form input::placeholder{color:#bed5d9!important;opacity:1}
+#loginScreen .mv-enter-password button{color:#d4e8e8!important}
+#loginScreen .mv-enter-form #btnLogin{background:#078152!important;color:white!important;min-height:52px;border-radius:9px;box-shadow:0 5px 15px #062c3235}
+#loginScreen .mv-enter-form #btnLogin:hover{background:#066d46!important}
+#loginScreen .mv-enter-form :is(input,button):focus-visible{outline:2px solid #66e0b1!important;outline-offset:3px}
+#loginScreen #loginError{color:#ffd7d7!important}
+@media(max-width:720px){
+ body:not(.dark-mode) #appContainer #barraModulosPrincipales{padding:4px 7px!important}
+ body:not(.dark-mode) #appContainer #mv16-picker .mv16-logo{height:80px}
+ body:not(.dark-mode) #appContainer #mv16-picker .mv16-company{border-top-width:1px;border-left:4px solid #15816d}
+ body:not(.dark-mode) #appContainer #mv16-picker .mv16-company:nth-child(2){border-left-color:#d36b25}
+ body:not(.dark-mode) #appContainer #mv16-picker .mv16-company:nth-child(3){border-left-color:#3d59a0}
+}
 }

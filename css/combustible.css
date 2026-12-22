@@ -30,3 +30,22 @@ body.dark-mode #mvCombNuevo .mv17-nav button[aria-pressed=true]{background:#3159
 .mv20-dialog label[hidden]{display:none!important}
 @media(max-width:900px){#mvCombNuevo .mv20-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#mvCombNuevo .mv17-nav{grid-template-columns:repeat(2,minmax(0,1fr))}#mvCombNuevo .mv20-kpis>div{padding:10px;gap:5px}#mvCombNuevo .mv20-kpis>div>svg{display:none}#mvCombNuevo .mv20-kpis strong{font-size:20px}#mvCombNuevo .mv20-actions input{width:100%}}
+
+/* Ayuda de importación: en ambas variantes del tema, sobre la tabla y dentro del diálogo. */
+#mvCombNuevo .mv21-import-help,.mv20-dialog .mv21-guide{background:var(--c-panel,#e6f1ed);color:inherit;border:1px solid var(--c-line,#afc6c5);border-left:4px solid #168779;border-radius:9px;padding:12px 15px}
+#mvCombNuevo .mv21-import-help{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px}
+#mvCombNuevo .mv21-import-help p,.mv20-dialog .mv21-guide p{font-size:12px;line-height:1.45;margin:4px 0 0}
+#mvCombNuevo .mv21-import-help strong,.mv20-dialog .mv21-guide strong{font-size:13px;color:inherit;font-weight:700}
+#mvCombNuevo .mv21-import-help details{grid-column:1/-1;border-top:1px solid var(--c-line,#afc6c5);padding-top:8px}
+#mvCombNuevo .mv21-import-help summary{cursor:pointer;color:inherit;font-weight:600;font-size:12px}
+#mvCombNuevo .mv21-guide,.mv20-dialog .mv21-guide{margin-top:10px;font-size:13px;line-height:1.45}
+.mv21-guide dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 12px;margin:10px 0}
+.mv21-guide dt{font-weight:600;overflow-wrap:anywhere}
+.mv21-guide dd{margin:0;min-width:0}
+.mv21-guide ul{padding-left:18px;margin:8px 0;list-style:disc}
+.mv21-guide li{margin:4px 0}
+#mvCombNuevo .mv21-help-actions button,.mv21-guide button{background:#087859!important;color:#fff!important;border:1px solid #087859!important;border-radius:7px!important;padding:8px 12px!important;min-height:36px;font-weight:600}
+#mvCombNuevo .mv21-help-actions button:hover,.mv21-guide button:hover{background:#08644c!important}
+body.dark-mode #mvCombNuevo .mv21-import-help,body.dark-mode .mv20-dialog .mv21-guide{background:#193642;border-color:#456676;border-left-color:#48bd98;color:#e6f3f3}
+body:not(.dark-mode) .mv20-dialog .mv21-guide{background:#e2f0ed!important;color:#173b4a!important}
+@media(max-width:650px){#mvCombNuevo .mv21-import-help{grid-template-columns:1fr}.mv21-guide dl{grid-template-columns:1fr}.mv21-guide dd{margin-bottom:5px}}
