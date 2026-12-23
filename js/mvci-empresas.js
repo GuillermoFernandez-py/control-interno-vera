@@ -15,7 +15,34 @@ picker.id='mv16-picker';
 picker.innerHTML='<div class="mv16-intro"><h1>Seleccioná una empresa</h1></div><div class="mv16-grid"></div>';
 const landing=document.createElement('section');
 landing.id='mv18Landing';landing.hidden=true;
-landing.innerHTML='<div class="mv18-landing-brand"><img alt=""><h1></h1><p>Control Interno</p><div class="mv18-landing-line"></div></div><div class="mv20-home-hero" aria-hidden="true"><h1>Bienvenido</h1><p>Metalúrgica Vera · Control Interno</p></div>';
+landing.innerHTML='<div class="mv22-hero"><div><p class="mv22-company-name"></p><h1 class="mv22-greeting">Bienvenido</h1><p>Plataforma de Control Interno</p></div><img class="mv22-company-logo" alt=""></div><div class="mv22-summary" hidden><section class="mv22-panel"><div class="mv22-panel-head"><h2>Combustible</h2><span class="mv22-period">Sin registros</span></div><div class="mv22-metrics"><div><small>Distancia vial</small><strong class="mv22-km">—</strong></div><div><small>Litros registrados</small><strong class="mv22-litros">—</strong></div></div><button type="button" class="mv22-open-fuel">Ver cierre mensual →</button></section><section class="mv22-panel"><div class="mv22-panel-head"><h2>Pendientes de combustible</h2></div><strong class="mv22-pending">—</strong><p class="mv22-pending-note">Con kilómetros recorridos y sin recargas registradas.</p><button type="button" class="mv22-open-pending">Consultar registros →</button></section></div>';
+let homePeriod=null;
+function refreshHome(){
+ const summary=landing.querySelector('.mv22-summary');
+ const visible=company==='inventario'&&tieneAccesoTotal()&&esAdmin();
+ summary.hidden=!visible;
+ if(!visible)return;
+ const rows=typeof registrosCombustible!=='undefined'&&Array.isArray(registrosCombustible)?registrosCombustible:[];
+ const valid=rows.filter(r=>!r.ci_v20_excluido);
+ const periods=[...new Set(valid.map(mv20Period))].filter(p=>MV20_MONTHS.includes(normalizarNombreMes(p))&&/ 20\d{2}$/.test(p)).sort((a,b)=>mv20Key({mes:b}).localeCompare(mv20Key({mes:a})));
+ homePeriod=periods[0]||null;
+ const s=homePeriod?resumirMetricasConjunto(valid.filter(r=>mv20Period(r)===homePeriod).map(calcularMetricasCombustible)):null;
+ landing.querySelector('.mv22-period').textContent=homePeriod||'Sin registros';
+ landing.querySelector('.mv22-km').textContent=s?mvN(s.km)+' km':'—';
+ landing.querySelector('.mv22-litros').textContent=s?mvN(s.litrosVial)+' L':'—';
+ const pending=landing.querySelector('.mv22-pending');
+ pending.textContent=s?s.sinRecargas+' móviles':'—';pending.dataset.warning=String(!!s&&s.sinRecargas>0);
+ landing.querySelector('.mv22-open-fuel').disabled=!homePeriod;
+ landing.querySelector('.mv22-open-pending').disabled=!homePeriod;
+}
+window.mv22RefreshHome=refreshHome;
+function openFuel(pending){
+ if(!esAdmin()||company!=='inventario'||!homePeriod)return;
+ mvCombPeriodo=homePeriod;mvCombTab=pending?'Registros':'General';mvCombEstado=pending?'Sin recargas viales':'Todos';mvCombFiltro='';
+ window.cambiarModulo('combustible');
+}
+landing.querySelector('.mv22-open-fuel').onclick=()=>openFuel(false);
+landing.querySelector('.mv22-open-pending').onclick=()=>openFuel(true);
 home.append(picker,landing);
 home.querySelector('.mv-home-cover').hidden=true;
 for(const [id,{name,logo}] of Object.entries(companies)){
@@ -50,12 +77,13 @@ function paint(){
   else{headerLogo.removeAttribute('src');headerLogo.alt='';}
   picker.hidden=!!company||!full;landing.hidden=!company||!full;
   if(company){
-    landing.querySelector('img').src=companies[company].logo;
-    landing.querySelector('.mv18-landing-brand h1').textContent=companies[company].name;
+    const logo=landing.querySelector('.mv22-company-logo');
+    logo.src=companies[company].logo;logo.alt=companies[company].name;
+    landing.querySelector('.mv22-company-name').textContent=companies[company].name;
     const nombre=String(usuarioActual||'').split('@')[0].split(/[._-]/)[0].trim();
-    landing.querySelector('.mv20-home-hero h1').textContent=nombre?'Bienvenido, '+nombre.charAt(0).toUpperCase()+nombre.slice(1):'Bienvenido';
-    landing.querySelector('.mv20-home-hero').setAttribute('aria-hidden',String(company!=='inventario'));
+    landing.querySelector('.mv22-greeting').textContent=nombre?'Bienvenido, '+nombre.charAt(0).toUpperCase()+nombre.slice(1)+'.':'Bienvenido';
   }
+  refreshHome();
 }
 function showHome(){
   // Existing wrapper stops the collaborative inventory subscription and hides other modules.

@@ -351,4 +351,4 @@ function mvDraw(){
  }
  mv20Table(root,['Móvil','Descripción','Actividad','Litros','Rendimiento','km/L','Registro','Acciones'],list,'Resumen por móvil · '+mvCombPeriodo);
 }
-window.renderCombustible=async()=>{if(!esAdmin()){mvDraw();return;}try{await mvCombMaster();mvDraw();}catch(e){const root=document.getElementById('mvCombNuevo');if(root)root.textContent='No se pudo cargar el maestro: '+e.message;}};
+window.renderCombustible=async()=>{if(typeof window.mv22RefreshHome==='function')window.mv22RefreshHome();if(!esAdmin()){mvDraw();return;}try{await mvCombMaster();mvDraw();}catch(e){const root=document.getElementById('mvCombNuevo');if(root)root.textContent='No se pudo cargar el maestro: '+e.message;}};
