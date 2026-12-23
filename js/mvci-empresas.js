@@ -12,10 +12,10 @@ const go=window.cambiarModulo,oldHome=window.mvHome,group=$('mvGroupFuture');
 app.classList.remove('mv-sidebar-collapsed');
 const picker=document.createElement('section');
 picker.id='mv16-picker';
-picker.innerHTML='<div class="mv16-intro"><h1>Seleccioná una empresa</h1></div><div class="mv16-grid"></div>';
+picker.innerHTML='<div class="mv16-intro"><h1>Seleccioná una empresa</h1><p>Elegí el espacio de trabajo que querés gestionar.</p></div><div class="mv16-grid"></div>';
 const landing=document.createElement('section');
 landing.id='mv18Landing';landing.hidden=true;
-landing.innerHTML='<div class="mv22-hero"><div><p class="mv22-company-name"></p><h1 class="mv22-greeting">Bienvenido</h1><p>Plataforma de Control Interno</p></div><img class="mv22-company-logo" alt=""></div><div class="mv22-summary" hidden><section class="mv22-panel"><div class="mv22-panel-head"><h2>Combustible</h2><span class="mv22-period">Sin registros</span></div><div class="mv22-metrics"><div><small>Distancia vial</small><strong class="mv22-km">—</strong></div><div><small>Litros registrados</small><strong class="mv22-litros">—</strong></div></div><button type="button" class="mv22-open-fuel">Ver cierre mensual →</button></section><section class="mv22-panel"><div class="mv22-panel-head"><h2>Pendientes de combustible</h2></div><strong class="mv22-pending">—</strong><p class="mv22-pending-note">Con kilómetros recorridos y sin recargas registradas.</p><button type="button" class="mv22-open-pending">Consultar registros →</button></section></div>';
+landing.innerHTML='<div class="mv22-hero"><div><p class="mv22-company-name"></p><h1 class="mv22-greeting">Bienvenido</h1><p class="mv24-home-desc">Gestión y control interno</p><button type="button" class="mv24-open-inventory" hidden>Abrir inventarios</button></div><div class="mv24-company-logo-frame"><img class="mv22-company-logo" alt=""></div></div><div class="mv22-summary" hidden><section class="mv22-panel"><div class="mv22-panel-head"><h2>Combustible</h2><span class="mv22-period">Sin registros</span></div><div class="mv22-metrics"><div><small>Distancia vial</small><strong class="mv22-km">—</strong></div><div><small>Litros registrados</small><strong class="mv22-litros">—</strong></div></div><button type="button" class="mv22-open-fuel">Ver cierre mensual</button></section><section class="mv22-panel"><div class="mv22-panel-head"><h2>Pendientes de combustible</h2></div><strong class="mv22-pending">—</strong><p class="mv22-pending-note">Con kilómetros recorridos y sin recargas registradas.</p><button type="button" class="mv22-open-pending">Consultar registros</button></section></div>';
 let homePeriod=null;
 function refreshHome(){
  const summary=landing.querySelector('.mv22-summary');
@@ -43,11 +43,14 @@ function openFuel(pending){
 }
 landing.querySelector('.mv22-open-fuel').onclick=()=>openFuel(false);
 landing.querySelector('.mv22-open-pending').onclick=()=>openFuel(true);
+landing.querySelector('.mv24-open-inventory').onclick=()=>{
+  if(tieneAccesoTotal()&&(company==='galvamax'||company==='rackpar'))window.cambiarModulo(company);
+};
 home.append(picker,landing);
 home.querySelector('.mv-home-cover').hidden=true;
 for(const [id,{name,logo}] of Object.entries(companies)){
-  const b=document.createElement('button');b.type='button';b.className='mv16-company';
-  b.innerHTML=`<div class="mv16-logo"><img src="${logo}" alt=""></div><div class="mv16-card-label"><strong>${name}</strong></div>`;
+  const b=document.createElement('button');b.type='button';b.className='mv16-company';b.dataset.company=id;b.setAttribute('aria-label','Ingresar a '+name);
+  b.innerHTML=`<div class="mv16-logo"><img src="${logo}" alt=""></div><div class="mv16-card-label"><div><strong>${name}</strong><small>${id==='inventario'?'Control interno y gestión operativa':'Gestión de inventarios'}</small></div><span class="mv24-company-enter" aria-hidden="true">Ingresar</span></div>`;
   b.onclick=()=>choose(id);picker.querySelector('.mv16-grid').append(b);
 }
 function paint(){
@@ -76,7 +79,10 @@ function paint(){
   if(selected){headerLogo.src=companies[selected].logo;headerLogo.alt=companies[selected].name;}
   else{headerLogo.removeAttribute('src');headerLogo.alt='';}
   picker.hidden=!!company||!full;landing.hidden=!company||!full;
+  const inventoryShortcut=landing.querySelector('.mv24-open-inventory');
+  inventoryShortcut.hidden=!full||!['galvamax','rackpar'].includes(company);
   if(company){
+    landing.querySelector('.mv24-home-desc').textContent=company==='inventario'?'Gestión y control de operaciones':'Conteos, relevamientos e informes de inventario';
     const logo=landing.querySelector('.mv22-company-logo');
     logo.src=companies[company].logo;logo.alt=companies[company].name;
     landing.querySelector('.mv22-company-name').textContent=companies[company].name;
